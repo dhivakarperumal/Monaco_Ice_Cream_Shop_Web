@@ -64,7 +64,7 @@ function Register() {
       <section className="relative flex flex-1 items-center justify-center bg-gradient-to-br from-[#FFF9E9] via-white to-[#FFF1CF] px-4 py-12 sm:px-8 lg:min-h-screen lg:w-[42%] lg:overflow-y-auto lg:px-6 lg:py-6">
         <div className="pointer-events-none absolute -right-28 -top-32 h-72 w-72 rounded-full bg-[#D4A017]/15 blur-3xl" />
 
-        <div className="relative w-full max-w-[460px] rounded-[28px] border border-[#E8D7AD] bg-white px-5 pb-6 pt-12 shadow-[0_24px_70px_rgba(59,7,91,0.12)] sm:px-8 sm:pb-7 sm:pt-14">
+        <div className="relative mt-5 w-full max-w-[460px] rounded-[28px] border border-[#E8D7AD] bg-white px-5 pb-6 pt-12 shadow-[0_24px_70px_rgba(59,7,91,0.12)] sm:px-8 sm:pb-7 sm:pt-14">
           <div className="absolute left-1/2 top-0 h-[88px] w-[88px] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-full border-[5px] border-white bg-[#3B075B] shadow-[0_0_0_4px_rgba(212,160,23,0.9),0_10px_25px_rgba(59,7,91,0.22)]">
             <img src="/Images/logo.png" alt="MIC Monaco Ice Cream" className="h-full w-full object-contain" />
           </div>
@@ -78,7 +78,7 @@ function Register() {
             </p>
           </header>
 
-          <form onSubmit={handleSubmit} className="mt-5 space-y-3">
+          <form onSubmit={handleSubmit} className="mt-4 space-y-3">
             <div className="space-y-1">
               <label htmlFor="register-username" className="block text-xs font-semibold text-[#3B075B]">
                 Full name

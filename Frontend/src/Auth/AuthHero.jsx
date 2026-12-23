@@ -102,6 +102,15 @@ function AuthHero({ image, variant = "login" }) {
           {content.description}
         </p>
 
+        <div className="mt-6 hidden items-center justify-start gap-2 text-xs font-semibold text-[#F8E7C2]/85 lg:flex">
+          <div className="flex items-center gap-0.5 text-[#F5C45E]">
+            {Array.from({ length: 5 }, (_, idx) => (
+              <Star key={idx} size={13} className="fill-[#F5C45E]" aria-hidden="true" />
+            ))}
+          </div>
+          <span>{content.footerText}</span>
+        </div>
+
         {/* Feature Pills */}
         <div className="mt-6 hidden flex-wrap items-center justify-start gap-3 sm:flex">
           {content.pills.map((pill) => {
@@ -118,14 +127,7 @@ function AuthHero({ image, variant = "login" }) {
           })}
         </div>
 
-        <div className="mt-6 hidden items-center justify-start gap-2 text-xs font-semibold text-[#F8E7C2]/85 lg:flex">
-          <div className="flex items-center gap-0.5 text-[#F5C45E]">
-            {Array.from({ length: 5 }, (_, idx) => (
-              <Star key={idx} size={13} className="fill-[#F5C45E]" aria-hidden="true" />
-            ))}
-          </div>
-          <span>{content.footerText}</span>
-        </div>
+        
       </div>
     </section>
   );
