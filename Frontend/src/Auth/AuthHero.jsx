@@ -40,6 +40,7 @@ const HERO_CONTENT = {
 
 function AuthHero({ image, variant = "login" }) {
   const content = HERO_CONTENT[variant] || HERO_CONTENT.login;
+  const copyPosition = variant === "register" ? "mt-auto mb-5" : "my-auto pb-5";
 
   return (
     <section className="relative flex min-h-[280px] shrink-0 flex-col justify-between overflow-hidden bg-gradient-to-br from-[#3B075B] via-[#50066F] to-[#26033D] p-5 text-white sm:min-h-[330px] sm:p-8 lg:min-h-screen lg:w-[58%] lg:p-12">
@@ -86,7 +87,7 @@ function AuthHero({ image, variant = "login" }) {
       </div>
 
       {/* Bottom Copy & Highlights */}
-      <div className="relative z-10 my-auto max-w-2xl pb-5 text-left">
+      <div className={`relative z-10 max-w-2xl text-left ${copyPosition}`}>
         <span className="inline-flex items-center gap-1.5 rounded-full border border-[#F5C45E]/40 bg-[#3B075B]/75 px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-[#F5C45E] backdrop-blur-md">
           <Sparkles size={12} aria-hidden="true" />
           {content.badge}
