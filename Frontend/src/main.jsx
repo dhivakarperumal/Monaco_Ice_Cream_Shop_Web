@@ -1,0 +1,81 @@
+import React from "react";
+import { createRoot } from "react-dom/client";
+import "./index.css";
+import App from "./App.jsx";
+import { createHashRouter, RouterProvider } from "react-router-dom";
+import { AuthProvider } from "./PrivateRouter/AuthContext.jsx";
+import { StoreProvider } from "./PrivateRouter/StoreContext.jsx";
+import PrivateRoute from "./PrivateRouter/PrivateRouter.jsx";
+import { AdminProvider } from "./PrivateRouter/AdminContext.jsx";
+import { Toaster } from "react-hot-toast";
+import Loader from "./Components/CommenComponents/Loader.jsx";
+
+// Lazy Load Main Components
+const Home = React.lazy(() => import("./Components/Home/Home.jsx"));
+
+
+const Login = React.lazy(() => import("./Auth/Login.jsx"));
+const Register = React.lazy(() => import("./Auth/Register.jsx"));
+
+// Lazy Load Admin Components
+const AdminPanel = React.lazy(() => import("./Admin/AdminPanel.jsx"));
+const Dashboard = React.lazy(() => import("./Admin/Dashboard.jsx"));
+
+// Lazy Load Super Admin Components
+const SuperAdminPanel = React.lazy(() => import("./SuperAdmin/SuperAdminPanel.jsx"));
+const SuperDashboard = React.lazy(() => import("./SuperAdmin/SuperDashboard.jsx"));
+
+const ErrorPage = React.lazy(() => import("./Admin/Pages/ErrorPage.jsx"));
+
+const router = createHashRouter([
+  {
+    path: "/",
+    element: <App />,
+    errorElement: <ErrorPage />,
+    children: [
+      { path: "/", element: <Home /> },
+      
+    ],
+  },
+  { path: "/login", element: <Login /> },
+  { path: "/register", element: <Register /> },
+  {
+    path: "/admin",
+    element: (
+      <PrivateRoute allowedRoles={["admin"]}>
+        <AdminProvider>
+          <AdminPanel />
+        </AdminProvider>
+      </PrivateRoute>
+    ),
+    errorElement: <ErrorPage />,
+    children: [
+      { index: true, element: <Dashboard /> },
+      
+    ],
+  },
+  {
+    path: "/superadmin",
+    element: (
+      <PrivateRoute allowedRoles={["superadmin"]}>
+        <SuperAdminPanel />
+      </PrivateRoute>
+    ),
+    errorElement: <ErrorPage />,
+    children: [
+      { index: true, element: <SuperDashboard /> },
+      
+    ],
+  },
+]);
+
+createRoot(document.getElementById("root")).render(
+  <AuthProvider>
+    <StoreProvider>
+      <Toaster position="top-left" reverseOrder={false} />
+      <React.Suspense fallback={<Loader />}>
+        <RouterProvider router={router} />
+      </React.Suspense>
+    </StoreProvider>
+  </AuthProvider>
+);
