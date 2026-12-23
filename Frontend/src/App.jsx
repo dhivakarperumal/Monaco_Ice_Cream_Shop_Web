@@ -16,7 +16,7 @@ function App() {
   }
 
   return (
-    <section>
+    <section className="min-h-screen bg-white text-gray-900">
       <Header />
       <Navbar />
       <ScrollToTop/>

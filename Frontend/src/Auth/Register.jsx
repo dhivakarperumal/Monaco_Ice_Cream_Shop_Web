@@ -58,33 +58,33 @@ function Register() {
   };
 
   return (
-    <main className="flex min-h-screen flex-col overflow-x-hidden bg-white font-sans text-heading selection:bg-primary selection:text-white lg:h-screen lg:flex-row lg:overflow-hidden">
-      <AuthHero image="/images/dwelcome.png" variant="register" />
+    <main className="flex min-h-screen flex-col overflow-x-hidden bg-white font-sans text-[#3B075B] selection:bg-[#D4A017] selection:text-[#26033D] lg:h-screen lg:flex-row lg:overflow-hidden">
+      <AuthHero image="/Images/registerbanner.png" variant="register" />
 
-      <section className="relative flex flex-1 items-center justify-center bg-gradient-to-br from-[#F8FAF9] via-white to-emerald-50/40 px-4 py-12 sm:px-8 lg:min-h-screen lg:w-[42%] lg:overflow-y-auto lg:px-6 lg:py-6">
-        <div className="pointer-events-none absolute -right-28 -top-32 h-72 w-72 rounded-full bg-primary/10 blur-3xl" />
+      <section className="relative flex flex-1 items-center justify-center bg-gradient-to-br from-[#FFF9E9] via-white to-[#FFF1CF] px-4 py-12 sm:px-8 lg:min-h-screen lg:w-[42%] lg:overflow-y-auto lg:px-6 lg:py-6">
+        <div className="pointer-events-none absolute -right-28 -top-32 h-72 w-72 rounded-full bg-[#D4A017]/15 blur-3xl" />
 
-        <div className="relative w-full max-w-[460px] rounded-[28px] border border-section bg-white px-5 pb-6 pt-12 shadow-[0_24px_70px_rgba(7,18,16,0.12)] sm:px-8 sm:pb-7 sm:pt-14">
-          <div className="absolute left-1/2 top-0 h-[88px] w-[88px] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-full border-[5px] border-white bg-dark shadow-[0_0_0_4px_rgba(26,167,40,0.9),0_10px_25px_rgba(16,41,37,0.22)]">
+        <div className="relative w-full max-w-[460px] rounded-[28px] border border-[#E8D7AD] bg-white px-5 pb-6 pt-12 shadow-[0_24px_70px_rgba(59,7,91,0.12)] sm:px-8 sm:pb-7 sm:pt-14">
+          <div className="absolute left-1/2 top-0 h-[88px] w-[88px] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-full border-[5px] border-white bg-[#3B075B] shadow-[0_0_0_4px_rgba(212,160,23,0.9),0_10px_25px_rgba(59,7,91,0.22)]">
             <img src="/Images/logo.png" alt="MIC Monaco Ice Cream" className="h-full w-full object-contain" />
           </div>
 
           <header className="text-center">
-            <h2 className="text-2xl font-extrabold tracking-tight text-heading sm:text-[30px]">
-              Create Your Account
+            <h2 className="text-2xl font-extrabold tracking-tight text-[#3B075B] sm:text-[30px]">
+              Join the MIC Monaco Family
             </h2>
             <p className="mt-1 text-sm text-slate-600 sm:text-base">
-              Your next journey starts here
+              Create an account and stay connected with our ice cream shop and sweet treats.
             </p>
           </header>
 
-          <form onSubmit={handleSubmit} className="mt-4 space-y-3">
+          <form onSubmit={handleSubmit} className="mt-5 space-y-3">
             <div className="space-y-1">
-              <label htmlFor="register-username" className="block text-xs font-semibold text-heading">
+              <label htmlFor="register-username" className="block text-xs font-semibold text-[#3B075B]">
                 Full name
               </label>
               <div className="relative">
-                <UserRound className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-dark-secondary" />
+                <UserRound className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#9A6A00]" />
                 <input
                   id="register-username"
                   name="username"
@@ -93,18 +93,18 @@ function Register() {
                   placeholder="Enter your full name"
                   value={form.username}
                   onChange={handleChange}
-                  className="h-12 w-full rounded-2xl border border-section bg-white pl-12 pr-4 text-sm text-heading outline-none transition placeholder:text-slate-500 focus:border-primary focus:ring-4 focus:ring-primary/10"
+                  className="h-12 w-full rounded-2xl border border-[#D8C18A] bg-white pl-12 pr-4 text-sm text-[#2B2110] outline-none transition placeholder:text-[#8C7A58] focus:border-[#A66B00] focus:ring-4 focus:ring-[#D4A017]/25"
                   required
                 />
               </div>
             </div>
 
             <div className="space-y-1">
-              <label htmlFor="register-email" className="block text-xs font-semibold text-heading">
+              <label htmlFor="register-email" className="block text-xs font-semibold text-[#3B075B]">
                 Email address
               </label>
               <div className="relative">
-                <Mail className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-dark-secondary" />
+                <Mail className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#9A6A00]" />
                 <input
                   id="register-email"
                   name="email"
@@ -113,18 +113,18 @@ function Register() {
                   placeholder="Enter your email address"
                   value={form.email}
                   onChange={handleChange}
-                  className="h-12 w-full rounded-2xl border border-section bg-white pl-12 pr-4 text-sm text-heading outline-none transition placeholder:text-slate-500 focus:border-primary focus:ring-4 focus:ring-primary/10"
+                  className="h-12 w-full rounded-2xl border border-[#D8C18A] bg-white pl-12 pr-4 text-sm text-[#2B2110] outline-none transition placeholder:text-[#8C7A58] focus:border-[#A66B00] focus:ring-4 focus:ring-[#D4A017]/25"
                   required
                 />
               </div>
             </div>
 
             <div className="space-y-1">
-              <label htmlFor="register-phone" className="block text-xs font-semibold text-heading">
+              <label htmlFor="register-phone" className="block text-xs font-semibold text-[#3B075B]">
                 Mobile number
               </label>
               <div className="relative">
-                <Phone className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-dark-secondary" />
+                <Phone className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#9A6A00]" />
                 <input
                   id="register-phone"
                   name="phone"
@@ -133,7 +133,7 @@ function Register() {
                   placeholder="Enter your mobile number"
                   value={form.phone}
                   onChange={handleChange}
-                  className="h-12 w-full rounded-2xl border border-section bg-white pl-12 pr-4 text-sm text-heading outline-none transition placeholder:text-slate-500 focus:border-primary focus:ring-4 focus:ring-primary/10"
+                  className="h-12 w-full rounded-2xl border border-[#D8C18A] bg-white pl-12 pr-4 text-sm text-[#2B2110] outline-none transition placeholder:text-[#8C7A58] focus:border-[#A66B00] focus:ring-4 focus:ring-[#D4A017]/25"
                   required
                 />
               </div>
@@ -141,11 +141,11 @@ function Register() {
 
             <div className="grid grid-cols-2 gap-2 sm:gap-3">
               <div className="min-w-0 space-y-1">
-                <label htmlFor="register-password" className="block text-[11px] font-semibold text-heading sm:text-xs">
+                <label htmlFor="register-password" className="block text-[11px] font-semibold text-[#3B075B] sm:text-xs">
                   Password
                 </label>
                 <div className="relative">
-                  <LockKeyhole className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-dark-secondary" />
+                  <LockKeyhole className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#9A6A00]" />
                   <input
                     id="register-password"
                     name="password"
@@ -154,14 +154,14 @@ function Register() {
                     placeholder="Password"
                     value={form.password}
                     onChange={handleChange}
-                    className="h-12 min-w-0 w-full rounded-2xl border border-section bg-white pl-8 pr-8 text-xs text-heading outline-none transition placeholder:text-slate-500 focus:border-primary focus:ring-4 focus:ring-primary/10 sm:text-sm"
+                    className="h-12 min-w-0 w-full rounded-2xl border border-[#D8C18A] bg-white pl-8 pr-8 text-xs text-[#2B2110] outline-none transition placeholder:text-[#8C7A58] focus:border-[#A66B00] focus:ring-4 focus:ring-[#D4A017]/25 sm:text-sm"
                     required
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
                     aria-label={showPassword ? "Hide password" : "Show password"}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 transition hover:text-primary"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#8C6B2F] transition hover:text-[#6B4300]"
                   >
                     {showPassword ? <EyeOff className="h-3.5 w-3.5 sm:h-4 sm:w-4" /> : <Eye className="h-3.5 w-3.5 sm:h-4 sm:w-4" />}
                   </button>
@@ -169,11 +169,11 @@ function Register() {
               </div>
 
               <div className="min-w-0 space-y-1">
-                <label htmlFor="register-confirm-password" className="block text-[11px] font-semibold text-heading sm:text-xs">
+                <label htmlFor="register-confirm-password" className="block text-[11px] font-semibold text-[#3B075B] sm:text-xs">
                   Confirm password
                 </label>
                 <div className="relative">
-                  <LockKeyhole className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-dark-secondary" />
+                  <LockKeyhole className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#9A6A00]" />
                   <input
                     id="register-confirm-password"
                     name="confirmPassword"
@@ -182,14 +182,14 @@ function Register() {
                     placeholder="Confirm password"
                     value={form.confirmPassword}
                     onChange={handleChange}
-                    className="h-12 min-w-0 w-full rounded-2xl border border-section bg-white pl-8 pr-8 text-xs text-heading outline-none transition placeholder:text-slate-500 focus:border-primary focus:ring-4 focus:ring-primary/10 sm:text-sm"
+                    className="h-12 min-w-0 w-full rounded-2xl border border-[#D8C18A] bg-white pl-8 pr-8 text-xs text-[#2B2110] outline-none transition placeholder:text-[#8C7A58] focus:border-[#A66B00] focus:ring-4 focus:ring-[#D4A017]/25 sm:text-sm"
                     required
                   />
                   <button
                     type="button"
                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                     aria-label={showConfirmPassword ? "Hide password" : "Show password"}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 transition hover:text-primary"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#8C6B2F] transition hover:text-[#6B4300]"
                   >
                     {showConfirmPassword ? <EyeOff className="h-3.5 w-3.5 sm:h-4 sm:w-4" /> : <Eye className="h-3.5 w-3.5 sm:h-4 sm:w-4" />}
                   </button>
@@ -200,16 +200,16 @@ function Register() {
             <button
               type="submit"
               disabled={submitting}
-              className="flex h-[52px] w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-primary-light to-primary px-4 text-base font-bold text-white shadow-lg shadow-primary/25 transition hover:-translate-y-0.5 hover:from-primary hover:to-primary-dark disabled:cursor-not-allowed disabled:opacity-60"
+              className="flex h-[52px] w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#FFD76A] to-[#D4A017] px-4 text-base font-bold text-[#26033D] shadow-lg shadow-[#D4A017]/30 transition hover:-translate-y-0.5 hover:from-[#FFE69A] hover:to-[#C28B00] disabled:cursor-not-allowed disabled:opacity-60"
             >
               <UserPlus className="h-5 w-5" />
               {submitting ? "Creating Account..." : "Create Account"}
             </button>
           </form>
 
-          <p className="mt-4 text-center text-sm text-heading">
+          <p className="mt-4 text-center text-sm text-[#3B075B]">
             Already have an account?{" "}
-            <Link to="/login" className="font-bold text-primary hover:underline">
+            <Link to="/login" className="font-bold text-[#8A5A00] hover:text-[#5B3A00] hover:underline">
               Sign in
             </Link>
           </p>
