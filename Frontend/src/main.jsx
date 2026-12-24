@@ -81,6 +81,8 @@ const router = createHashRouter([
       { path: "profile", element: <SuperProfile /> },
       { path: "settings", element: <SuperSettings /> },
       { path: "code-settings", element: <CodeSettings backTo="/superadmin/settings" scope="superadmin" /> },
+      { path: "branches", element: <AllIceCreamShop /> },
+      { path: "branches/:id", element: <IceCreamShopDetails /> },
       { path: "agencies", element: <AllIceCreamShop /> },
       { path: "agencies/:id", element: <IceCreamShopDetails /> },
     ],

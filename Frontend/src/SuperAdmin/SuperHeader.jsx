@@ -52,6 +52,7 @@ const getHeaderProductImage = (product) => {
 };
 
 const pageTitles = {
+  "/superadmin/branches": "Ice Cream Shop Branches",
   "/superadmin/agencies": "Ice Cream Shop Branches",
   "/superadmin/goldshop": "Ice Cream Shop Branches",
   "/superadmin/users": "Customer Management",
@@ -149,7 +150,7 @@ const SuperHeader = ({ onMenuClick }) => {
     const currentPath = location.pathname.replace(/\/+$/, "") || "/";
     if (pageTitles[currentPath]) return pageTitles[currentPath];
     if (currentPath.startsWith("/superadmin/users/")) return "Operator Details";
-    if (currentPath.startsWith("/superadmin/agencies/") || currentPath.startsWith("/superadmin/goldshop/")) return "Branch Details";
+    if (currentPath.startsWith("/superadmin/branches/") || currentPath.startsWith("/superadmin/agencies/") || currentPath.startsWith("/superadmin/goldshop/")) return "Branch Details";
     if (currentPath.startsWith("/admin/enquiries/edit/")) return pageTitles["/admin/enquiries/edit"];
     if (/^\/admin\/products\/[^/]+$/.test(currentPath)
       && !["all", "add", "stock", "category"].includes(currentPath.split("/").at(-1))) {
@@ -208,12 +209,12 @@ const SuperHeader = ({ onMenuClick }) => {
           ...analytics.recentShops.map((shop) => ({
             id: `shop-${shop.id}`,
             type: "shop",
-            title: "Fleet agency registered",
-            path: `/superadmin/agencies/${shop.id}`,
+            title: "Ice cream branch registered",
+            path: `/superadmin/branches/${shop.id}`,
             loan_number: shop.shop_name,
-            jewellery_type: shop.owner_name || shop.email || "New agency registration",
+            jewellery_type: shop.owner_name || shop.email || "New branch registration",
             loan_status: shop.approval_status || "pending",
-            message: `${shop.shop_name || "A fleet agency"} · ${shop.owner_name || shop.email || "New registration"}`,
+            message: `${shop.shop_name || "An ice cream branch"} · ${shop.owner_name || shop.email || "New registration"}`,
             date: shop.created_at,
           })),
           ...analytics.recentPayments.map((payment) => {
@@ -230,7 +231,7 @@ const SuperHeader = ({ onMenuClick }) => {
               jewellery_type: `${payment.shop_name} · ${payment.plan_name}`,
               loan_status: paymentStatus,
               principal_amount: payment.amount,
-              message: `${payment.shop_name || "Fleet agency"} · ${payment.plan_name || "Subscription"} · ${payment.paymentId} · ${paymentStatus} · ${formatCurrency(payment.amount || 0)}`,
+              message: `${payment.shop_name || "Ice cream branch"} · ${payment.plan_name || "Sale"} · ${payment.paymentId} · ${paymentStatus} · ${formatCurrency(payment.amount || 0)}`,
               date: payment.payment_date,
             };
           }),
@@ -238,11 +239,11 @@ const SuperHeader = ({ onMenuClick }) => {
             id: `help-${req.id}`,
             type: "support",
             title: "Subscription help requested",
-            path: `/superadmin/agencies/${req.shop_id}`,
+            path: `/superadmin/branches/${req.shop_id}`,
             loan_number: req.shop_name,
             jewellery_type: req.message,
             loan_status: "pending",
-            message: `${req.shop_name || "Fleet agency"} (${req.actor_name || "Admin"}): ${req.message}`,
+            message: `${req.shop_name || "Ice cream branch"} (${req.actor_name || "Admin"}): ${req.message}`,
             date: req.created_at,
           })),
         ].sort((first, second) => new Date(second.date).getTime() - new Date(first.date).getTime());
@@ -351,7 +352,7 @@ const SuperHeader = ({ onMenuClick }) => {
     const loadSearchItems = async () => {
       if (isSuperAdmin) {
         setAllSearchItems([
-          { type: "page", id: "agencies", title: "Fleet Agencies", subtitle: "Manage car & taxi operators", meta: "Agencies", path: "/superadmin/agencies" },
+          { type: "page", id: "branches", title: "Branch Management", subtitle: "Manage MIC Monaco branches", meta: "Branches", path: "/superadmin/branches" },
           { type: "page", id: "plans", title: "Subscription Plans", subtitle: "Manage fleet plans & pricing", meta: "Plans", path: "/superadmin/subscription-plans" },
           { type: "page", id: "payments", title: "Payment Management", subtitle: "All agency transactions", meta: "Finance", path: "/superadmin/payments" },
           { type: "page", id: "revenue", title: "Revenue Analytics", subtitle: "Platform income & reports", meta: "Reports", path: "/superadmin/revenue-reports" },
@@ -568,7 +569,7 @@ const SuperHeader = ({ onMenuClick }) => {
                   value={searchQuery}
                   onChange={handleSearchInput}
                   onFocus={() => searchQuery && setShowSearchResults(true)}
-                  placeholder="Search vehicles, agencies, bookings..."
+                  placeholder="Search branches, customers, bookings..."
                   className="superadmin-header-theme-input w-full bg-white border border-slate-200 rounded-xl pl-9 pr-8 py-2.5 text-sm focus:outline-none text-slate-700 transition-all"
                 />
                 {searchQuery && (
@@ -863,11 +864,11 @@ const SuperHeader = ({ onMenuClick }) => {
                   </div>
 
                   <Link
-                    to={isSuperAdmin ? "/superadmin/agencies" : "/admin/orders/all"}
+                    to={isSuperAdmin ? "/superadmin/branches" : "/admin/orders/all"}
                     onClick={() => setShowNotifications(false)}
                     className="superadmin-header-theme-soft block w-full py-3.5 text-center text-[10px] font-black uppercase tracking-[0.2em] transition-colors border-t border-slate-50"
                   >
-                    {isSuperAdmin ? "Manage Fleet Agencies" : "View All Bookings"} →
+                    {isSuperAdmin ? "Manage Branches" : "View All Bookings"} →
                   </Link>
                 </div>
             )}

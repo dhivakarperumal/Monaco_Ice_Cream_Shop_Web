@@ -32,7 +32,7 @@ const DEMO_PLANS = [
   { id: 4, plan_name: "7-Day Parlor Trial", plan_type: "trial", status: "active", trial_days: 7, trial_amount: 0 }
 ];
 
-const DEMO_FLEET_AGENCIES = [
+const DEMO_BRANCHES = [
   {
     id: 101,
     shop_uuid: "mm-br-001-chennai",
@@ -105,7 +105,7 @@ const DEMO_FLEET_AGENCIES = [
     current_payment_status: "pending",
     subscription_is_current: 0,
     is_lifetime: 0,
-    notes: "Awaiting Super Admin approval and UPI payment verification.",
+    notes: "Awaiting Super Admin branch approval.",
     created_at: "2026-12-10T11:30:00.000Z",
     updated_at: "2026-12-10T11:30:00.000Z"
   },
@@ -181,7 +181,7 @@ const DEMO_FLEET_AGENCIES = [
     current_payment_status: "paid",
     subscription_is_current: 0,
     is_lifetime: 0,
-    notes: "Quarterly branch plan expired; eligible for renewal.",
+    notes: "Branch currently marked inactive.",
     created_at: "2026-06-01T10:20:00.000Z",
     updated_at: "2026-09-01T00:00:00.000Z"
   }
@@ -543,7 +543,7 @@ export default function AllGoldsShop() {
         if (!controller.signal.aborted) {
           console.error("Failed to load ice cream shop branches:", error);
           const query = debouncedSearch.trim().toLowerCase();
-          const filtered = DEMO_FLEET_AGENCIES.filter((agency) => {
+          const filtered = DEMO_BRANCHES.filter((agency) => {
             const matchesSearch = !query || [agency.shop_name, agency.shop_code, agency.owner_name, agency.mobile]
               .some((field) => String(field || "").toLowerCase().includes(query));
             const matchesStatus = statusFilter === "all" || agency.status === statusFilter;
@@ -587,7 +587,7 @@ export default function AllGoldsShop() {
         if (!controller.signal.aborted) {
           console.error("Failed to load ice cream shop branches for plan purchase:", error);
           const query = buyPlanSearch.trim().toLowerCase();
-          const fallback = DEMO_FLEET_AGENCIES.filter((agency) => !query || [agency.shop_name, agency.shop_code, agency.owner_name, agency.mobile].some((field) => String(field || "").toLowerCase().includes(query)));
+          const fallback = DEMO_BRANCHES.filter((agency) => !query || [agency.shop_name, agency.shop_code, agency.owner_name, agency.mobile].some((field) => String(field || "").toLowerCase().includes(query)));
           setBuyPlanShops(fallback);
           setBuyPlanPagination({ page: 1, totalPages: 1, total: fallback.length });
           setBuyPlanError("");
@@ -666,49 +666,7 @@ export default function AllGoldsShop() {
   };
 
   const openDetails = (shop) => {
-    if (isPreviewMode) {
-      setSelectedShop({
-        ...shop,
-        subscriptions: shop.subscriptions || [
-          {
-            id: shop.current_subscription_id || 201,
-            plan_name: shop.plan_name,
-            duration: shop.duration,
-            amount: shop.subscription_amount,
-            start_date: shop.account_start_date,
-            end_date: shop.account_end_date,
-            is_lifetime: shop.is_lifetime,
-            subscription_status: shop.subscription_status,
-            payment_status: shop.payment_status
-          }
-        ],
-        payments: shop.payments || [
-          {
-            id: (shop.current_subscription_id || 201) + 100,
-            subscription_id: shop.current_subscription_id || 201,
-            amount: shop.subscription_amount,
-            payment_method: "upi",
-            transaction_id: `TXN-DRV-${shop.id}`,
-            payment_status: shop.payment_status,
-            payment_date: shop.created_at
-          }
-        ],
-        documents: shop.documents || [],
-        activity: shop.activity || [
-          {
-            id: 1,
-            action: "branch.registered",
-            actor_name: "Super Admin",
-            created_at: shop.created_at,
-            details: { plan: shop.plan_name }
-          }
-        ]
-      });
-      setDetailLoading(false);
-      setModal("details");
-      return;
-    }
-    navigate(`/superadmin/agencies/${shop.id}`);
+    navigate(`/superadmin/branches/${shop.id}`);
   };
 
   const openPaymentConfirmation = () => {
@@ -1246,11 +1204,6 @@ export default function AllGoldsShop() {
       )}
       {modal === "edit" && (
         <AddIceCreamShop mode="edit" initialShop={selectedShop} plans={plans} submitting={submitting} onCancel={() => setModal(null)} onSubmit={saveShop} />
-      )}
-      {modal === "details" && (
-        <Modal title="Ice cream shop branch details" onClose={() => setModal(null)} wide>
-          <ShopDetails shop={selectedShop} loading={detailLoading} />
-        </Modal>
       )}
       {pendingApproval && (
         <Modal

@@ -188,7 +188,7 @@ export default function GoldShopDetails() {
                 </div>
                 <button
                   type="button"
-                  onClick={() => navigate("/superadmin/agencies")}
+                  onClick={() => navigate("/superadmin/branches")}
                   className="superadmin-hero-secondary-button group inline-flex items-center gap-2 self-start rounded-xl border px-4 py-3 text-sm font-bold backdrop-blur-md transition"
                 >
                   <ArrowLeft size={16} className="transition group-hover:-translate-x-0.5" /> Back to branches

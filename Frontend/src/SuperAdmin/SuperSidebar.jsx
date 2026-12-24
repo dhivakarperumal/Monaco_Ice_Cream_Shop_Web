@@ -14,7 +14,7 @@ import { useAuth } from "../PrivateRouter/AuthContext";
 
 const navItems = [
   { path: "/superadmin", label: "Dashboard", icon: LayoutDashboard, exact: true },
-  { path: "/superadmin/agencies", label: "Branch Management", icon: Building2 },
+  { path: "/superadmin/branches", label: "Branch Management", icon: Building2 },
   { path: "/superadmin/users", label: "Customer Management", icon: Users },
   { path: "/superadmin/materials", label: "Material Management", icon: Package },
   { path: "/superadmin/revenue-reports", label: "Branch-wise Net Report", icon: BarChart3 },

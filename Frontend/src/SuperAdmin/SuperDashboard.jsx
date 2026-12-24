@@ -815,7 +815,7 @@ export default function SuperDashboard() {
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <Link
-                to="/superadmin/agencies"
+                to="/superadmin/branches"
                 className="superadmin-dashboard-accent-button inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-extrabold transition hover:-translate-y-0.5"
               >
                 <Building2 size={15} />
@@ -904,7 +904,7 @@ export default function SuperDashboard() {
         </div>
         <nav aria-label="Dashboard shortcuts" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {[
-            { label: "Branch Management", detail: "Review and manage branches", badge: "Branches", to: "/superadmin/agencies", icon: Building2, color: "superadmin-metric-forest" },
+            { label: "Branch Management", detail: "Review and manage branches", badge: "Branches", to: "/superadmin/branches", icon: Building2, color: "superadmin-metric-forest" },
             { label: "Customer Management", detail: "Manage customer accounts", badge: "Customers", to: "/superadmin/users", icon: Users, color: "superadmin-metric-slate" },
             { label: "Material Management", detail: "Manage stock and materials", badge: "Inventory", to: "/superadmin/materials", icon: ShieldCheck, color: "superadmin-metric-indigo" },
             { label: "Branch-wise Net Report", detail: "Review branch performance", badge: "Reports", to: "/superadmin/revenue-reports", icon: CreditCard, color: "superadmin-metric-burgundy" }
@@ -1062,7 +1062,7 @@ export default function SuperDashboard() {
           subtitle="Latest branch setup and approval decisions"
           action={
             <Link
-              to="/superadmin/agencies"
+              to="/superadmin/branches"
               className="superadmin-action-pill inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition"
             >
               Manage branches <ExternalLink size={13} />
@@ -1125,7 +1125,7 @@ export default function SuperDashboard() {
                         <td className="px-4 py-4">
                           <div className="flex items-center gap-2">
                             <Link
-                              to={`/superadmin/agencies/${shop.id}`}
+                              to={`/superadmin/branches/${shop.id}`}
                               aria-label={`View ${shop.shop_name}`}
                               title="View details"
                               className="superadmin-table-action inline-flex h-9 w-9 items-center justify-center rounded-xl border shadow-sm transition hover:-translate-y-0.5"
