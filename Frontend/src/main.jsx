@@ -28,6 +28,8 @@ const CategoryManager = React.lazy(() => import("./Admin/Categories/Category.jsx
 const SuperAdminPanel = React.lazy(() => import("./SuperAdmin/SuperAdminPanel.jsx"));
 const SuperDashboard = React.lazy(() => import("./SuperAdmin/SuperDashboard.jsx"));
 const SuperProfile = React.lazy(() => import("./SuperAdmin/SuperSettings/SuperProfile.jsx"));
+const SuperSettings = React.lazy(() => import("./SuperAdmin/SuperSettings/SuperSettings.jsx"));
+const CodeSettings = React.lazy(() => import("./Admin/Settings/CodeSettings.jsx"));
 
 const ErrorPage = React.lazy(() => import("./Admin/Pages/ErrorPage.jsx"));
 
@@ -75,6 +77,8 @@ const router = createHashRouter([
     children: [
       { index: true, element: <SuperDashboard /> },
       { path: "profile", element: <SuperProfile /> },
+      { path: "settings", element: <SuperSettings /> },
+      { path: "code-settings", element: <CodeSettings backTo="/superadmin/settings" scope="superadmin" /> },
     ],
   },
 ]);

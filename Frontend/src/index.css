@@ -1282,6 +1282,36 @@
     outline: none;
     box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-accent) 24%, transparent);
   }
+
+  /* Super Admin Settings Hub */
+  .superadmin-settings-hero-pill {
+    border-color: color-mix(in srgb, var(--color-accent) 30%, transparent);
+    background: color-mix(in srgb, var(--color-primary-dark) 44%, transparent);
+  }
+
+  .superadmin-settings-card-footer {
+    color: var(--color-primary);
+  }
+
+  .group:hover .superadmin-settings-card-footer {
+    color: var(--color-accent-dark);
+  }
+
+  .superadmin-settings-module-card {
+    border-color: color-mix(in srgb, var(--color-primary) 11%, transparent);
+    background: linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--color-primary) 3%, white),
+      white 70%,
+      color-mix(in srgb, var(--color-text) 24%, white)
+    );
+  }
+
+  .superadmin-settings-soon-pill {
+    border-color: color-mix(in srgb, var(--color-accent) 38%, transparent);
+    background: color-mix(in srgb, var(--color-accent-light) 22%, white);
+    color: var(--color-accent-dark);
+  }
 }
 
 

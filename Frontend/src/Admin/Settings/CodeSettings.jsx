@@ -17,9 +17,10 @@ const ADMIN_CODE_TYPES = [
 ];
 
 const SUPERADMIN_CODE_TYPES = [
-  { key: "agency", label: "Fleet Agency", hint: "Registered fleet agencies" },
-  { key: "subscriptionPlan", label: "Subscription Plan", hint: "Super Admin plan catalog" },
-  { key: "payment", label: "Payment", hint: "Agency subscription payments" },
+  { key: "branch", label: "Branch", hint: "MIC Monaco shop branches" },
+  { key: "customer", label: "Customer", hint: "Registered customers" },
+  { key: "material", label: "Material", hint: "Ice cream materials and stock" },
+  { key: "sale", label: "Sale", hint: "Branch sales and billing records" },
 ];
 
 function getSettingsPayload(settings, codeTypes) {
@@ -130,7 +131,7 @@ const CodeSettings = ({ backTo = "/admin/settings", scope = "admin" }) => {
         <h1 className="mt-1 text-2xl font-extrabold tracking-tight">Code Generation</h1>
         <p className="mt-1 text-sm text-emerald-100/85">
           {scope === "superadmin"
-            ? "Customize identifiers for fleet agencies, subscription plans, and payments."
+            ? "Customize identifiers for branches, customers, materials, and sales."
             : "Customize the business prefix, record type codes, separators, and sequence padding for new records."}
         </p>
       </div>
@@ -264,7 +265,7 @@ const CodeSettings = ({ backTo = "/admin/settings", scope = "admin" }) => {
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-5">
               <p className="text-xs text-slate-400">
                 {scope === "superadmin"
-                  ? "Existing agency, plan, and payment codes are migrated once; future changes apply to new records."
+                  ? "Existing branch, customer, material, and sale codes keep their original IDs; future changes apply to new records."
                   : "Changes apply to newly generated codes. Existing records keep their original IDs."}
               </p>
 
