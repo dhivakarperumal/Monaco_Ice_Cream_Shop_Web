@@ -18,10 +18,11 @@ export function requireAdmin(request, _response, next) {
     if (!["admin", "superadmin"].includes(role)) {
       return next(createAuthError(403, "You are not authorized to manage products."));
     }
-    request.user = { id: Number(payload.sub), role };
-    if (!Number.isSafeInteger(request.user.id) || request.user.id < 1) {
+    const userId = Number(payload.sub);
+    if (!Number.isSafeInteger(userId) || userId < 1) {
       return next(createAuthError(401, "Your sign-in session is invalid."));
     }
+    request.user = { id: userId, user_id: userId, role };
     return next();
   } catch {
     return next(createAuthError(401, "Your sign-in session is invalid or expired."));

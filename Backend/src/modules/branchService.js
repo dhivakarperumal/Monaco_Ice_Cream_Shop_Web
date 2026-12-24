@@ -148,6 +148,8 @@ function fetchBranchRow(row) {
   if (!row) return null;
   return {
     ...row,
+    created_by_user_id: row.created_by,
+    updated_by_user_id: row.updated_by,
     shop_name: row.shop_name,
     shop_code: row.branch_code,
     owner_name: row.owner_name,
@@ -220,7 +222,10 @@ export async function getBranch(branchId) {
 }
 
 export async function createBranch(body, file, user) {
-  const userId = user.id;
+  const userId = Number(user?.user_id ?? user?.id);
+  if (!Number.isSafeInteger(userId) || userId < 1) {
+    throw branchError(401, "Authenticated user ID is invalid.");
+  }
   const data = parsePayload(body);
   const phone = normalizePhone(data.mobile);
   const email = data.email ? data.email.toLowerCase() : null;

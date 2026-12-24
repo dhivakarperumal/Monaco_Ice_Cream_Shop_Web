@@ -20,6 +20,7 @@ export function requireAuth(request, _response, next) {
     }
     request.user = {
       id,
+      user_id: id,
       role: String(payload.role || "").toLowerCase(),
     };
     return next();

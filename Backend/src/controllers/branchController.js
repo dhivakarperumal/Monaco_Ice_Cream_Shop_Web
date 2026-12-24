@@ -17,6 +17,14 @@ function readBranchId(request) {
   return id;
 }
 
+function readAuditUserId(request) {
+  const userId = Number(request.user?.user_id ?? request.user?.id);
+  if (!Number.isSafeInteger(userId) || userId < 1) {
+    throw Object.assign(new Error("Authenticated user ID is invalid."), { statusCode: 401 });
+  }
+  return userId;
+}
+
 export function validateBranchId(request, _response, next) {
   try {
     request.branchId = readBranchId(request);
@@ -56,7 +64,7 @@ export async function createBranchController(request, response, next) {
 
 export async function updateBranchController(request, response, next) {
   try {
-    const shop = await updateBranch(request.branchId ?? readBranchId(request), request.branchPayload, request.file, request.user.id);
+    const shop = await updateBranch(request.branchId ?? readBranchId(request), request.branchPayload, request.file, readAuditUserId(request));
     return response.json({ message: "Ice cream branch updated successfully.", shop });
   } catch (error) {
     return next(error);
@@ -65,7 +73,7 @@ export async function updateBranchController(request, response, next) {
 
 export async function updateBranchStatusController(request, response, next) {
   try {
-    const shop = await updateBranchStatus(request.branchId ?? readBranchId(request), request.body.status, request.user.id);
+    const shop = await updateBranchStatus(request.branchId ?? readBranchId(request), request.body.status, readAuditUserId(request));
     return response.json({ message: "Branch status updated.", shop });
   } catch (error) {
     return next(error);
@@ -74,7 +82,7 @@ export async function updateBranchStatusController(request, response, next) {
 
 export async function approveBranchController(request, response, next) {
   try {
-    const shop = await approveBranch(request.branchId ?? readBranchId(request), request.user.id);
+    const shop = await approveBranch(request.branchId ?? readBranchId(request), readAuditUserId(request));
     return response.json({ message: "Branch approved successfully.", shop });
   } catch (error) {
     return next(error);
@@ -83,7 +91,7 @@ export async function approveBranchController(request, response, next) {
 
 export async function rejectBranchController(request, response, next) {
   try {
-    const shop = await rejectBranch(request.branchId ?? readBranchId(request), request.user.id);
+    const shop = await rejectBranch(request.branchId ?? readBranchId(request), readAuditUserId(request));
     return response.json({ message: "Branch rejected successfully.", shop });
   } catch (error) {
     return next(error);
@@ -92,7 +100,7 @@ export async function rejectBranchController(request, response, next) {
 
 export async function deleteBranchController(request, response, next) {
   try {
-    await deleteBranch(request.branchId ?? readBranchId(request), request.user.id);
+    await deleteBranch(request.branchId ?? readBranchId(request), readAuditUserId(request));
     return response.json({ message: "Branch deleted successfully." });
   } catch (error) {
     return next(error);
