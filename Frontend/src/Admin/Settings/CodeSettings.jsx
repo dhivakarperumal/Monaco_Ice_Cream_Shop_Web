@@ -18,10 +18,10 @@ import { toast } from "react-hot-toast";
 import api from "../../api";
 
 const ADMIN_CODE_TYPES = [
-  { key: "vehicle", label: "Vehicle", hint: "Catalog units", icon: Layers, tone: "superadmin-metric-forest" },
-  { key: "booking", label: "Booking", hint: "Reservations", icon: CreditCard, tone: "superadmin-metric-burgundy" },
+  { key: "vehicle", label: "Product", hint: "Ice cream catalog items", icon: Layers, tone: "superadmin-metric-forest" },
+  { key: "booking", label: "Order", hint: "Customer orders", icon: CreditCard, tone: "superadmin-metric-burgundy" },
   { key: "customer", label: "Customer", hint: "Registered customers", icon: Users, tone: "superadmin-metric-slate" },
-  { key: "category", label: "Category", hint: "Catalog segments", icon: Layers, tone: "superadmin-metric-indigo" },
+  { key: "category", label: "Category", hint: "Flavor & menu categories", icon: Layers, tone: "superadmin-metric-indigo" },
   { key: "driver", label: "Staff", hint: "Staff members", icon: Users, tone: "superadmin-metric-gold" },
   { key: "expense", label: "Expense / Billing", hint: "Operating costs & invoices", icon: CreditCard, tone: "superadmin-metric-teal" },
   { key: "banner", label: "Banner", hint: "Promotional banners", icon: Sparkles, tone: "superadmin-metric-blue" },

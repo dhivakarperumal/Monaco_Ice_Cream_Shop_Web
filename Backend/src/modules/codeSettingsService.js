@@ -98,6 +98,11 @@ function toResponse(row, scope, fallbackPrefix) {
     separator: VALID_SEPARATORS.has(row?.code_separator) ? row.code_separator : "-",
     codes: mergeCodes(scope, row?.codes_json),
     updatedAt: row?.updated_at || null,
+    createdAt: row?.created_at || null,
+    createdBy: row?.created_by || null,
+    updatedBy: row?.updated_by || null,
+    createdByName: row?.created_by_name || null,
+    updatedByName: row?.updated_by_name || null,
   };
 }
 
@@ -110,7 +115,8 @@ async function fetchUserIdentity(userId) {
 }
 
 export async function initializeCodeSettingsSchema() {
-  await getDatabase().query(`
+  const database = getDatabase();
+  await database.query(`
     CREATE TABLE IF NOT EXISTS code_settings (
       id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
       scope VARCHAR(32) NOT NULL,
@@ -124,6 +130,17 @@ export async function initializeCodeSettingsSchema() {
       UNIQUE KEY uq_code_settings_scope (scope)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   `);
+  for (const [columnName, definition] of [
+    ["created_by", "BIGINT UNSIGNED NULL"],
+    ["updated_by", "BIGINT UNSIGNED NULL"],
+  ]) {
+    const [rows] = await database.execute(
+      `SELECT 1 FROM information_schema.columns
+       WHERE table_schema = DATABASE() AND table_name = 'code_settings' AND column_name = ?`,
+      [columnName],
+    );
+    if (!rows.length) await database.query(`ALTER TABLE code_settings ADD COLUMN ${columnName} ${definition}`);
+  }
 }
 
 export async function getCodeSettings(rawScope, user) {
@@ -134,9 +151,13 @@ export async function getCodeSettings(rawScope, user) {
 
   const database = getDatabase();
   const [rows] = await database.execute(
-    `SELECT scope, shop_prefix, code_separator, codes_json, updated_at
-     FROM code_settings
-     WHERE scope = ? LIMIT 1`,
+    `SELECT cs.scope, cs.shop_prefix, cs.code_separator, cs.codes_json,
+       cs.created_at, cs.updated_at, cs.created_by, cs.updated_by,
+       cu.username AS created_by_name, uu.username AS updated_by_name
+     FROM code_settings cs
+     LEFT JOIN users cu ON cu.id = cs.created_by
+     LEFT JOIN users uu ON uu.id = cs.updated_by
+     WHERE cs.scope = ? LIMIT 1`,
     [scope],
   );
   const userId = readUserId(user);
@@ -146,14 +167,19 @@ export async function getCodeSettings(rawScope, user) {
   if (!rows.length) {
     const defaults = DEFAULT_CODES[scope];
     await database.execute(
-      `INSERT IGNORE INTO code_settings (scope, owner_user_id, shop_prefix, code_separator, codes_json)
-       VALUES (?, ?, ?, '-', ?)`,
-      [scope, identity?.id || null, defaultPrefix, JSON.stringify(defaults)],
+      `INSERT IGNORE INTO code_settings
+       (scope, owner_user_id, shop_prefix, code_separator, codes_json, created_by, updated_by)
+       VALUES (?, ?, ?, '-', ?, ?, ?)`,
+      [scope, identity?.id || null, defaultPrefix, JSON.stringify(defaults), identity?.id || null, identity?.id || null],
     );
     const [createdRows] = await database.execute(
-      `SELECT scope, shop_prefix, code_separator, codes_json, updated_at
-       FROM code_settings
-       WHERE scope = ? LIMIT 1`,
+      `SELECT cs.scope, cs.shop_prefix, cs.code_separator, cs.codes_json,
+       cs.created_at, cs.updated_at, cs.created_by, cs.updated_by,
+       cu.username AS created_by_name, uu.username AS updated_by_name
+       FROM code_settings cs
+       LEFT JOIN users cu ON cu.id = cs.created_by
+       LEFT JOIN users uu ON uu.id = cs.updated_by
+       WHERE cs.scope = ? LIMIT 1`,
       [scope],
     );
     return toResponse(createdRows[0], scope, defaultPrefix);
@@ -213,20 +239,26 @@ export async function updateCodeSettings(rawScope, body, user) {
 
   const database = getDatabase();
   await database.execute(
-    `INSERT INTO code_settings (scope, owner_user_id, shop_prefix, code_separator, codes_json)
-     VALUES (?, ?, ?, ?, ?)
+    `INSERT INTO code_settings
+     (scope, owner_user_id, shop_prefix, code_separator, codes_json, created_by, updated_by)
+     VALUES (?, ?, ?, ?, ?, ?, ?)
      ON DUPLICATE KEY UPDATE
        owner_user_id = VALUES(owner_user_id),
        shop_prefix = VALUES(shop_prefix),
        code_separator = VALUES(code_separator),
-       codes_json = VALUES(codes_json)`,
-    [scope, identity?.id || null, shopPrefix, separator, JSON.stringify(nextCodes)],
+       codes_json = VALUES(codes_json),
+       updated_by = VALUES(updated_by)`,
+    [scope, identity?.id || null, shopPrefix, separator, JSON.stringify(nextCodes), identity?.id || null, identity?.id || null],
   );
 
   const [rows] = await database.execute(
-    `SELECT scope, shop_prefix, code_separator, codes_json, updated_at
-     FROM code_settings
-     WHERE scope = ? LIMIT 1`,
+    `SELECT cs.scope, cs.shop_prefix, cs.code_separator, cs.codes_json,
+       cs.created_at, cs.updated_at, cs.created_by, cs.updated_by,
+       cu.username AS created_by_name, uu.username AS updated_by_name
+     FROM code_settings cs
+     LEFT JOIN users cu ON cu.id = cs.created_by
+     LEFT JOIN users uu ON uu.id = cs.updated_by
+     WHERE cs.scope = ? LIMIT 1`,
     [scope],
   );
   return toResponse(rows[0], scope, fallbackPrefix);

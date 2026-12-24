@@ -30,6 +30,7 @@ const GstSettings = React.lazy(() => import("./Admin/Settings/GstSettings.jsx"))
 const AdminProfile = React.lazy(() => import("./Admin/Settings/Profile.jsx"));
 const Coupons = React.lazy(() => import("./Admin/Settings/Coupons.jsx"));
 const TagOffers = React.lazy(() => import("./Admin/Settings/TagOffers.jsx"));
+const DeliverySettings = React.lazy(() => import("./Admin/Settings/DeliverySettings.jsx"));
 
 // Lazy Load Super Admin Components
 const SuperAdminPanel = React.lazy(() => import("./SuperAdmin/SuperAdminPanel.jsx"));
@@ -75,6 +76,7 @@ const router = createHashRouter([
       { path: "products/category/:id/:action", element: <CategoryManager /> },
       { path: "settings", element: <AdminSettings /> },
       { path: "settings/location", element: <LocationSettings /> },
+      { path: "settings/delivery", element: <DeliverySettings /> },
       { path: "settings/receipt", element: <ReceiptSettings /> },
       { path: "settings/gst", element: <GstSettings /> },
       { path: "settings/codes", element: <CodeSettings backTo="/admin/settings" scope="admin" /> },

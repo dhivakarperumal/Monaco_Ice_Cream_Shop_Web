@@ -7,6 +7,7 @@ import { initializeAuthSchema } from "./src/modules/authService.js";
 import { initializeBranchSchema } from "./src/modules/branchService.js";
 import { initializeCategorySchema } from "./src/modules/categoryService.js";
 import { initializeCodeSettingsSchema } from "./src/modules/codeSettingsService.js";
+import { initializeSettingsSchema } from "./src/modules/settingsService.js";
 import { initializeProductSchema } from "./src/modules/productService.js";
 import { initializeUserSchema } from "./src/modules/userService.js";
 import authRouter from "./src/routers/authRouter.js";
@@ -16,6 +17,7 @@ import codeSettingsRouter from "./src/routers/codeSettingsRouter.js";
 import productRouter from "./src/routers/productRouter.js";
 import uploadRouter from "./src/routers/uploadRouter.js";
 import userRouter from "./src/routers/userRouter.js";
+import settingsRouter from "./src/routers/settingsRouter.js";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -35,6 +37,7 @@ app.use("/api/uploads", uploadRouter);
 app.use("/api/code-settings", codeSettingsRouter);
 app.use("/api/categories", categoryRouter);
 app.use("/api/products", productRouter);
+app.use("/api", settingsRouter);
 
 app.get("/api/health", (_request, response) => {
   response.json({ status: "ok" });
@@ -57,6 +60,7 @@ await initializeUserSchema();
 await initializeCodeSettingsSchema();
 await initializeProductSchema();
 await initializeCategorySchema();
+await initializeSettingsSchema();
 
 app.listen(port, () => {
   console.log(`Backend listening on port ${port}`);
