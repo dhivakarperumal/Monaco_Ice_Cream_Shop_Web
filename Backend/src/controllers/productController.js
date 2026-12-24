@@ -19,6 +19,14 @@ function readProductId(request) {
   return id;
 }
 
+function readAuditUserId(request) {
+  const userId = Number(request.user?.id);
+  if (!Number.isSafeInteger(userId) || userId < 1) {
+    throw Object.assign(new Error("Authenticated user ID is invalid."), { statusCode: 401 });
+  }
+  return userId;
+}
+
 export function validateProductId(request, _response, next) {
   try {
     request.productId = readProductId(request);
@@ -54,7 +62,7 @@ export async function getProductDashboardController(_request, response, next) {
 
 export async function createProductMasterController(request, response, next) {
   try {
-    const master = await createProductMaster(request.params.type, request.body, request.user.id);
+    const master = await createProductMaster(request.params.type, request.body, readAuditUserId(request));
     response.status(201).json({ message: "Product master created.", master });
   } catch (error) {
     if (error.code === "ER_DUP_ENTRY") {
@@ -89,7 +97,7 @@ export async function getProductById(request, response, next) {
 
 export async function createProductController(request, response, next) {
   try {
-    const product = await createProduct(request.productPayload, request.files || [], request.user.id);
+    const product = await createProduct(request.productPayload, request.files || [], readAuditUserId(request));
     return response.status(201).json({ message: "Product created successfully.", product });
   } catch (error) {
     return next(error);
@@ -102,7 +110,7 @@ export async function updateProductController(request, response, next) {
       request.productId ?? readProductId(request),
       request.productPayload,
       request.files || [],
-      request.user.id,
+      readAuditUserId(request),
     );
     return response.json({ message: "Product updated successfully.", product });
   } catch (error) {
@@ -115,7 +123,7 @@ export async function updateProductStatusController(request, response, next) {
     const result = await updateProductStatus(
       request.productId ?? readProductId(request),
       request.body.status,
-      request.user.id,
+      readAuditUserId(request),
     );
     return response.json({ message: "Product status updated.", ...result });
   } catch (error) {

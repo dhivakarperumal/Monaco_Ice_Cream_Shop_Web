@@ -824,7 +824,7 @@ export default function AllGoldsShop() {
       setApprovalCredentials({
         identifier: data.credentials?.identifier || data.shop?.owner_email || pendingApproval.email || "",
         username: data.shop?.owner_username || "",
-        userId: data.shop?.owner_user_uuid || "",
+        userId: data.shop?.owner_user_id || "",
         name: data.shop?.owner_name || pendingApproval.owner_name || "",
         mobile: data.shop?.mobile || pendingApproval.mobile || "",
         temporaryPassword: data.credentials?.temporaryPassword || ""

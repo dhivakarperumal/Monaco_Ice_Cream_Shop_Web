@@ -35,6 +35,14 @@ function normalizeScope(rawScope) {
   return scope;
 }
 
+function readUserId(user) {
+  const userId = Number(user?.user_id ?? user?.id);
+  if (!Number.isSafeInteger(userId) || userId < 1) {
+    throw codeSettingsError(401, "Authenticated user ID is invalid.");
+  }
+  return userId;
+}
+
 function deriveShopPrefix(user) {
   const source = String(user?.name || user?.username || "").trim();
   const userLetter = source.match(/[A-Za-z]/)?.[0]?.toUpperCase() || "M";
@@ -131,7 +139,8 @@ export async function getCodeSettings(rawScope, user) {
      WHERE scope = ? LIMIT 1`,
     [scope],
   );
-  const identity = await fetchUserIdentity(user.id);
+  const userId = readUserId(user);
+  const identity = await fetchUserIdentity(userId);
   const defaultPrefix = deriveShopPrefix(identity);
 
   if (!rows.length) {
@@ -139,7 +148,7 @@ export async function getCodeSettings(rawScope, user) {
     await database.execute(
       `INSERT IGNORE INTO code_settings (scope, owner_user_id, shop_prefix, code_separator, codes_json)
        VALUES (?, ?, ?, '-', ?)`,
-      [scope, user.id, defaultPrefix, JSON.stringify(defaults)],
+      [scope, userId, defaultPrefix, JSON.stringify(defaults)],
     );
     const [createdRows] = await database.execute(
       `SELECT scope, shop_prefix, code_separator, codes_json, updated_at
@@ -193,7 +202,8 @@ export async function updateCodeSettings(rawScope, body, user) {
     nextCodes[key] = { prefix, digits };
   }
 
-  const identity = await fetchUserIdentity(user.id);
+  const userId = readUserId(user);
+  const identity = await fetchUserIdentity(userId);
   const fallbackPrefix = deriveShopPrefix(identity);
   const rawPrefix = body.shopPrefix !== undefined ? String(body.shopPrefix).trim().toUpperCase() : fallbackPrefix;
   const shopPrefix = rawPrefix ? rawPrefix.replace(/[^A-Z0-9]/g, "").slice(0, 10) : fallbackPrefix;
@@ -210,7 +220,7 @@ export async function updateCodeSettings(rawScope, body, user) {
        shop_prefix = VALUES(shop_prefix),
        code_separator = VALUES(code_separator),
        codes_json = VALUES(codes_json)`,
-    [scope, user.id, shopPrefix, separator, JSON.stringify(nextCodes)],
+    [scope, userId, shopPrefix, separator, JSON.stringify(nextCodes)],
   );
 
   const [rows] = await database.execute(

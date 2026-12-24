@@ -18,7 +18,6 @@ function normalizePhone(value) {
 function toPublicUser(user) {
   return {
     id: user.id,
-    user_uuid: user.user_uuid,
     user_id: user.id,
     username: user.username,
     name: user.name || user.username,
@@ -43,7 +42,7 @@ export async function initializeAuthSchema() {
   await database.query(`
     CREATE TABLE IF NOT EXISTS users (
       id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-      user_uuid CHAR(36) NULL,
+      user_id CHAR(36) NULL,
       username VARCHAR(120) NOT NULL,
       name VARCHAR(150) NULL,
       email VARCHAR(254) NOT NULL,
@@ -57,30 +56,38 @@ export async function initializeAuthSchema() {
       created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
       updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
       PRIMARY KEY (id),
-      UNIQUE KEY uq_users_uuid (user_uuid),
+      UNIQUE KEY uq_users_uuid (user_id),
       UNIQUE KEY uq_users_email (email),
       UNIQUE KEY uq_users_phone (phone),
       KEY idx_users_username (username)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   `);
-  const [uuidColumn] = await database.execute(
+  const [newIdColumn] = await database.execute(
     `SELECT 1 FROM information_schema.columns
-     WHERE table_schema = DATABASE() AND table_name = 'users' AND column_name = 'user_uuid'`,
+     WHERE table_schema = DATABASE() AND table_name = 'users' AND column_name = 'user_id'`,
   );
-  if (!uuidColumn.length) {
-    await database.query("ALTER TABLE users ADD COLUMN user_uuid CHAR(36) NULL AFTER id");
+  if (!newIdColumn.length) {
+    const [oldIdColumn] = await database.execute(
+      `SELECT 1 FROM information_schema.columns
+       WHERE table_schema = DATABASE() AND table_name = 'users' AND column_name = 'user_uuid'`,
+    );
+    if (oldIdColumn.length) {
+      await database.query("ALTER TABLE users CHANGE COLUMN user_uuid user_id CHAR(36) NULL");
+    } else {
+      await database.query("ALTER TABLE users ADD COLUMN user_id CHAR(36) NULL AFTER id");
+    }
   }
-  const [missingUuidRows] = await database.execute(
-    "SELECT id FROM users WHERE user_uuid IS NULL OR user_uuid = ''",
+  const [missingIdRows] = await database.execute(
+    "SELECT id FROM users WHERE user_id IS NULL OR user_id = ''",
   );
-  for (const row of missingUuidRows) {
+  for (const row of missingIdRows) {
     await database.execute(
-      "UPDATE users SET user_uuid = ? WHERE id = ?",
+      "UPDATE users SET user_id = ? WHERE id = ?",
       [crypto.randomUUID(), row.id],
     );
   }
   await database.query(
-    "ALTER TABLE users MODIFY user_uuid CHAR(36) NOT NULL",
+    "ALTER TABLE users MODIFY user_id CHAR(36) NOT NULL",
   );
   const [uuidIndex] = await database.execute(
     `SELECT 1 FROM information_schema.statistics
@@ -88,7 +95,7 @@ export async function initializeAuthSchema() {
        AND index_name = 'uq_users_uuid'`,
   );
   if (!uuidIndex.length) {
-    await database.query("ALTER TABLE users ADD UNIQUE KEY uq_users_uuid (user_uuid)");
+    await database.query("ALTER TABLE users ADD UNIQUE KEY uq_users_uuid (user_id)");
   }
 }
 
@@ -120,14 +127,14 @@ export async function registerUser(body) {
   const database = getDatabase();
 
   try {
-    const userUuid = crypto.randomUUID();
+    const userId = crypto.randomUUID();
     const [result] = await database.execute(
-      `INSERT INTO users (user_uuid, username, email, phone, password_hash, role, status)
+      `INSERT INTO users (user_id, username, email, phone, password_hash, role, status)
        VALUES (?, ?, ?, ?, ?, 'customer', 'active')`,
-      [userUuid, username, email, phone, passwordHash],
+      [userId, username, email, phone, passwordHash],
     );
     const [rows] = await database.execute(
-      "SELECT id, user_uuid, username, name, email, phone, role, status, profile_image FROM users WHERE id = ?",
+      "SELECT id, user_id, username, name, email, phone, role, status, profile_image FROM users WHERE id = ?",
       [result.insertId],
     );
 
@@ -161,7 +168,7 @@ export async function authenticateUser(body) {
       ? { column: "phone", value: phone }
       : { column: "username", value: identifier };
   const [users] = await getDatabase().execute(
-    `SELECT id, user_uuid, username, name, email, phone, password_hash, role, status, profile_image
+    `SELECT id, user_id, username, name, email, phone, password_hash, role, status, profile_image
      FROM users WHERE ${lookup.column} = ? LIMIT 2`,
     [lookup.value],
   );

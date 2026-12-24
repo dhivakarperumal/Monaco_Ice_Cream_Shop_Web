@@ -52,6 +52,33 @@ async function removeObsoleteAuditColumns(database) {
   }
 }
 
+async function migrateAuditColumnsToUserId(database) {
+  const auditColumns = ["created_by", "updated_by", "approved_by", "rejected_by"];
+  for (const columnName of auditColumns) {
+    const [rows] = await database.execute(
+      `SELECT data_type FROM information_schema.columns
+       WHERE table_schema = DATABASE() AND table_name = 'ice_branches' AND column_name = ?`,
+      [columnName],
+    );
+    if (!rows.length) continue;
+    if (rows[0].data_type === "char") {
+      await database.query(`
+        UPDATE ice_branches b
+        JOIN users u ON u.user_id = b.${columnName}
+        SET b.${columnName} = u.id
+      `);
+      await database.query(`ALTER TABLE ice_branches MODIFY COLUMN ${columnName} BIGINT UNSIGNED NULL`);
+    } else if (rows[0].data_type === "varchar") {
+      await database.query(`
+        UPDATE ice_branches b
+        JOIN users u ON u.user_id = b.${columnName}
+        SET b.${columnName} = u.id
+      `);
+      await database.query(`ALTER TABLE ice_branches MODIFY COLUMN ${columnName} BIGINT UNSIGNED NULL`);
+    }
+  }
+}
+
 export async function initializeBranchSchema() {
   const database = getDatabase();
   await database.query(`
@@ -96,6 +123,9 @@ export async function initializeBranchSchema() {
   await removeObsoleteAuditColumns(database);
   await ensureColumn(database, "ice_branches", "created_by", "BIGINT UNSIGNED NULL");
   await ensureColumn(database, "ice_branches", "updated_by", "BIGINT UNSIGNED NULL");
+  await ensureColumn(database, "ice_branches", "approved_by", "BIGINT UNSIGNED NULL");
+  await ensureColumn(database, "ice_branches", "rejected_by", "BIGINT UNSIGNED NULL");
+  await migrateAuditColumnsToUserId(database);
   await ensureColumn(database, "users", "branch_id", "BIGINT UNSIGNED NULL");
   await fs.mkdir(branchUploadDirectory, { recursive: true });
 }
@@ -262,11 +292,11 @@ export async function createBranch(body, file, user) {
 
     if (ownerUsername && password && email) {
       const passwordHash = await bcrypt.hash(password, BCRYPT_ROUNDS);
-      const branchUserUuid = crypto.randomUUID();
+      const branchUserId = crypto.randomUUID();
       await connection.execute(
-        `INSERT INTO users (user_uuid, username, name, email, phone, address, password_hash, role, status, branch_id)
+        `INSERT INTO users (user_id, username, name, email, phone, address, password_hash, role, status, branch_id)
          VALUES (?, ?, ?, ?, ?, ?, ?, 'admin', 'inactive', ?)`,
-        [branchUserUuid, ownerUsername, data.ownerName, email, phone, data.address, passwordHash, result.insertId],
+        [branchUserId, ownerUsername, data.ownerName, email, phone, data.address, passwordHash, result.insertId],
       );
     }
     await connection.commit();

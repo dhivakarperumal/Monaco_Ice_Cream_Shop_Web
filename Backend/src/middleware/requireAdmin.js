@@ -22,7 +22,11 @@ export function requireAdmin(request, _response, next) {
     if (!Number.isSafeInteger(userId) || userId < 1) {
       return next(createAuthError(401, "Your sign-in session is invalid."));
     }
-    request.user = { id: userId, user_id: userId, role };
+    request.user = {
+      id: userId,
+      user_id: userId,
+      role,
+    };
     return next();
   } catch {
     return next(createAuthError(401, "Your sign-in session is invalid or expired."));

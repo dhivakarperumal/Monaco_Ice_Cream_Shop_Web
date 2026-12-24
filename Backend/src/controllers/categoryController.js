@@ -15,6 +15,14 @@ function readCategoryId(request) {
   return id;
 }
 
+function readAuditUserId(request) {
+  const userId = Number(request.user?.id);
+  if (!Number.isSafeInteger(userId) || userId < 1) {
+    throw Object.assign(new Error("Authenticated user ID is invalid."), { statusCode: 401 });
+  }
+  return userId;
+}
+
 export function validateCategoryId(request, _response, next) {
   try {
     request.categoryId = readCategoryId(request);
@@ -44,7 +52,7 @@ export async function getCategoryController(request, response, next) {
 
 export async function createCategoryController(request, response, next) {
   try {
-    const category = await createCategory(request.categoryPayload, request.file, request.user.id);
+    const category = await createCategory(request.categoryPayload, request.file, readAuditUserId(request));
     return response.status(201).json({ message: "Category created successfully.", category });
   } catch (error) {
     return next(error);
@@ -57,7 +65,7 @@ export async function updateCategoryController(request, response, next) {
       request.categoryId ?? readCategoryId(request),
       request.categoryPayload,
       request.file,
-      request.user.id,
+      readAuditUserId(request),
     );
     return response.json({ message: "Category updated successfully.", category });
   } catch (error) {
@@ -70,7 +78,7 @@ export async function updateCategoryStatusController(request, response, next) {
     const result = await updateCategoryStatus(
       request.categoryId ?? readCategoryId(request),
       request.body.status,
-      request.user.id,
+      readAuditUserId(request),
     );
     return response.json({ message: "Category status updated.", ...result });
   } catch (error) {
