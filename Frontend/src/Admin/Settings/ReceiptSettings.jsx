@@ -27,10 +27,49 @@ const ReceiptSettings = () => {
 
   useEffect(() => {
     let active = true;
-    api
-      .get("/receipt-settings")
-      .then(({ data }) => {
-        if (active) setForm(data);
+    Promise.all([
+      api.get("/receipt-settings"),
+      api.get("/users/me"),
+    ])
+      .then(async ([receiptResponse, meResponse]) => {
+        if (!active) return;
+        const data = receiptResponse.data;
+        let branch = null;
+        const branchId = meResponse.data?.branch_id;
+        if (branchId) {
+          try {
+            const branchResponse = await api.get(`/branches/${branchId}`);
+            branch = branchResponse.data;
+          } catch (error) {
+            console.error("Failed to load shop branch:", error);
+          }
+        }
+        if (!branch) {
+          try {
+            const branchesResponse = await api.get("/branches");
+            const payload = branchesResponse.data;
+            const list = Array.isArray(payload)
+              ? payload
+              : (Array.isArray(payload?.shops) ? payload.shops : (payload?.branches || []));
+            branch = list.find((item) => item.status === "active" || item.status === "Active") || list[0] || null;
+          } catch (error) {
+            console.error("Failed to load branch list:", error);
+          }
+        }
+        if (!active) return;
+        setForm({
+          ...data,
+          businessName:
+            branch?.shopName ||
+            branch?.shop_name ||
+            meResponse.data?.shop_name ||
+            data.businessName ||
+            "",
+          phone: branch?.mobile || meResponse.data?.phone || data.phone || "",
+          email: branch?.email || meResponse.data?.email || data.email || "",
+          gstin: branch?.gst_number || branch?.gstin || data.gstin || "",
+          address: branch?.address || data.address || "",
+        });
       })
       .catch((error) => {
         console.error("Failed to load receipt settings:", error);
@@ -237,13 +276,18 @@ const ReceiptSettings = () => {
                   <span className={labelClass}>Contact Phone</span>
                   <input
                     type="text"
-                    readOnly
                     value={form.phone}
-                    title="Taken automatically from the logged-in account"
-                    className={readOnlyInputClass}
+                    onChange={(event) =>
+                      setForm((prev) => ({
+                        ...prev,
+                        phone: event.target.value,
+                      }))
+                    }
+                    placeholder="Enter shop contact number"
+                    className={inputClass}
                   />
                   <p className="mt-1 text-[11px] text-[#7A6889]">
-                    Synced from your account mobile number.
+                    Synced from your shop branch. You can update it for this receipt.
                   </p>
                 </label>
 

@@ -7,11 +7,14 @@ import { uploadProfileImageController } from "../controllers/userController.js";
 import { requireAuth } from "../middleware/requireAuth.js";
 import { profileUploadDirectory } from "../modules/userService.js";
 
+const receiptUploadDirectory = path.resolve(process.cwd(), "uploads/receipts");
+
 const uploadRouter = Router();
 const allowedMimeTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
 const allowedExtensions = new Set([".jpg", ".jpeg", ".png", ".webp"]);
 
 fs.mkdirSync(profileUploadDirectory, { recursive: true });
+fs.mkdirSync(receiptUploadDirectory, { recursive: true });
 
 const upload = multer({
   storage: multer.diskStorage({
@@ -86,5 +89,41 @@ function handleProfileImageUpload(request, response, next) {
 }
 
 uploadRouter.post("/profile-image", requireAuth, handleProfileImageUpload, uploadProfileImageController);
+
+const receiptUpload = multer({
+  storage: multer.diskStorage({
+    destination: (_request, _file, callback) => callback(null, receiptUploadDirectory),
+    filename: (_request, file, callback) => {
+      callback(null, `receipt-${crypto.randomUUID()}${path.extname(file.originalname).toLowerCase()}`);
+    },
+  }),
+  limits: { fileSize: 5 * 1024 * 1024, files: 1 },
+  fileFilter: (_request, file, callback) => {
+    const extension = path.extname(file.originalname).toLowerCase();
+    if (!allowedMimeTypes.has(file.mimetype) || !allowedExtensions.has(extension)) {
+      return callback(Object.assign(new Error("Choose a JPG, PNG, or WEBP image."), { statusCode: 400 }));
+    }
+    callback(null, true);
+  },
+});
+
+uploadRouter.post("/image", requireAuth, receiptUpload.single("image"), async (request, response, next) => {
+  try {
+    if (!request.file) throw Object.assign(new Error("Choose a receipt logo image."), { statusCode: 400 });
+    await validateImage({
+      ...request.file,
+      mimetype: request.file.mimetype,
+      path: request.file.path,
+    });
+    return response.status(201).json({ url: `/uploads/receipts/${request.file.filename}` });
+  } catch (error) {
+    if (request.file) {
+      try { await fs.promises.unlink(request.file.path); } catch (unlinkError) {
+        if (unlinkError.code !== "ENOENT") throw unlinkError;
+      }
+    }
+    return next(error);
+  }
+});
 
 export default uploadRouter;

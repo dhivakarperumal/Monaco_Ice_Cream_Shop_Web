@@ -47,28 +47,40 @@ const LocationSettings = () => {
         if (active) {
           const data = receiptResponse.data;
           setSettings(data);
-          setAddress(data.address || "");
-          setShopLocation({ ...EMPTY_LOCATION, ...(data.shopLocation || {}) });
-          if (meResponse.data?.shop_name) setBranchName(meResponse.data.shop_name);
+          let resolvedBranch = null;
           const branchId = meResponse.data?.branch_id;
           if (branchId) {
             try {
               const { data: branch } = await api.get(`/branches/${branchId}`);
-              if (active) setBranchName(branch.shopName || branch.shop_name || "");
+              resolvedBranch = branch;
             } catch (error) {
               console.error("Failed to load shop branch:", error);
             }
           }
-          if (!branchName) {
+          if (!resolvedBranch) {
             try {
               const { data: branches } = await api.get("/branches");
-              const list = Array.isArray(branches) ? branches : branches?.branches || [];
-              const branch = list.find((item) => item.status === "active" || item.status === "Active") || list[0];
-              if (active && branch) setBranchName(branch.shopName || branch.shop_name || "");
+              const list = Array.isArray(branches)
+                ? branches
+                : (Array.isArray(branches?.shops) ? branches.shops : (branches?.branches || []));
+              resolvedBranch = list.find((item) => item.status === "active" || item.status === "Active") || list[0] || null;
             } catch (error) {
               console.error("Failed to load branch list:", error);
             }
           }
+          if (!active) return;
+          const name = resolvedBranch?.shopName || resolvedBranch?.shop_name || meResponse.data?.shop_name || data.businessName || "";
+          setBranchName(name);
+          setAddress(resolvedBranch?.address || data.address || "");
+          setShopLocation({
+            ...EMPTY_LOCATION,
+            ...(data.shopLocation || {}),
+            city: resolvedBranch?.city || data.shopLocation?.city || data.city || "",
+            district: resolvedBranch?.district || data.shopLocation?.district || data.district || "",
+            state: resolvedBranch?.state || data.shopLocation?.state || data.state || "",
+            country: resolvedBranch?.country || data.shopLocation?.country || data.country || "India",
+            pincode: resolvedBranch?.pincode || resolvedBranch?.pin_code || data.shopLocation?.pincode || data.pincode || "",
+          });
         }
       })
       .catch((error) => {

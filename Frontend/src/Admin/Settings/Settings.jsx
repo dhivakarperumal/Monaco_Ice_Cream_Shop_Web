@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   FiArrowRight,
+  FiCreditCard,
   FiFileText,
   FiHash,
   FiMapPin,
@@ -39,6 +40,18 @@ const settingsLinks = [
     iconGradient: "from-orange-700 to-amber-500 text-white shadow-orange-600/25",
     hoverBorder: "hover:border-orange-300",
     glow: "bg-orange-400",
+  },
+  {
+    title: "Payment Methods",
+    category: "Billing",
+    description:
+      "Choose available payment methods, UPI ID, and payment terms for customer orders.",
+    path: "/admin/settings/payments",
+    label: "Manage payment methods",
+    icon: <FiCreditCard size={20} />,
+    iconGradient: "from-indigo-700 to-violet-500 text-white shadow-indigo-600/25",
+    hoverBorder: "hover:border-indigo-300",
+    glow: "bg-indigo-400",
   },
   {
     title: "Receipt Settings",

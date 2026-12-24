@@ -56,45 +56,44 @@ export default function DeliverySettings() {
         if (!active) return;
         setReceiptSettings(data);
         const branchId = meResponse.data?.branch_id;
-        let resolvedBranchName =
-          meResponse.data?.shop_name ||
-          data.businessName ||
-          data.storeName ||
-          "";
+        let resolvedBranch = null;
         if (branchId) {
           try {
             const { data: branch } = await api.get(`/branches/${branchId}`);
-            resolvedBranchName =
-              branch.shopName ||
-              branch.shop_name ||
-              meResponse.data?.shop_name ||
-              resolvedBranchName;
+            resolvedBranch = branch;
           } catch (error) {
             console.error("Failed to load shop branch:", error);
           }
         }
-        if (!resolvedBranchName) {
+        if (!resolvedBranch) {
           try {
             const { data: branches } = await api.get("/branches");
-            const list = Array.isArray(branches) ? branches : branches?.branches || [];
-            const branch = list.find((item) => item.status === "active" || item.status === "Active") || list[0];
-            if (branch) {
-              resolvedBranchName = branch.shopName || branch.shop_name || "";
-            }
+            const list = Array.isArray(branches)
+              ? branches
+              : (Array.isArray(branches?.shops) ? branches.shops : (branches?.branches || []));
+            resolvedBranch = list.find((item) => item.status === "active" || item.status === "Active") || list[0] || null;
           } catch (error) {
             console.error("Failed to load branch list:", error);
           }
         }
         if (!active) return;
+        const resolvedBranchName =
+          resolvedBranch?.shopName ||
+          resolvedBranch?.shop_name ||
+          meResponse.data?.shop_name ||
+          data.businessName ||
+          data.storeName ||
+          "";
         setBranchName(resolvedBranchName);
         setForm({
           ...EMPTY_DELIVERY,
           storeName: resolvedBranchName,
-          address: data.address || "",
-          city: data.shopLocation?.city || data.city || "",
-          district: data.shopLocation?.district || data.district || "",
-          state: data.shopLocation?.state || data.state || "",
-          country: data.shopLocation?.country || data.country || "",
+          address: resolvedBranch?.address || data.address || "",
+          city: resolvedBranch?.city || data.shopLocation?.city || data.city || "",
+          district: resolvedBranch?.district || data.shopLocation?.district || data.district || "",
+          state: resolvedBranch?.state || data.shopLocation?.state || data.state || "",
+          country: resolvedBranch?.country || data.shopLocation?.country || data.country || "India",
+          pincode: resolvedBranch?.pincode || resolvedBranch?.pin_code || data.shopLocation?.pincode || data.pincode || "",
           latitude: data.shopLocation?.latitude ?? data.latitude ?? "",
           longitude: data.shopLocation?.longitude ?? data.longitude ?? "",
           ...(data.delivery || {}),
