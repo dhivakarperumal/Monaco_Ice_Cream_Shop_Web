@@ -5,8 +5,8 @@ export function errorHandler(error, _req, res, next) {
 
   if (error.name === "MulterError") {
     const message = error.code === "LIMIT_FILE_SIZE"
-      ? "Each product image must be 5 MB or smaller."
-      : "The uploaded images do not meet the upload limits.";
+      ? "Each uploaded image must be 5 MB or smaller."
+      : "The uploaded image does not meet the upload limits.";
     return res.status(400).json({ message });
   }
 

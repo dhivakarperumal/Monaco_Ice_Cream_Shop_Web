@@ -22,6 +22,7 @@ const AdminPanel = React.lazy(() => import("./Admin/AdminPanel.jsx"));
 const Dashboard = React.lazy(() => import("./Admin/Dashboard.jsx"));
 const ProductList = React.lazy(() => import("./Admin/Products/Allproducts.jsx"));
 const ProductForm = React.lazy(() => import("./Admin/Products/AddProducts.jsx"));
+const CategoryManager = React.lazy(() => import("./Admin/Categories/Category.jsx"));
 
 // Lazy Load Super Admin Components
 const SuperAdminPanel = React.lazy(() => import("./SuperAdmin/SuperAdminPanel.jsx"));
@@ -57,6 +58,9 @@ const router = createHashRouter([
       { path: "products/add", element: <ProductForm /> },
       { path: "products/add/:id", element: <ProductForm /> },
       { path: "products/view/:id", element: <ProductForm /> },
+      { path: "products/category", element: <CategoryManager /> },
+      { path: "products/category/:action", element: <CategoryManager /> },
+      { path: "products/category/:id/:action", element: <CategoryManager /> },
     ],
   },
   {

@@ -45,7 +45,7 @@ export async function getProductMastersController(_request, response, next) {
 
 export async function createProductMasterController(request, response, next) {
   try {
-    const master = await createProductMaster(request.params.type, request.body);
+    const master = await createProductMaster(request.params.type, request.body, request.user.id);
     response.status(201).json({ message: "Product master created.", master });
   } catch (error) {
     if (error.code === "ER_DUP_ENTRY") {

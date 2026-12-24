@@ -26,6 +26,7 @@ import {
   UserCheck,
   LogOut,
   ExternalLink,
+  Tags,
 } from "lucide-react";
 
 import { useAuth } from "../PrivateRouter/AuthContext";
@@ -59,6 +60,7 @@ const navSections = [
         children: [
           { path: "/admin/products/all", label: "All Products", icon: List },
           { path: "/admin/products/add", label: "Add Product", icon: PlusCircle },
+          { path: "/admin/products/category", label: "Categories", icon: Tags },
         ],
       },
       // { path: "/admin/orders/billing", label: "Booking Payments", icon: CreditCard },

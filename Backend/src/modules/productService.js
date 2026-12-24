@@ -15,6 +15,20 @@ function productError(statusCode, message) {
   return Object.assign(new Error(message), { statusCode });
 }
 
+async function createCategoryCode(connection, categoryId) {
+  let sequence = Number(categoryId);
+  for (let attempt = 0; attempt <= 10000; attempt += 1) {
+    const code = `CAT${String(sequence).padStart(3, "0")}`;
+    const [rows] = await connection.execute(
+      "SELECT id FROM product_categories WHERE category_code = ? AND id <> ? LIMIT 1",
+      [code, categoryId],
+    );
+    if (!rows.length) return code;
+    sequence += 1;
+  }
+  throw productError(500, "Could not generate a unique category code.");
+}
+
 function nullableId(value, label) {
   if (value === "" || value === null || value === undefined) return null;
   const parsed = Number(value);
@@ -589,7 +603,7 @@ export async function getProductMasters() {
   return { categories, subcategories, flavors, productTypes };
 }
 
-export async function createProductMaster(type, body) {
+export async function createProductMaster(type, body, userId) {
   const definitions = {
     category: { table: "product_categories", label: "Category" },
     subcategory: { table: "product_subcategories", label: "Subcategory" },
@@ -601,6 +615,29 @@ export async function createProductMaster(type, body) {
   const name = boundedText(body?.name, definition.label, 120, { required: true });
   const database = getDatabase();
   let result;
+  if (type === "category") {
+    const connection = await database.getConnection();
+    try {
+      await connection.beginTransaction();
+      [result] = await connection.execute(
+        `INSERT INTO product_categories (category_code, name, created_by, updated_by)
+         VALUES (?, ?, ?, ?)`,
+        [`TMP-${crypto.randomUUID()}`, name, userId, userId],
+      );
+      const categoryCode = await createCategoryCode(connection, result.insertId);
+      await connection.execute(
+        "UPDATE product_categories SET category_code = ? WHERE id = ?",
+        [categoryCode, result.insertId],
+      );
+      await connection.commit();
+      return { id: result.insertId, name, categoryCode };
+    } catch (error) {
+      await connection.rollback();
+      throw error;
+    } finally {
+      connection.release();
+    }
+  }
   if (type === "subcategory") {
     const categoryId = nullableId(body.categoryId, "Category");
     if (!categoryId) throw productError(400, "Choose a category for the subcategory.");
@@ -610,8 +647,9 @@ export async function createProductMaster(type, body) {
     );
     if (!categories.length) throw productError(400, "Choose an active category.");
     [result] = await database.execute(
-      "INSERT INTO product_subcategories (category_id, name) VALUES (?, ?)",
-      [categoryId, name],
+      `INSERT INTO product_subcategories (category_id, name, created_by, updated_by)
+       VALUES (?, ?, ?, ?)`,
+      [categoryId, name, userId, userId],
     );
     return { id: result.insertId, categoryId, name };
   }
