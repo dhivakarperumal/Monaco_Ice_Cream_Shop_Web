@@ -29,7 +29,7 @@ function formatDate(value) {
   return value ? new Date(value).toLocaleString("en-IN") : "—";
 }
 
-function CategoryForm({ categoryId, viewOnly }) {
+function CategoryForm({ categoryId, viewOnly, modal = false }) {
   const navigate = useNavigate();
   const [form, setForm] = useState(initialForm);
   const [loading, setLoading] = useState(Boolean(categoryId));
@@ -157,23 +157,34 @@ function CategoryForm({ categoryId, viewOnly }) {
     }
   }
 
-  if (loading) return <div className="p-8 text-center text-[#6e5879]">Loading category…</div>;
+  if (loading) {
+    const loader = <div className="p-8 text-center text-[#6e5879]">Loading category…</div>;
+    return modal ? (
+      <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4">
+        <div role="dialog" aria-modal="true" aria-label="Loading category" className="w-full max-w-lg rounded-2xl bg-white">{loader}</div>
+      </div>
+    ) : loader;
+  }
 
-  return (
+  const formContent = (
     <div className="mx-auto max-w-5xl space-y-5 pb-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <button type="button" onClick={() => navigate(listPath)} className="mb-2 inline-flex items-center gap-2 text-sm font-semibold text-[#6c4a7c] hover:text-[#3B075B]">
+          {!modal && <button type="button" onClick={() => navigate(listPath)} className="mb-2 inline-flex items-center gap-2 text-sm font-semibold text-[#6c4a7c] hover:text-[#3B075B]">
             <ArrowLeft size={16} /> Categories
-          </button>
-          <h1 className="text-2xl font-bold text-[#321344]">{viewOnly ? "Category Details" : categoryId ? "Edit Category" : "Add Category"}</h1>
+          </button>}
+          <h1 id="category-form-title" className="text-2xl font-bold text-[#321344]">{viewOnly ? "Category Details" : categoryId ? "Edit Category" : "Add Category"}</h1>
           <p className="mt-1 text-sm text-[#786485]">Manage category information and its subcategories.</p>
         </div>
-        {viewOnly && (
+        {viewOnly ? (
           <button type="button" onClick={() => navigate(`${listPath}/${categoryId}/edit`)} className="inline-flex items-center gap-2 rounded-xl bg-[#3B075B] px-4 py-2.5 text-sm font-bold text-[#F8E7C2] hover:bg-[#50066F]">
             <Pencil size={16} /> Edit Category
           </button>
-        )}
+        ) : modal ? (
+          <button type="button" onClick={() => navigate(listPath)} aria-label="Close category form" className="rounded-lg border border-[#eadff0] p-2 text-[#563b65] hover:bg-[#f8f2fb]">
+            <X size={19} />
+          </button>
+        ) : null}
       </div>
 
       {viewOnly ? (
@@ -228,19 +239,30 @@ function CategoryForm({ categoryId, viewOnly }) {
             <h2 className="mb-5 text-lg font-bold text-[#3B075B]">Category Information</h2>
             {categoryId && <div className="mb-4 grid gap-4 sm:grid-cols-2"><Detail label="Category ID" value={category?.id} /><Detail label="Category Code" value={category?.category_code} /></div>}
             <div className="grid gap-4 sm:grid-cols-2">
-              <label>
+              <label className="sm:col-span-2">
                 <span className={labelClass}>Category Name <span className="text-red-600">*</span></span>
                 <input className={inputClass} value={form.categoryName} maxLength={150} onChange={(event) => updateForm("categoryName", event.target.value)} required />
+              </label>
+              <div className="sm:col-span-2 space-y-3 border-t border-[#eadff0] pt-4">
+                <div className="flex justify-end">
+                  <button type="button" onClick={addSubcategory} title="Add subcategory" aria-label="Add subcategory" className="inline-flex items-center justify-center rounded-xl border border-[#50066F] p-2.5 text-[#50066F] hover:bg-[#f8f2fb]"><CirclePlus size={19} /></button>
+                </div>
+                {form.subcategories.map((item, index) => (
+                  <div key={item.id || index} className="flex items-end gap-3 rounded-xl border border-[#eadff0] bg-[#fdfbfe] p-4">
+                    <label className="flex-1"><span className={labelClass}>Subcategory Name</span><input className={inputClass} value={item.name} maxLength={150} onChange={(event) => updateSubcategory(index, "name", event.target.value)} /></label>
+                    <button type="button" onClick={() => removeSubcategory(index)} aria-label={`Remove subcategory ${index + 1}`} className="mb-0.5 rounded-lg border border-red-200 p-2.5 text-red-600 hover:bg-red-50"><Trash2 size={17} /></button>
+                  </div>
+                ))}
+              </div>
+              <label>
+                <span className={labelClass}>Description</span>
+                <textarea className={`${inputClass} min-h-24 resize-y`} value={form.description} maxLength={12000} onChange={(event) => updateForm("description", event.target.value)} />
               </label>
               <label>
                 <span className={labelClass}>Status</span>
                 <select className={inputClass} value={form.status} onChange={(event) => updateForm("status", event.target.value)}>
                   <option>Active</option><option>Inactive</option>
                 </select>
-              </label>
-              <label className="sm:col-span-2">
-                <span className={labelClass}>Description</span>
-                <textarea className={`${inputClass} min-h-24 resize-y`} value={form.description} maxLength={12000} onChange={(event) => updateForm("description", event.target.value)} />
               </label>
               <div className="sm:col-span-2">
                 <span className={labelClass}>Category Image <span className="font-normal text-[#786485]">(JPG, PNG, WEBP · up to 5 MB)</span></span>
@@ -262,21 +284,6 @@ function CategoryForm({ categoryId, viewOnly }) {
             </div>
           </section>
 
-          <section className={cardClass}>
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-              <div><h2 className="text-lg font-bold text-[#3B075B]">Subcategories</h2><p className="mt-1 text-sm text-[#786485]">Add any number of subcategories. Codes are not required.</p></div>
-              <button type="button" onClick={addSubcategory} className="inline-flex items-center gap-2 rounded-xl border border-[#50066F] px-3.5 py-2 text-sm font-bold text-[#50066F] hover:bg-[#f8f2fb]"><CirclePlus size={17} /> Add Subcategory</button>
-            </div>
-            <div className="space-y-4">
-              {form.subcategories.map((item, index) => (
-                <div key={item.id || index} className="flex items-end gap-3 rounded-xl border border-[#eadff0] bg-[#fdfbfe] p-4">
-                  <label className="flex-1"><span className={labelClass}>Subcategory Name</span><input className={inputClass} value={item.name} maxLength={150} onChange={(event) => updateSubcategory(index, "name", event.target.value)} /></label>
-                  <button type="button" onClick={() => removeSubcategory(index)} aria-label={`Remove subcategory ${index + 1}`} className="mb-0.5 rounded-lg border border-red-200 p-2.5 text-red-600 hover:bg-red-50"><Trash2 size={17} /></button>
-                </div>
-              ))}
-            </div>
-          </section>
-
           {category && (
             <section className={`${cardClass} grid gap-4 sm:grid-cols-2`}>
               <Detail label="Created At" value={formatDate(category.created_at)} />
@@ -293,6 +300,15 @@ function CategoryForm({ categoryId, viewOnly }) {
           </div>
         </form>
       )}
+    </div>
+  );
+
+  if (!modal) return formContent;
+  return (
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-3 sm:p-6">
+      <div role="dialog" aria-modal="true" aria-labelledby="category-form-title" className="max-h-[94vh] w-full max-w-5xl overflow-y-auto rounded-2xl bg-[#faf7fc] p-4 shadow-2xl sm:p-6">
+        {formContent}
+      </div>
     </div>
   );
 }
@@ -425,5 +441,11 @@ function CategoryList() {
 export default function Category() {
   const { id, action } = useParams();
   if (!id && !action) return <CategoryList />;
-  return <CategoryForm categoryId={id} viewOnly={action === "view"} />;
+  if (action === "view") return <CategoryForm categoryId={id} viewOnly />;
+  return (
+    <>
+      <CategoryList />
+      <CategoryForm categoryId={id} viewOnly={false} modal />
+    </>
+  );
 }
