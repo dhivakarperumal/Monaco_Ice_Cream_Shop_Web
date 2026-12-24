@@ -536,29 +536,29 @@ const Header = ({ onMenuClick }) => {
             </button>
 
             {showNotifications && (
-              <div className="absolute right-0 mt-3 w-[min(21rem,calc(100vw-2rem))] bg-[#0b1915] border border-white/15 rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.45)] z-50 overflow-hidden">
-                <div className="px-4 py-3.5 border-b border-white/10 flex items-center justify-between bg-primary/10">
+              <div className="absolute right-0 mt-3 w-[min(21rem,calc(100vw-2rem))] bg-white border border-[#eadff0] rounded-2xl shadow-[0_20px_50px_rgba(59,7,91,0.18)] z-50 overflow-hidden">
+                <div className="px-4 py-3.5 border-b border-[#eadff0] flex items-center justify-between bg-[#fbf8fc]">
                   <div className="flex items-center gap-2">
-                    <span className="w-7 h-7 rounded-lg bg-primary/20 flex items-center justify-center text-primary-light">
+                    <span className="w-7 h-7 rounded-lg bg-[#f4eff7] flex items-center justify-center text-[#50066F]">
                       <Bell className="w-4 h-4" />
                     </span>
-                    <h3 className="text-xs font-bold text-white uppercase tracking-wide">
-                      New Bookings
+                    <h3 className="text-xs font-bold text-[#321344] uppercase tracking-wide">
+                      New Orders
                     </h3>
                   </div>
-                  <span className="text-[10px] font-bold bg-primary/20 text-primary-light border border-primary/35 px-2 py-0.5 rounded-full">
+                  <span className="text-[10px] font-bold bg-[#f4eff7] text-[#50066F] border border-[#d9c7e4] px-2 py-0.5 rounded-full">
                     {(notifications.today?.length || 0) + (notifications.earlier?.length || 0)} Pending
                   </span>
                 </div>
 
                 <div className="max-h-[400px] overflow-y-auto">
                   {notifications.today?.length > 0 || notifications.earlier?.length > 0 ? (
-                    <div className="divide-y divide-white/[0.07]">
+                    <div className="divide-y divide-[#f1eaf4]">
                       {notifications.today?.length > 0 && (
                         <>
-                          <div className="px-4 py-2 bg-[#0e201b] sticky top-0 z-10">
-                            <p className="text-[10px] font-bold text-primary-light uppercase tracking-wider">
-                              Today&apos;s Bookings
+                          <div className="px-4 py-2 bg-[#fbf8fc] sticky top-0 z-10">
+                            <p className="text-[10px] font-bold text-[#50066F] uppercase tracking-wider">
+                              Today&apos;s Orders
                             </p>
                           </div>
                           {notifications.today.map((order) => (
@@ -566,25 +566,25 @@ const Header = ({ onMenuClick }) => {
                               key={order.id}
                               type="button"
                               onClick={() => handleNotificationClick(order.id)}
-                              className="w-full px-4 py-3 flex items-start gap-3 hover:bg-white/[0.05] transition-colors text-left group cursor-pointer"
+                              className="w-full px-4 py-3 flex items-start gap-3 hover:bg-[#fbf8fc] transition-colors text-left group cursor-pointer"
                             >
-                              <div className="w-9 h-9 rounded-xl bg-primary/20 border border-primary-light/25 flex items-center justify-center text-primary-light shrink-0 group-hover:scale-105 transition-transform">
+                              <div className="w-9 h-9 rounded-xl bg-[#f4eff7] border border-[#eadff0] flex items-center justify-center text-[#50066F] shrink-0 group-hover:scale-105 transition-transform">
                                 <ShoppingBag className="w-4 h-4" />
                               </div>
                               <div className="flex-1 min-w-0">
                                 <div className="flex items-center justify-between mb-0.5">
-                                  <p className="text-xs font-bold text-white">
+                                  <p className="text-xs font-bold text-[#321344]">
                                     {formatBookingCode(order)}
                                   </p>
-                                  <p className="text-xs text-primary-light font-bold">
+                                  <p className="text-xs text-[#50066F] font-bold">
                                     ₹{Number(order.total_amount || 0).toLocaleString("en-IN")}
                                   </p>
                                 </div>
                                 <div className="flex items-center justify-between gap-2">
-                                  <p className="text-[11px] text-white/55 font-medium truncate">
+                                  <p className="text-[11px] text-[#786485] font-medium truncate">
                                     {order.customer_name || "New Customer"}
                                   </p>
-                                  <span className="text-[9px] bg-primary/20 text-primary-light font-bold px-1.5 py-0.5 rounded uppercase shrink-0">
+                                  <span className="text-[9px] bg-[#f4eff7] text-[#50066F] font-bold px-1.5 py-0.5 rounded uppercase shrink-0">
                                     {order.status}
                                   </span>
                                 </div>
@@ -715,10 +715,10 @@ const Header = ({ onMenuClick }) => {
             </button>
 
             {showDropdown && (
-              <div className="absolute right-0 mt-3 w-56 bg-[#0b1915] border border-white/15 rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.45)] z-50 p-1.5 overflow-hidden">
-                <div className="px-3 py-2.5 border-b border-white/10 mb-1">
-                  <p className="text-xs font-bold text-white truncate">{userName}</p>
-                  <p className="text-[11px] text-white/50 truncate mt-0.5">
+              <div className="absolute right-0 mt-3 w-56 bg-white border border-[#eadff0] rounded-2xl shadow-[0_20px_50px_rgba(59,7,91,0.18)] z-50 p-1.5 overflow-hidden">
+                <div className="px-3 py-2.5 border-b border-[#eadff0] mb-1">
+                  <p className="text-xs font-bold text-[#321344] truncate">{userName}</p>
+                  <p className="text-[11px] text-[#786485] truncate mt-0.5">
                     {email || userRole}
                   </p>
                 </div>
@@ -726,18 +726,18 @@ const Header = ({ onMenuClick }) => {
                 <Link
                   to="/admin/settings"
                   onClick={() => setShowDropdown(false)}
-                  className="flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-white/[0.07] hover:text-primary-light text-xs font-semibold text-white/80 transition-colors"
+                  className="flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-[#f4eff7] text-xs font-semibold text-[#50066F] transition-colors"
                 >
-                  <Settings className="w-4 h-4 text-primary-light/80" />
+                  <Settings className="w-4 h-4 text-[#786485]" />
                   <span>Settings</span>
                 </Link>
 
                 <Link
                   to="/admin/profile"
                   onClick={() => setShowDropdown(false)}
-                  className="flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-white/[0.07] hover:text-primary-light text-xs font-semibold text-white/80 transition-colors"
+                  className="flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-[#f4eff7] text-xs font-semibold text-[#50066F] transition-colors"
                 >
-                  <User className="w-4 h-4 text-primary-light/80" />
+                  <User className="w-4 h-4 text-[#786485]" />
                   <span>Profile</span>
                 </Link>
 

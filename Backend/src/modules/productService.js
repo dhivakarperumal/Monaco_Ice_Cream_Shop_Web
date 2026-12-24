@@ -29,6 +29,20 @@ async function createCategoryCode(connection, categoryId) {
   throw productError(500, "Could not generate a unique category code.");
 }
 
+async function createFlavorCode(connection, flavorId) {
+  let sequence = Number(flavorId);
+  for (let attempt = 0; attempt <= 10000; attempt += 1) {
+    const code = `FLA${String(sequence).padStart(3, "0")}`;
+    const [rows] = await connection.execute(
+      "SELECT id FROM product_flavors WHERE flavor_code = ? AND id <> ? LIMIT 1",
+      [code, flavorId],
+    );
+    if (!rows.length) return code;
+    sequence += 1;
+  }
+  throw productError(500, "Could not generate a unique flavor code.");
+}
+
 function nullableId(value, label) {
   if (value === "" || value === null || value === undefined) return null;
   const parsed = Number(value);
@@ -586,6 +600,42 @@ export async function initializeProductSchema() {
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
     `);
   }
+  for (const [columnName, definition] of [
+    ["flavor_code", "VARCHAR(50) NULL"],
+    ["created_by", "BIGINT UNSIGNED NULL"],
+    ["updated_by", "BIGINT UNSIGNED NULL"],
+  ]) {
+    const [rows] = await database.execute(`
+      SELECT 1 FROM information_schema.columns
+      WHERE table_schema = DATABASE() AND table_name = 'product_flavors' AND column_name = ?
+    `, [columnName]);
+    if (!rows.length) {
+      await database.query(`ALTER TABLE product_flavors ADD COLUMN ${columnName} ${definition}`);
+    }
+  }
+  const [missingFlavorCodes] = await database.execute(
+    "SELECT id FROM product_flavors WHERE flavor_code IS NULL OR flavor_code = '' ORDER BY id",
+  );
+  for (const flavor of missingFlavorCodes) {
+    const code = await createFlavorCode(database, flavor.id);
+    await database.execute(
+      "UPDATE product_flavors SET flavor_code = ? WHERE id = ?",
+      [code, flavor.id],
+    );
+  }
+  const [flavorCodeIndexes] = await database.execute(`
+    SELECT 1 FROM information_schema.statistics
+    WHERE table_schema = DATABASE() AND table_name = 'product_flavors'
+      AND index_name = 'uq_product_flavors_code'
+  `);
+  if (!flavorCodeIndexes.length) {
+    await database.query(
+      "ALTER TABLE product_flavors ADD UNIQUE KEY uq_product_flavors_code (flavor_code)",
+    );
+  }
+  await database.query(
+    "ALTER TABLE product_flavors MODIFY flavor_code VARCHAR(50) NOT NULL",
+  );
   await database.query(`
     CREATE TABLE IF NOT EXISTS products (
       id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -683,6 +733,29 @@ export async function createProductMaster(type, body, userId) {
       );
       await connection.commit();
       return { id: result.insertId, name, categoryCode };
+    } catch (error) {
+      await connection.rollback();
+      throw error;
+    } finally {
+      connection.release();
+    }
+  }
+  if (type === "flavor") {
+    const connection = await database.getConnection();
+    try {
+      await connection.beginTransaction();
+      [result] = await connection.execute(
+        `INSERT INTO product_flavors (flavor_code, name, created_by, updated_by)
+         VALUES (?, ?, ?, ?)`,
+        [`TMP-${crypto.randomUUID()}`, name, userId, userId],
+      );
+      const flavorCode = await createFlavorCode(connection, result.insertId);
+      await connection.execute(
+        "UPDATE product_flavors SET flavor_code = ? WHERE id = ?",
+        [flavorCode, result.insertId],
+      );
+      await connection.commit();
+      return { id: result.insertId, name, flavorCode };
     } catch (error) {
       await connection.rollback();
       throw error;
