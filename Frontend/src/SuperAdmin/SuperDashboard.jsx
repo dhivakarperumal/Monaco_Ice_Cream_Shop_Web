@@ -15,7 +15,6 @@ import {
 import {
   ArrowDownRight,
   ArrowUpRight,
-  Bell,
   Building2,
   CalendarDays,
   CarFront,
@@ -653,14 +652,14 @@ export default function SuperDashboard() {
   }), [totalApprovedAgencies]);
 
   const summaryCards = [
-    { label: "Total Fleet Agencies", value: stats?.totalGoldShops, change: stats?.changes?.totalGoldShops, icon: CarFront, tone: "forest" },
-    { label: "Active Fleet Agencies", value: stats?.activeGoldShops, note: "Approved & active", icon: Building2, tone: "gold" },
-    { label: "Pending Agencies", value: stats?.pendingGoldShops, note: "Awaiting approval", icon: Clock3, tone: "blue" },
-    { label: "Rejected Agencies", value: stats?.rejectedGoldShops, note: "Declined", icon: XCircle, tone: "rust" },
-    { label: "Fleet Operators & Users", value: stats?.totalUsers, change: stats?.changes?.totalUsers, icon: Users, tone: "slate" },
-    { label: "Active Subscriptions", value: stats?.activeSubscriptions, change: stats?.changes?.activeSubscriptions, icon: ShieldCheck, tone: "indigo" },
-    { label: "Expired Subscriptions", value: stats?.expiredSubscriptions, note: "Needs renewal", icon: CalendarDays, tone: "teal" },
-    { label: "Total Revenue", value: stats?.totalRevenue, change: stats?.changes?.totalRevenue, icon: IndianRupee, currency: true, tone: "burgundy" }
+    { label: "Total Branches", value: stats?.totalGoldShops, change: stats?.changes?.totalGoldShops, icon: Building2, tone: "forest" },
+    { label: "Active Branches", value: stats?.activeGoldShops, note: "Open & operating", icon: Building2, tone: "gold" },
+    { label: "Pending Branches", value: stats?.pendingGoldShops, note: "Awaiting setup", icon: Clock3, tone: "blue" },
+    { label: "Closed Branches", value: stats?.rejectedGoldShops, note: "Not operating", icon: XCircle, tone: "rust" },
+    { label: "Customers", value: stats?.totalUsers, change: stats?.changes?.totalUsers, icon: Users, tone: "slate" },
+    { label: "Active Materials", value: stats?.activeSubscriptions, change: stats?.changes?.activeSubscriptions, icon: ShieldCheck, tone: "indigo" },
+    { label: "Low Stock Items", value: stats?.expiredSubscriptions, note: "Needs restocking", icon: CalendarDays, tone: "teal" },
+    { label: "Net Revenue", value: stats?.totalRevenue, change: stats?.changes?.totalRevenue, icon: IndianRupee, currency: true, tone: "burgundy" }
   ];
 
   const handleShopDecision = async (shop, decision) => {
@@ -705,11 +704,11 @@ export default function SuperDashboard() {
       {/* HERO BANNER */}
       <section
         aria-labelledby="dashboard-welcome-title"
-        className="relative flex min-h-[215px] items-center overflow-hidden rounded-3xl border border-[#1AA728]/35 bg-[#071210] px-5 py-7 text-white shadow-[0_20px_50px_rgba(7,18,16,0.24)] ring-1 ring-inset ring-white/10 sm:min-h-[245px] sm:px-9"
+        className="superadmin-dashboard-hero relative flex min-h-[215px] items-center overflow-hidden rounded-3xl border px-5 py-7 text-white shadow-[0_20px_50px_rgba(38,3,61,0.24)] ring-1 ring-inset ring-white/10 sm:min-h-[245px] sm:px-9"
       >
         <img
-          src="/images/dwelcome.png"
-          alt=""
+          src="/Images/Adminwelcome.png"
+          alt="MIC Monaco Ice Cream welcome banner"
           className="pointer-events-none absolute inset-0 h-full w-full object-cover object-right"
         />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#071210]/95 via-[#071210]/78 to-[#071210]/30" />
@@ -720,7 +719,7 @@ export default function SuperDashboard() {
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-2 rounded-full border border-[#2ADB79]/40 bg-[#1AA728]/20 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#2ADB79] backdrop-blur-md">
                 <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#2ADB79]" />
-                {isDemo ? "Preview Mode" : "Live Fleet Platform"}
+                {isDemo ? "Preview Mode" : "Live Ice Cream Platform"}
               </span>
               {lastUpdated && (
                 <span className="rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[10px] font-semibold text-white/80 backdrop-blur-md">
@@ -746,10 +745,10 @@ export default function SuperDashboard() {
               id="dashboard-welcome-title"
               className="text-2xl font-black leading-tight tracking-tight text-white drop-shadow-sm sm:text-4xl"
             >
-              Drive<span className="text-[#2ADB79]">Now</span> Fleet Command
+              MIC <span className="text-[#2ADB79]">Monaco</span> Management
             </h2>
             <p className="max-w-xl text-xs leading-relaxed text-white/85 sm:text-sm">
-              Oversee car &amp; taxi booking agencies, monitor active subscription plans, verify partner payments, and track platform-wide mobility revenue in real time.
+              Manage ice cream branches, monitor customer activity, control material inventory, and review branch-wise net performance in real time.
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -757,15 +756,15 @@ export default function SuperDashboard() {
                 to="/superadmin/agencies"
                 className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#1AA728] to-[#2ADB79] px-4 py-2.5 text-xs font-extrabold text-[#071210] shadow-lg shadow-black/20 transition hover:-translate-y-0.5 hover:brightness-105"
               >
-                <CarFront size={15} />
-                Manage Fleet Agencies
+                <Building2 size={15} />
+                Manage Branches
               </Link>
               <Link
-                to="/superadmin/subscription-plans"
+                to="/superadmin/revenue-reports"
                 className="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-4 py-2.5 text-xs font-bold text-white backdrop-blur-md transition hover:bg-white/20"
               >
                 <CreditCard size={15} />
-                Configure Plans
+                View Net Report
               </Link>
             </div>
           </div>
@@ -773,23 +772,23 @@ export default function SuperDashboard() {
           <div className="grid grid-cols-3 gap-2.5 rounded-2xl border border-white/15 bg-white/[0.08] p-3.5 backdrop-blur-xl lg:min-w-[330px]">
             <div className="rounded-xl bg-black/25 p-3">
               <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#2ADB79]">
-                <CarFront size={13} />
-                <span>Fleet</span>
+              <Building2 size={13} />
+              <span>Branches</span>
               </div>
               <p className="mt-1.5 text-lg font-black text-white tabular-nums">
                 {formatCompactCount(stats?.activeGoldShops ?? 0)}
               </p>
-              <p className="text-[10px] text-white/65">Active agencies</p>
+              <p className="text-[10px] text-white/65">Active branches</p>
             </div>
             <div className="rounded-xl bg-black/25 p-3">
               <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-sky-300">
                 <Navigation size={13} />
-                <span>Plans</span>
+                <span>Stock</span>
               </div>
               <p className="mt-1.5 text-lg font-black text-white tabular-nums">
                 {formatCompactCount(stats?.activeSubscriptions ?? 0)}
               </p>
-              <p className="text-[10px] text-white/65">Live plans</p>
+              <p className="text-[10px] text-white/65">Active materials</p>
             </div>
             <div className="rounded-xl bg-black/25 p-3">
               <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-emerald-300">
@@ -842,10 +841,10 @@ export default function SuperDashboard() {
         </div>
         <nav aria-label="Dashboard shortcuts" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {[
-            { label: "Fleet Agencies", detail: "Review registrations", badge: "Agencies", to: "/superadmin/agencies", icon: CarFront, color: "from-[#071210] to-[#1AA728]" },
-            { label: "Fleet Operators", detail: "Manage agency accounts", badge: "Team", to: "/superadmin/users", icon: Users, color: "from-sky-500 to-blue-600" },
-            { label: "Subscription Plans", detail: "Manage fleet plans", badge: "Billing", to: "/superadmin/subscription-plans", icon: CreditCard, color: "from-emerald-600 to-[#1AA728]" },
-            { label: "Notifications", detail: "Review platform activity", badge: "Alerts", to: "/superadmin/profile?tab=notifications", icon: Bell, color: "from-amber-500 to-orange-500" }
+            { label: "Branch Management", detail: "Review and manage branches", badge: "Branches", to: "/superadmin/agencies", icon: Building2, color: "from-[#071210] to-[#1AA728]" },
+            { label: "Customer Management", detail: "Manage customer accounts", badge: "Customers", to: "/superadmin/users", icon: Users, color: "from-sky-500 to-blue-600" },
+            { label: "Material Management", detail: "Manage stock and materials", badge: "Inventory", to: "/superadmin/materials", icon: ShieldCheck, color: "from-emerald-600 to-[#1AA728]" },
+            { label: "Branch-wise Net Report", detail: "Review branch performance", badge: "Reports", to: "/superadmin/revenue-reports", icon: CreditCard, color: "from-amber-500 to-orange-500" }
           ].map(({ label, detail, badge, to, icon: Icon, color }) => (
             <Link
               key={label}
