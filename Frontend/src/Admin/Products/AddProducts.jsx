@@ -56,6 +56,7 @@ const emptyForm = {
   weightUnit: "ML",
   mrp: "",
   offerAmount: "0",
+  offerDiscount: "10",
   isFeatured: false,
   isNewArrival: false,
   isTrending: false,
@@ -75,7 +76,7 @@ const emptyForm = {
   updatedBy: "",
   ingredients: [""],
   allergens: [],
-  otherAllergen: "",
+  otherAllergens: [""],
 };
 
 const standardAllergens = options.allergens.filter((item) => item !== "Other");
@@ -164,10 +165,12 @@ function TextField({
   type = "text",
   required = false,
   min,
+  max,
   step,
   placeholder,
   readOnly = false,
   prefix,
+  suffix,
   error,
 }) {
   return (
@@ -182,8 +185,13 @@ function TextField({
             {prefix}
           </span>
         )}
+        {suffix && (
+          <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-[#6A1686]">
+            {suffix}
+          </span>
+        )}
         <input
-          className={`${fieldClass} ${prefix ? "pl-8" : ""} ${
+          className={`${fieldClass} ${prefix ? "pl-8" : ""} ${suffix ? "pr-8" : ""} ${
             error ? "border-rose-400 focus:border-rose-500 focus:ring-rose-500/15" : ""
           }`}
           name={name}
@@ -192,6 +200,7 @@ function TextField({
           type={type}
           required={required}
           min={min}
+          max={max}
           step={step}
           placeholder={placeholder}
           readOnly={readOnly}
@@ -378,7 +387,7 @@ export default function AddProducts() {
         const selectedAllergens = product.allergens.filter((item) =>
           standardAllergens.includes(item)
         );
-        const customAllergen = product.allergens.find(
+        const customAllergens = product.allergens.filter(
           (item) => !standardAllergens.includes(item)
         );
         setForm({
@@ -396,6 +405,11 @@ export default function AddProducts() {
           weightUnit: product.weight_unit || "ML",
           mrp: product.mrp ?? "",
           offerAmount: product.offerAmount ?? product.offer_amount ?? 0,
+          offerDiscount: product.mrp
+            ? String(Number(
+              ((Number(product.offerAmount ?? product.offer_amount ?? 0) / Number(product.mrp)) * 100).toFixed(2)
+            ))
+            : "10",
           isFeatured: Boolean(product.is_featured),
           isNewArrival: Boolean(product.is_new_arrival),
           isTrending: Boolean(product.is_trending),
@@ -418,11 +432,10 @@ export default function AddProducts() {
           createdBy: product.created_by ?? "",
           updatedBy: product.updated_by ?? "",
           ingredients: product.ingredients?.length ? product.ingredients : [""],
-          allergens:
-            customAllergen && !selectedAllergens.includes("Other")
-              ? [...selectedAllergens, "Other"]
-              : selectedAllergens,
-          otherAllergen: customAllergen || "",
+          allergens: customAllergens.length
+            ? [...selectedAllergens, "Other"]
+            : selectedAllergens,
+          otherAllergens: customAllergens.length ? customAllergens : [""],
         });
         const existingImages = (product.images || []).map((image) => ({
           path: image.path,
@@ -464,10 +477,17 @@ export default function AddProducts() {
   );
 
   function setValue(name, value) {
-    setForm((previous) => ({
-      ...previous,
-      [name]: value,
-    }));
+    setForm((previous) => {
+      const next = { ...previous, [name]: value };
+      if (name === "mrp" || name === "offerDiscount") {
+        const mrp = Number(next.mrp || 0);
+        const percentage = Math.min(100, Math.max(0, Number(next.offerDiscount || 0)));
+        next.offerAmount = mrp > 0
+          ? String(Number((mrp * percentage / 100).toFixed(2)))
+          : "0";
+      }
+      return next;
+    });
     setErrors((previous) => ({ ...previous, [name]: "" }));
   }
 
@@ -553,6 +573,32 @@ export default function AddProducts() {
     }));
   }
 
+  function updateCustomAllergen(index, value) {
+    setForm((previous) => ({
+      ...previous,
+      otherAllergens: previous.otherAllergens.map((item, itemIndex) =>
+        itemIndex === index ? value : item
+      ),
+    }));
+  }
+
+  function addCustomAllergen() {
+    setForm((previous) => ({
+      ...previous,
+      otherAllergens: [...previous.otherAllergens, ""],
+    }));
+  }
+
+  function removeCustomAllergen(index) {
+    setForm((previous) => {
+      const remaining = previous.otherAllergens.filter((_, itemIndex) => itemIndex !== index);
+      return {
+        ...previous,
+        otherAllergens: remaining.length ? remaining : [""],
+      };
+    });
+  }
+
   async function createMaster(event) {
     event.preventDefault();
     if (savingMaster || !masterName.trim()) return;
@@ -592,6 +638,9 @@ export default function AddProducts() {
     if (Number(form.offerAmount) > Number(form.mrp)) {
       nextErrors.offerAmount = "Offer cannot exceed MRP.";
     }
+    if (Number(form.offerDiscount) < 0 || Number(form.offerDiscount) > 100) {
+      nextErrors.offerDiscount = "Offer discount must be between 0% and 100%.";
+    }
     if (
       Number(form.mrp) < 0 ||
       Number(form.offerAmount) < 0 ||
@@ -600,9 +649,9 @@ export default function AddProducts() {
     ) {
       nextErrors.mrp = "Prices and stock cannot be negative.";
     }
-    if (form.allergens.includes("Other") && !form.otherAllergen.trim()) {
-      nextErrors.otherAllergen = "Enter the custom allergen.";
-    }
+    const customAllergens = form.otherAllergens
+      .map((item) => item.trim())
+      .filter(Boolean);
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length) {
       toast.error("Please correct the highlighted fields.");
@@ -623,6 +672,8 @@ export default function AddProducts() {
     });
     const payload = {
       ...form,
+      offerAmount: Number((Number(form.mrp || 0) * Math.min(100, Math.max(0, Number(form.offerDiscount || 0))) / 100).toFixed(2)),
+      allergens: form.otherAllergens.map((item) => item.trim()).filter(Boolean),
       ingredients: form.ingredients.map((name) => name.trim()).filter(Boolean),
       images: imageManifest,
       primaryImageIndex: Math.max(
@@ -1108,16 +1159,17 @@ export default function AddProducts() {
                 />
                 <TextField
                   label="Offer Discount"
-                  name="offerAmount"
+                  name="offerDiscount"
                   type="number"
                   min="0"
-                  step="0.01"
-                  prefix="₹"
-                  value={form.offerAmount}
+                  max="100"
+                  step="0.1"
+                  suffix="%"
+                  value={form.offerDiscount}
                   onChange={handleChange}
                   required
                   placeholder="0.00"
-                  error={errors.offerAmount}
+                  error={errors.offerDiscount}
                 />
               </div>
 
@@ -1225,40 +1277,45 @@ export default function AddProducts() {
 
                 <div>
                   <p className={`${labelClass} mb-2.5`}>Allergen Tags</p>
-                  <div className="flex flex-wrap gap-2">
-                    {options.allergens.map((allergen) => {
-                      const active = form.allergens.includes(allergen);
-                      return (
-                        <button
-                          key={allergen}
-                          type="button"
+                  <div className="space-y-2">
+                    {form.otherAllergens.map((item, index) => (
+                      <div key={index} className="flex items-center gap-2">
+                        <span className="flex h-10 w-8 shrink-0 items-center justify-center rounded-lg bg-[#3B075B]/[0.07] text-xs font-bold text-[#3B075B]">
+                          {index + 1}
+                        </span>
+                        <input
+                          className={fieldClass}
+                          value={item}
+                          maxLength={180}
                           disabled={readOnly}
-                          onClick={() => toggleAllergen(allergen)}
-                          className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-bold transition ${
-                            active
-                              ? "border-[#3B075B] bg-gradient-to-r from-[#26033D] to-[#50066F] text-[#FFD76A] shadow-sm"
-                              : "border-[#3B075B]/15 bg-[#FCF9FF] text-[#563B65] hover:border-[#D4A017] hover:bg-[#FFD76A]/12"
-                          } ${readOnly ? "cursor-not-allowed opacity-75" : "cursor-pointer"}`}
-                        >
-                          {active && <Check size={13} />}
-                          <span>{allergen}</span>
-                        </button>
-                      );
-                    })}
+                          onChange={(event) => updateCustomAllergen(index, event.target.value)}
+                          onKeyDown={(event) => {
+                            if (event.key === "Enter") {
+                              event.preventDefault();
+                              if (item.trim()) addCustomAllergen();
+                            }
+                          }}
+                          placeholder={`Allergen ${index + 1} (e.g. Milk)`}
+                        />
+                        {!readOnly && (
+                          <button type="button" onClick={() => removeCustomAllergen(index)} aria-label={`Remove allergen ${index + 1}`} className="shrink-0 rounded-lg border border-rose-200 p-2.5 text-rose-600 hover:bg-rose-50">
+                            <Trash2 size={16} />
+                          </button>
+                        )}
+                      </div>
+                    ))}
+                    {!readOnly && (
+                      <button
+                        type="button"
+                        onClick={addCustomAllergen}
+                        className="mt-1 inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-dashed border-[#3B075B]/25 bg-[#FAF7FC] py-2.5 text-xs font-bold text-[#50066F] transition hover:border-[#D4A017] hover:bg-[#FFD76A]/15"
+                      >
+                        <Plus size={15} />
+                        <span>Add Allergen Tag</span>
+                      </button>
+                    )}
+                    <FieldError message={errors.otherAllergens} />
                   </div>
-                  {form.allergens.includes("Other") && (
-                    <div className="mt-4">
-                      <TextField
-                        label="Custom Allergen"
-                        name="otherAllergen"
-                        value={form.otherAllergen}
-                        onChange={handleChange}
-                        required
-                        placeholder="Specify allergen"
-                        error={errors.otherAllergen}
-                      />
-                    </div>
-                  )}
                 </div>
               </div>
             </Section>
