@@ -52,7 +52,7 @@ const AdminLayout = () => {
 
                 {/* Footer */}
                 <footer className="glass-footer mt-10 border-t border-slate-200 bg-white/80 px-4 py-4 text-center text-xs font-medium text-slate-500">
-                    © {new Date().getFullYear()} Car &amp; Taxi Booking. All rights reserved.
+                    © {new Date().getFullYear()} MIC Monaco Ice Cream Shop. All rights reserved.
                 </footer>
 
             </div>
