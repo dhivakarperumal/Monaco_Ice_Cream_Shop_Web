@@ -32,6 +32,7 @@ const Coupons = React.lazy(() => import("./Admin/Settings/Coupons.jsx"));
 const TagOffers = React.lazy(() => import("./Admin/Settings/TagOffers.jsx"));
 const DeliverySettings = React.lazy(() => import("./Admin/Settings/DeliverySettings.jsx"));
 const PaymentSettings = React.lazy(() => import("./Admin/Settings/PaymentSettings.jsx"));
+const BannerManagement = React.lazy(() => import("./Admin/Banners/BannerManagement.jsx"));
 
 // Lazy Load Super Admin Components
 const SuperAdminPanel = React.lazy(() => import("./SuperAdmin/SuperAdminPanel.jsx"));
@@ -87,6 +88,7 @@ const router = createHashRouter([
       { path: "coupons", element: <Coupons /> },
       { path: "tagoffers", element: <TagOffers /> },
       { path: "profile", element: <AdminProfile /> },
+      { path: "banners", element: <BannerManagement /> },
     ],
   },
   {

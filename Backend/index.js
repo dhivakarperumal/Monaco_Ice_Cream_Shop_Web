@@ -18,6 +18,8 @@ import productRouter from "./src/routers/productRouter.js";
 import uploadRouter from "./src/routers/uploadRouter.js";
 import userRouter from "./src/routers/userRouter.js";
 import settingsRouter from "./src/routers/settingsRouter.js";
+import bannersRouter from "./src/routers/bannersRouter.js";
+import { initializeBannersSchema } from "./src/modules/bannersService.js";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -38,6 +40,7 @@ app.use("/api/code-settings", codeSettingsRouter);
 app.use("/api/categories", categoryRouter);
 app.use("/api/products", productRouter);
 app.use("/api", settingsRouter);
+app.use("/api/banners", bannersRouter);
 
 app.get("/api/health", (_request, response) => {
   response.json({ status: "ok" });
@@ -61,6 +64,7 @@ await initializeCodeSettingsSchema();
 await initializeProductSchema();
 await initializeCategorySchema();
 await initializeSettingsSchema();
+await initializeBannersSchema();
 
 app.listen(port, () => {
   console.log(`Backend listening on port ${port}`);

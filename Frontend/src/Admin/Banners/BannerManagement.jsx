@@ -40,6 +40,11 @@ const EMPTY_BANNER = {
   active: true,
 };
 
+const inputClass =
+  "mt-1.5 w-full rounded-xl border border-[#3B075B]/15 bg-[#FCF9FF] px-4 py-2.5 text-sm font-medium text-[#26033D] outline-none transition placeholder:text-[#9684A3] hover:border-[#3B075B]/30 focus:border-[#D4A017] focus:bg-white focus:ring-4 focus:ring-[#D4A017]/15";
+const labelClass =
+  "block text-[11px] font-bold uppercase tracking-[0.14em] text-[#563B65]";
+
 function getBannerCode(banner) {
   return banner?.BannerId || `BAR${String(banner?.id || 0).padStart(3, "0")}`;
 }
@@ -137,7 +142,8 @@ function BannerManagement() {
   const handleDelete = async (banner) => {
     if (refreshing) return;
     const code = getBannerCode(banner);
-    if (!window.confirm(`Delete banner "${banner.title || code}" (${code})?`)) return;
+    if (!window.confirm(`Delete banner "${banner.title || code}" (${code})?`))
+      return;
     try {
       await api.delete(`/banners/${banner.id}`);
       setBanners((current) => current.filter((item) => item.id !== banner.id));
@@ -165,12 +171,16 @@ function BannerManagement() {
         user_id: user?.user_id || banner.user_id || null,
       });
       setBanners((prev) =>
-        prev.map((item) => (item.id === banner.id ? { ...item, active: nextActive } : item)),
+        prev.map((item) =>
+          item.id === banner.id ? { ...item, active: nextActive } : item
+        )
       );
       toast.success(`Banner ${nextActive ? "published" : "moved to draft"}.`);
     } catch (error) {
       console.error("Failed to toggle banner status:", error);
-      toast.error(error.response?.data?.message || "Could not update banner status.");
+      toast.error(
+        error.response?.data?.message || "Could not update banner status."
+      );
     } finally {
       setTogglingId(null);
     }
@@ -222,7 +232,9 @@ function BannerManagement() {
       toast.success(`${isMobile ? "Mobile" : "Desktop"} image ready!`);
     } catch (error) {
       console.error("Error uploading banner image:", error);
-      toast.error(error.response?.data?.message || error.message || "Image upload failed.");
+      toast.error(
+        error.response?.data?.message || error.message || "Image upload failed."
+      );
     } finally {
       if (isMobile) setMobileUploading(false);
       else setUploading(false);
@@ -285,7 +297,8 @@ function BannerManagement() {
         code.includes(needle);
       const matchesType = typeFilter === "all" || banner.type === typeFilter;
       const matchesActive =
-        activeFilter === "all" || (activeFilter === "active" ? banner.active : !banner.active);
+        activeFilter === "all" ||
+        (activeFilter === "active" ? banner.active : !banner.active);
       return matchesSearch && matchesType && matchesActive;
     });
   }, [activeFilter, banners, searchTerm, typeFilter]);
@@ -295,13 +308,21 @@ function BannerManagement() {
   const offerBanners = banners.filter((banner) => banner.type === "offer").length;
   const publishedBanners = banners.filter((banner) => banner.active).length;
 
-  const totalPages = Math.max(1, Math.ceil(filteredBanners.length / itemsPerPage));
+  const totalPages = Math.max(
+    1,
+    Math.ceil(filteredBanners.length / itemsPerPage)
+  );
   const safePage = Math.min(currentPage, totalPages);
   const startIndex = (safePage - 1) * itemsPerPage;
-  const paginatedBanners = filteredBanners.slice(startIndex, startIndex + itemsPerPage);
+  const paginatedBanners = filteredBanners.slice(
+    startIndex,
+    startIndex + itemsPerPage
+  );
 
   const hasActiveFilters =
-    Boolean(searchTerm.trim()) || typeFilter !== "all" || activeFilter !== "all";
+    Boolean(searchTerm.trim()) ||
+    typeFilter !== "all" ||
+    activeFilter !== "all";
 
   const resetFilters = () => {
     setSearchTerm("");
@@ -317,7 +338,8 @@ function BannerManagement() {
       count: totalBanners,
       note: "All creative assets",
       icon: ImageIcon,
-      accent: "from-[#002F28] to-[#004D40]",
+      accent: "from-[#26033D] to-[#50066F] text-[#FFD76A]",
+      glow: "bg-[#6A1686]",
       selected: typeFilter === "all" && activeFilter === "all",
       onClick: () => {
         setTypeFilter("all");
@@ -331,7 +353,8 @@ function BannerManagement() {
       count: heroBanners,
       note: "Main homepage sliders",
       icon: Layers,
-      accent: "from-[#D4A017] to-[#B45309]",
+      accent: "from-[#A66B00] via-[#D4A017] to-[#FFD76A] text-[#26033D]",
+      glow: "bg-[#FFD76A]",
       selected: typeFilter === "hero",
       onClick: () => {
         setTypeFilter((prev) => (prev === "hero" ? "all" : "hero"));
@@ -344,7 +367,8 @@ function BannerManagement() {
       count: offerBanners,
       note: "Promotional highlights",
       icon: Sparkles,
-      accent: "from-teal-600 to-emerald-700",
+      accent: "from-blue-700 to-sky-500 text-white",
+      glow: "bg-blue-400",
       selected: typeFilter === "offer",
       onClick: () => {
         setTypeFilter((prev) => (prev === "offer" ? "all" : "offer"));
@@ -357,7 +381,8 @@ function BannerManagement() {
       count: publishedBanners,
       note: `${totalBanners - publishedBanners} saved as draft`,
       icon: Check,
-      accent: "from-emerald-600 to-teal-700",
+      accent: "from-emerald-600 to-teal-500 text-white",
+      glow: "bg-emerald-400",
       selected: activeFilter === "active",
       onClick: () => {
         setActiveFilter((prev) => (prev === "active" ? "all" : "active"));
@@ -368,10 +393,11 @@ function BannerManagement() {
 
   const paginationBar = (
     <div className="flex flex-wrap items-center justify-between gap-4">
-      <p className="text-xs font-semibold text-slate-500">
+      <p className="text-xs font-semibold text-[#6B5B78]">
         Showing {filteredBanners.length === 0 ? 0 : startIndex + 1} to{" "}
-        {Math.min(startIndex + itemsPerPage, filteredBanners.length)} of {filteredBanners.length}{" "}
-        banner{filteredBanners.length === 1 ? "" : "s"}
+        {Math.min(startIndex + itemsPerPage, filteredBanners.length)} of{" "}
+        {filteredBanners.length} banner
+        {filteredBanners.length === 1 ? "" : "s"}
       </p>
       <div className="flex items-center gap-3">
         <select
@@ -381,7 +407,7 @@ function BannerManagement() {
             setCurrentPage(1);
           }}
           aria-label="Banners per page"
-          className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-700 outline-none focus:border-[#004D40]"
+          className="cursor-pointer rounded-xl border border-[#3B075B]/15 bg-white px-2.5 py-1.5 text-xs font-bold text-[#3B075B] outline-none focus:border-[#D4A017]"
         >
           <option value={10}>10 / page</option>
           <option value={25}>25 / page</option>
@@ -394,19 +420,21 @@ function BannerManagement() {
             onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))}
             disabled={safePage <= 1}
             aria-label="Previous page"
-            className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+            className="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-[#3B075B]/15 bg-white px-3 py-1.5 text-xs font-bold text-[#3B075B] transition hover:bg-[#FAF7FC] disabled:cursor-not-allowed disabled:opacity-40"
           >
             <ChevronLeft size={14} /> Prev
           </button>
-          <span className="px-2 text-xs font-bold text-slate-700">
+          <span className="px-2.5 text-xs font-bold text-[#26033D] tabular-nums">
             {safePage} / {totalPages}
           </span>
           <button
             type="button"
-            onClick={() => setCurrentPage((prev) => Math.min(totalPages, prev + 1))}
+            onClick={() =>
+              setCurrentPage((prev) => Math.min(totalPages, prev + 1))
+            }
             disabled={safePage >= totalPages}
             aria-label="Next page"
-            className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+            className="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-[#3B075B]/15 bg-white px-3 py-1.5 text-xs font-bold text-[#3B075B] transition hover:bg-[#FAF7FC] disabled:cursor-not-allowed disabled:opacity-40"
           >
             Next <ChevronRight size={14} />
           </button>
@@ -416,43 +444,62 @@ function BannerManagement() {
   );
 
   return (
-    <div className="mx-auto max-w-[1480px] space-y-5 pb-10 animate-in fade-in slide-in-from-bottom-4 duration-500">
-      {/* Dark-Emerald Intro Banner Header */}
-      <header className="flex flex-col justify-between gap-4 rounded-2xl border border-[#E2E8E5] bg-gradient-to-r from-[#002F28] via-[#004D40] to-[#0F766E] p-6 text-white shadow-sm sm:flex-row sm:items-center">
-        <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#F5C45E]">
-            Storefront Marketing
-          </p>
-          <h1 className="mt-1 text-2xl font-extrabold tracking-tight">Banners & Promotions</h1>
-          <p className="mt-1 text-sm text-emerald-100/85">
-            Manage desktop and mobile hero banners, promotional offers, and destination links.
-          </p>
-        </div>
+    <div className="mx-auto max-w-[1440px] space-y-6 pb-10 animate-in fade-in slide-in-from-bottom-4 duration-500">
+      {/* ========== HERO HEADER ========== */}
+      <header className="admin-dash-inventory-card relative isolate overflow-hidden rounded-3xl border px-6 py-6 text-white sm:px-8 sm:py-7">
+        <div className="pointer-events-none absolute -right-12 -top-24 h-64 w-64 rounded-full bg-[#FFD76A]/18 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-14 left-1/4 h-36 w-36 rounded-full bg-[#6A1686]/45 blur-3xl" />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-12 -top-28 h-72 w-72 rounded-full border border-[#FFD76A]/12"
+        />
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          <button
-            type="button"
-            onClick={() => void refreshBanners(true)}
-            disabled={loading || refreshing}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-xs font-bold text-white backdrop-blur-sm transition hover:bg-white/20 disabled:opacity-60"
-          >
-            <RefreshCw size={14} className={refreshing || loading ? "animate-spin" : ""} />
-            Refresh
-          </button>
-          <button
-            type="button"
-            onClick={() => handleOpenModal()}
-            disabled={refreshing}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#D4A017] px-4 py-2.5 text-xs font-extrabold text-[#002F28] shadow-sm transition hover:bg-[#F5C45E] disabled:opacity-60"
-          >
-            <Plus size={15} />
-            New Promotion
-          </button>
+        <div className="relative flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+          <div>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FFD76A]/35 bg-[#D4A017]/20 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-[#FFD76A]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#FFD76A]" />
+              MIC Monaco · Storefront Marketing
+            </span>
+            <h1 className="mt-2.5 text-2xl font-black tracking-tight sm:text-3xl">
+              Banners &amp; <span className="admin-dash-gold-text">Promotions</span>
+            </h1>
+            <p className="mt-1 max-w-2xl text-xs text-[#F8E7C2]/80 sm:text-sm">
+              Manage desktop and mobile hero sliders, seasonal offer banners,
+              and storefront destination links.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => void refreshBanners(true)}
+              disabled={loading || refreshing}
+              className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#F8E7C2]/25 bg-white/10 px-4 py-2.5 text-xs font-bold text-[#F8E7C2] backdrop-blur-md transition hover:border-[#FFD76A]/50 hover:bg-white/18 disabled:opacity-60"
+            >
+              <RefreshCw
+                size={14}
+                className={refreshing || loading ? "animate-spin" : ""}
+              />
+              Refresh
+            </button>
+            <button
+              type="button"
+              onClick={() => handleOpenModal()}
+              disabled={refreshing}
+              className="admin-dash-cta-gold inline-flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-extrabold transition hover:-translate-y-0.5 disabled:opacity-60"
+            >
+              <Plus size={15} />
+              New Promotion
+            </button>
+          </div>
         </div>
       </header>
 
-      {/* Summary KPI Cards */}
-      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Banner summary">
+      {/* ========== SUMMARY KPI CARDS ========== */}
+      <section
+        className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
+        aria-label="Banner summary"
+      >
         {summaryCards.map((card) => {
           const Icon = card.icon;
           return (
@@ -460,37 +507,46 @@ function BannerManagement() {
               key={card.key}
               type="button"
               onClick={card.onClick}
-              className={`flex cursor-pointer items-center gap-4 rounded-2xl border bg-white p-5 text-left shadow-xs transition hover:shadow-md ${
+              className={`admin-dash-stat group relative flex cursor-pointer items-center gap-4 overflow-hidden rounded-2xl border p-5 text-left transition-all duration-300 hover:-translate-y-1 ${
                 card.selected
-                  ? "border-[#004D40] ring-2 ring-[#004D40]/15"
-                  : "border-[#E2E8E5]"
+                  ? "border-[#D4A017]/70 ring-2 ring-[#D4A017]/25"
+                  : ""
               }`}
             >
               <div
-                className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br ${card.accent} text-white shadow-md`}
+                className={`pointer-events-none absolute -right-7 -top-7 h-24 w-24 rounded-full opacity-15 blur-2xl transition-opacity group-hover:opacity-30 ${card.glow}`}
+              />
+              <div
+                className={`relative flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br shadow-md ring-4 ring-white transition-transform duration-300 group-hover:scale-105 ${card.accent}`}
               >
                 <Icon size={20} />
               </div>
-              <div>
-                <p className="text-xs font-semibold text-slate-500">{card.label}</p>
-                <h2 className="my-0.5 text-2xl font-black leading-none text-slate-800">
-                  {loading && banners.length === 0 ? "—" : card.count.toLocaleString("en-IN")}
+              <div className="relative min-w-0">
+                <p className="truncate text-[11px] font-bold uppercase tracking-[0.12em] text-[#6B5B78]">
+                  {card.label}
+                </p>
+                <h2 className="my-1 text-2xl font-black leading-none text-[#26033D] tabular-nums">
+                  {loading && banners.length === 0
+                    ? "—"
+                    : card.count.toLocaleString("en-IN")}
                 </h2>
-                <p className="text-[11px] text-slate-400">{card.note}</p>
+                <p className="truncate text-[11px] font-medium text-[#7A6889]">
+                  {card.note}
+                </p>
               </div>
             </button>
           );
         })}
       </section>
 
-      {/* Filter Toolbar */}
-      <section className="flex flex-col gap-3 rounded-2xl border border-[#E2E8E5] bg-white p-4 shadow-[0_8px_24px_rgba(16,24,40,.035)] lg:flex-row lg:items-center lg:justify-between">
+      {/* ========== FILTER TOOLBAR ========== */}
+      <section className="admin-dash-panel flex flex-col gap-3 rounded-2xl border p-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="w-full lg:max-w-sm">
           <label className="relative block w-full">
             <span className="sr-only">Search banners</span>
             <Search
               size={16}
-              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#7A6889]"
             />
             <input
               type="text"
@@ -500,7 +556,7 @@ function BannerManagement() {
                 setSearchTerm(event.target.value);
                 setCurrentPage(1);
               }}
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-4 text-sm font-medium text-slate-800 outline-none transition focus:border-[#004D40] focus:bg-white focus:ring-4 focus:ring-[#004D40]/10"
+              className="w-full rounded-xl border border-[#3B075B]/15 bg-[#FCF9FF] py-2.5 pl-10 pr-4 text-sm font-medium text-[#26033D] outline-none transition placeholder:text-[#9684A3] focus:border-[#D4A017] focus:bg-white focus:ring-4 focus:ring-[#D4A017]/15"
             />
           </label>
         </div>
@@ -513,7 +569,7 @@ function BannerManagement() {
               setCurrentPage(1);
             }}
             aria-label="Filter banners by section type"
-            className="rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-700 outline-none transition focus:border-[#004D40]"
+            className="cursor-pointer rounded-xl border border-[#3B075B]/15 bg-[#FCF9FF] px-3.5 py-2.5 text-xs font-bold text-[#3B075B] outline-none focus:border-[#D4A017]"
           >
             <option value="all">All Types</option>
             <option value="hero">Hero Section</option>
@@ -527,7 +583,7 @@ function BannerManagement() {
               setCurrentPage(1);
             }}
             aria-label="Filter banners by visibility status"
-            className="rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-700 outline-none transition focus:border-[#004D40]"
+            className="cursor-pointer rounded-xl border border-[#3B075B]/15 bg-[#FCF9FF] px-3.5 py-2.5 text-xs font-bold text-[#3B075B] outline-none focus:border-[#D4A017]"
           >
             <option value="all">All Status</option>
             <option value="active">Published</option>
@@ -538,22 +594,22 @@ function BannerManagement() {
             <button
               type="button"
               onClick={resetFilters}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs font-bold text-slate-600 transition hover:border-slate-300 hover:bg-slate-100 hover:text-slate-900"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#3B075B]/15 bg-[#FAF7FC] px-3 py-2.5 text-xs font-bold text-[#50066F] transition hover:border-[#D4A017] hover:bg-[#FFD76A]/15"
             >
               <RotateCcw size={13} />
               Reset
             </button>
           )}
 
-          <div className="flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1">
+          <div className="flex items-center gap-1 rounded-xl border border-[#3B075B]/15 bg-[#FAF7FC] p-1">
             <button
               type="button"
               onClick={() => setViewMode("table")}
               aria-label="Table mode"
               className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition ${
                 viewMode === "table"
-                  ? "bg-[#004D40] text-white shadow-xs"
-                  : "text-slate-600 hover:text-slate-900"
+                  ? "bg-gradient-to-r from-[#26033D] to-[#50066F] text-[#FFD76A] shadow-xs"
+                  : "text-[#6B5B78] hover:text-[#26033D]"
               }`}
             >
               <List size={14} /> Table
@@ -564,8 +620,8 @@ function BannerManagement() {
               aria-label="Card mode"
               className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition ${
                 viewMode === "card"
-                  ? "bg-[#004D40] text-white shadow-xs"
-                  : "text-slate-600 hover:text-slate-900"
+                  ? "bg-gradient-to-r from-[#26033D] to-[#50066F] text-[#FFD76A] shadow-xs"
+                  : "text-[#6B5B78] hover:text-[#26033D]"
               }`}
             >
               <Grid3X3 size={14} /> Cards
@@ -582,7 +638,9 @@ function BannerManagement() {
           <span className="inline-flex items-center gap-2 font-semibold">
             <AlertCircle size={16} />
             Banner data could not be refreshed.{" "}
-            {banners.length > 0 ? "Showing the saved banner data." : "Try refreshing the page."}
+            {banners.length > 0
+              ? "Showing the saved banner data."
+              : "Try refreshing the page."}
           </span>
           <button
             type="button"
@@ -594,20 +652,22 @@ function BannerManagement() {
         </div>
       )}
 
-      {/* Main Content */}
+      {/* ========== MAIN CONTENT ========== */}
       {loading && banners.length === 0 ? (
         <div
           role="status"
-          className="flex min-h-64 items-center justify-center gap-2 rounded-2xl border border-[#E2E8E5] bg-white p-12 text-sm font-semibold text-slate-500 shadow-xs"
+          className="admin-dash-panel flex min-h-64 items-center justify-center gap-2.5 rounded-2xl border p-12 text-sm font-semibold text-[#563B65]"
         >
-          <LoaderCircle size={18} className="animate-spin text-[#004D40]" />
-          Loading banners…
+          <LoaderCircle size={20} className="animate-spin text-[#D4A017]" />
+          Loading banners...
         </div>
       ) : paginatedBanners.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-14 text-center shadow-xs">
-          <ImageIcon size={36} className="mx-auto text-slate-300" />
-          <p className="mt-3 font-bold text-slate-800">No banners found</p>
-          <p className="mt-1 text-sm text-slate-500">
+        <div className="admin-dash-panel rounded-2xl border border-dashed border-[#3B075B]/25 p-14 text-center">
+          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#3B075B]/[0.07] text-[#3B075B]">
+            <ImageIcon size={28} />
+          </span>
+          <p className="mt-4 font-extrabold text-[#26033D]">No banners found</p>
+          <p className="mt-1 text-sm text-[#6B5B78]">
             {hasActiveFilters
               ? "Adjust your search or filters to see matching banners."
               : "Upload a hero or promotional offer banner to get started."}
@@ -616,7 +676,7 @@ function BannerManagement() {
             <button
               type="button"
               onClick={resetFilters}
-              className="mt-4 inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#004D40] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#002F28]"
+              className="mt-4 inline-flex cursor-pointer items-center gap-2 rounded-xl bg-gradient-to-r from-[#26033D] to-[#50066F] px-4 py-2 text-xs font-bold text-[#FFD76A] transition hover:brightness-110"
             >
               <RotateCcw size={13} /> Clear filters
             </button>
@@ -624,18 +684,18 @@ function BannerManagement() {
             <button
               type="button"
               onClick={() => handleOpenModal()}
-              className="mt-4 inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#D4A017] px-4 py-2.5 text-xs font-extrabold text-[#002F28] transition hover:bg-[#F5C45E]"
+              className="admin-dash-cta-gold mt-4 inline-flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-extrabold"
             >
               <Plus size={14} /> New Promotion
             </button>
           )}
         </div>
       ) : viewMode === "table" ? (
-        <div className="overflow-hidden rounded-2xl border border-[#E2E8E5] bg-white shadow-[0_12px_28px_rgba(16,24,40,.04)]">
+        <div className="admin-dash-panel overflow-hidden rounded-2xl border">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[960px] border-collapse text-left">
               <thead>
-                <tr className="bg-gradient-to-r from-[#002F28] via-[#004D40] to-[#00594A] text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#F5C45E]">
+                <tr className="admin-dash-table-head text-[11px] font-bold uppercase tracking-[0.14em]">
                   <th className="px-5 py-4">Banner ID</th>
                   <th className="px-4 py-4">Visual Assets</th>
                   <th className="px-4 py-4">Promotion Details</th>
@@ -644,15 +704,18 @@ function BannerManagement() {
                   <th className="px-5 py-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 text-sm">
+              <tbody className="divide-y divide-[#3B075B]/[0.07] text-sm">
                 {paginatedBanners.map((banner) => (
-                  <tr key={banner.id} className="transition hover:bg-[#F8FAF9]">
+                  <tr
+                    key={banner.id}
+                    className="bg-white transition-colors even:bg-[#3B075B]/[0.02] hover:bg-[#FFD76A]/[0.12]"
+                  >
                     <td className="px-5 py-4">
-                      <p className="font-mono text-xs font-extrabold text-[#004D40]">
+                      <span className="inline-flex rounded-lg border border-[#D4A017]/35 bg-[#FFD76A]/18 px-2.5 py-1 font-mono text-xs font-black text-[#26033D]">
                         {getBannerCode(banner)}
-                      </p>
+                      </span>
                       {banner.created_at && (
-                        <p className="mt-1 text-[11px] text-slate-400">
+                        <p className="mt-1.5 text-[11px] text-[#7A6889]">
                           {new Date(banner.created_at).toLocaleDateString()}
                         </p>
                       )}
@@ -664,7 +727,7 @@ function BannerManagement() {
                           type="button"
                           onClick={() => setPreviewBanner(banner)}
                           title="Preview desktop banner"
-                          className="group relative h-12 w-24 cursor-pointer overflow-hidden rounded-lg border border-slate-200 bg-slate-100 shadow-xs"
+                          className="group relative h-12 w-24 cursor-pointer overflow-hidden rounded-xl border border-[#3B075B]/15 bg-[#FAF7FC] shadow-xs"
                         >
                           {banner.image ? (
                             <img
@@ -673,11 +736,11 @@ function BannerManagement() {
                               className="h-full w-full object-cover transition group-hover:scale-105"
                             />
                           ) : (
-                            <div className="flex h-full w-full items-center justify-center text-slate-300">
+                            <div className="flex h-full w-full items-center justify-center text-[#9684A3]">
                               <ImageIcon size={16} />
                             </div>
                           )}
-                          <span className="absolute right-1 top-1 rounded bg-white/95 px-1 text-[8px] font-black text-slate-700">
+                          <span className="absolute right-1 top-1 rounded bg-[#26033D]/90 px-1 text-[8px] font-black text-[#FFD76A]">
                             D
                           </span>
                         </button>
@@ -686,14 +749,14 @@ function BannerManagement() {
                             type="button"
                             onClick={() => setPreviewBanner(banner)}
                             title="Preview mobile banner"
-                            className="relative h-12 w-8 cursor-pointer overflow-hidden rounded-lg border border-slate-200 bg-slate-100 shadow-xs"
+                            className="relative h-12 w-8 cursor-pointer overflow-hidden rounded-xl border border-[#3B075B]/15 bg-[#FAF7FC] shadow-xs"
                           >
                             <img
                               src={resolveMediaUrl(banner.mobile_image)}
                               alt={`${banner.title || "Banner"} mobile`}
                               className="h-full w-full object-cover"
                             />
-                            <span className="absolute right-0.5 top-0.5 rounded bg-white/95 px-1 text-[8px] font-black text-slate-700">
+                            <span className="absolute right-0.5 top-0.5 rounded bg-[#26033D]/90 px-1 text-[8px] font-black text-[#FFD76A]">
                               M
                             </span>
                           </button>
@@ -702,14 +765,16 @@ function BannerManagement() {
                     </td>
 
                     <td className="max-w-xs px-4 py-4">
-                      <p className="truncate font-bold text-slate-900">
+                      <p className="truncate font-extrabold text-[#26033D]">
                         {banner.title || "Untitled Banner"}
                       </p>
                       {banner.subtitle && (
-                        <p className="mt-0.5 truncate text-xs text-slate-500">{banner.subtitle}</p>
+                        <p className="mt-0.5 truncate text-xs text-[#6B5B78]">
+                          {banner.subtitle}
+                        </p>
                       )}
                       {banner.link && (
-                        <p className="mt-0.5 truncate font-mono text-[11px] text-[#0F766E]">
+                        <p className="mt-0.5 truncate font-mono text-[11px] text-[#6A1686]">
                           {banner.link}
                         </p>
                       )}
@@ -719,11 +784,13 @@ function BannerManagement() {
                       <span
                         className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider ${
                           banner.type === "hero"
-                            ? "bg-amber-50 text-amber-800 ring-1 ring-amber-600/20"
-                            : "bg-teal-50 text-teal-800 ring-1 ring-teal-600/20"
+                            ? "border border-[#D4A017]/35 bg-[#FFD76A]/22 text-[#26033D]"
+                            : "border border-[#3B075B]/15 bg-[#3B075B]/[0.07] text-[#50066F]"
                         }`}
                       >
-                        {banner.type === "hero" ? "Hero Section" : "Offer Banner"}
+                        {banner.type === "hero"
+                          ? "Hero Section"
+                          : "Offer Banner"}
                       </span>
                     </td>
 
@@ -735,8 +802,8 @@ function BannerManagement() {
                         title="Toggle Published / Draft"
                         className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold transition ${
                           banner.active
-                            ? "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-600/20 hover:bg-emerald-100"
-                            : "bg-slate-100 text-slate-600 ring-1 ring-slate-300/60 hover:bg-slate-200"
+                            ? "border border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
+                            : "border border-[#3B075B]/15 bg-[#3B075B]/[0.06] text-[#563B65] hover:bg-[#3B075B]/10"
                         }`}
                       >
                         {togglingId === banner.id ? (
@@ -756,7 +823,7 @@ function BannerManagement() {
                           type="button"
                           onClick={() => setPreviewBanner(banner)}
                           title="Preview creative"
-                          className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-bold text-slate-700 transition hover:bg-slate-50"
+                          className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[#3B075B]/15 bg-white px-2.5 py-1.5 text-xs font-bold text-[#3B075B] transition hover:bg-[#FAF7FC]"
                         >
                           <Eye size={13} /> Preview
                         </button>
@@ -764,7 +831,7 @@ function BannerManagement() {
                           type="button"
                           disabled={refreshing}
                           onClick={() => handleOpenModal(banner)}
-                          className="inline-flex cursor-pointer items-center gap-1 rounded-lg bg-[#004D40] px-2.5 py-1.5 text-xs font-bold text-white transition hover:bg-[#002F28] disabled:opacity-50"
+                          className="inline-flex cursor-pointer items-center gap-1 rounded-lg bg-gradient-to-r from-[#26033D] to-[#50066F] px-2.5 py-1.5 text-xs font-bold text-[#FFD76A] transition hover:brightness-110 disabled:opacity-50"
                         >
                           <Edit2 size={13} /> Edit
                         </button>
@@ -785,7 +852,9 @@ function BannerManagement() {
             </table>
           </div>
 
-          <div className="border-t border-slate-100 bg-slate-50/70 px-5 py-3.5">{paginationBar}</div>
+          <div className="border-t border-[#3B075B]/[0.08] bg-[#FAF7FC] px-5 py-3.5">
+            {paginationBar}
+          </div>
         </div>
       ) : (
         <div className="space-y-4">
@@ -793,9 +862,9 @@ function BannerManagement() {
             {paginatedBanners.map((banner) => (
               <article
                 key={banner.id}
-                className="flex h-full flex-col overflow-hidden rounded-2xl border border-[#E2E8E5] bg-white shadow-xs transition hover:-translate-y-0.5 hover:shadow-md"
+                className="admin-dash-panel flex h-full flex-col overflow-hidden rounded-2xl border transition hover:-translate-y-0.5 hover:border-[#D4A017]/55 hover:shadow-md"
               >
-                <div className="relative aspect-[16/9] overflow-hidden bg-slate-100">
+                <div className="relative aspect-[16/9] overflow-hidden bg-gradient-to-br from-[#26033D] to-[#50066F]">
                   {banner.image ? (
                     <img
                       src={resolveMediaUrl(banner.image)}
@@ -803,19 +872,19 @@ function BannerManagement() {
                       className="h-full w-full object-cover"
                     />
                   ) : (
-                    <div className="flex h-full w-full items-center justify-center text-slate-300">
+                    <div className="flex h-full w-full items-center justify-center text-[#FFD76A]/50">
                       <ImageIcon size={36} aria-hidden="true" />
                     </div>
                   )}
-                  <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-slate-950/45 to-transparent" />
-                  <span className="absolute left-3 top-3 rounded-lg bg-white/95 px-2.5 py-1 font-mono text-[10px] font-black text-[#004D40] shadow-xs">
+                  <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#180226]/65 to-transparent" />
+                  <span className="absolute left-3 top-3 rounded-lg border border-[#FFD76A]/45 bg-[#26033D]/90 px-2.5 py-1 font-mono text-[10px] font-black text-[#FFD76A] shadow-xs">
                     {getBannerCode(banner)}
                   </span>
                   <span
                     className={`absolute right-3 top-3 rounded-full px-2.5 py-1 text-[10px] font-extrabold uppercase shadow-xs ${
                       banner.type === "hero"
-                        ? "bg-amber-100 text-amber-900"
-                        : "bg-teal-100 text-teal-900"
+                        ? "bg-gradient-to-r from-[#FFD76A] to-[#D4A017] text-[#26033D]"
+                        : "bg-white/95 text-[#3B075B]"
                     }`}
                   >
                     {banner.type || "banner"}
@@ -827,7 +896,7 @@ function BannerManagement() {
                         alt={`${banner.title || "Banner"} mobile preview`}
                         className="h-full w-full object-cover"
                       />
-                      <span className="absolute inset-x-0 bottom-0 bg-slate-950/75 py-0.5 text-center text-[8px] font-bold uppercase tracking-wide text-white">
+                      <span className="absolute inset-x-0 bottom-0 bg-[#26033D]/85 py-0.5 text-center text-[8px] font-bold uppercase tracking-wide text-[#FFD76A]">
                         Mobile
                       </span>
                     </div>
@@ -836,25 +905,25 @@ function BannerManagement() {
 
                 <div className="flex flex-1 flex-col p-5">
                   <div className="flex-1">
-                    <h3 className="line-clamp-2 text-base font-bold leading-snug text-slate-900">
+                    <h3 className="line-clamp-2 text-base font-extrabold leading-snug text-[#26033D]">
                       {banner.title || "Untitled Banner"}
                     </h3>
-                    <p className="mt-1 line-clamp-2 text-xs text-slate-500">
+                    <p className="mt-1 line-clamp-2 text-xs text-[#6B5B78]">
                       {banner.subtitle || "No subtitle"}
                     </p>
                     {banner.description && (
-                      <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-slate-500">
+                      <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-[#6B5B78]">
                         {banner.description}
                       </p>
                     )}
                     {banner.link && (
-                      <p className="mt-2 truncate font-mono text-[11px] text-[#0F766E]">
+                      <p className="mt-2 truncate font-mono text-[11px] font-semibold text-[#6A1686]">
                         {banner.link}
                       </p>
                     )}
                   </div>
 
-                  <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3">
+                  <div className="mt-4 flex items-center justify-between border-t border-[#3B075B]/[0.07] pt-3">
                     <button
                       type="button"
                       onClick={() => void handleToggleStatus(banner)}
@@ -862,17 +931,17 @@ function BannerManagement() {
                       className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold transition ${
                         banner.active
                           ? "bg-emerald-50 text-emerald-700"
-                          : "bg-slate-100 text-slate-600"
+                          : "bg-[#3B075B]/[0.06] text-[#563B65]"
                       }`}
                     >
                       <span
                         className={`h-2 w-2 rounded-full ${
-                          banner.active ? "bg-emerald-500" : "bg-slate-400"
+                          banner.active ? "bg-emerald-500" : "bg-[#9684A3]"
                         }`}
                       />
                       {banner.active ? "Published" : "Draft"}
                     </button>
-                    <span className="text-[10px] font-bold uppercase tracking-wide text-slate-400">
+                    <span className="text-[10px] font-bold uppercase tracking-wide text-[#7A6889]">
                       {banner.mobile_image ? "Desktop + Mobile" : "Desktop Only"}
                     </span>
                   </div>
@@ -881,7 +950,7 @@ function BannerManagement() {
                     <button
                       type="button"
                       onClick={() => setPreviewBanner(banner)}
-                      className="cursor-pointer rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold text-slate-700 transition hover:bg-slate-50"
+                      className="cursor-pointer rounded-xl border border-[#3B075B]/15 px-3 py-2 text-xs font-bold text-[#3B075B] transition hover:bg-[#FAF7FC]"
                     >
                       <Eye size={13} className="inline" />
                     </button>
@@ -889,7 +958,7 @@ function BannerManagement() {
                       type="button"
                       disabled={refreshing}
                       onClick={() => handleOpenModal(banner)}
-                      className="flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-[#004D40] px-3 py-2 text-xs font-bold text-white transition hover:bg-[#002F28] disabled:opacity-50"
+                      className="flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#26033D] to-[#50066F] px-3 py-2 text-xs font-bold text-[#FFD76A] transition hover:brightness-110 disabled:opacity-50"
                     >
                       <Edit2 size={13} /> Edit
                     </button>
@@ -898,7 +967,7 @@ function BannerManagement() {
                       disabled={refreshing}
                       onClick={() => void handleDelete(banner)}
                       aria-label={`Delete ${banner.title || getBannerCode(banner)}`}
-                      className="cursor-pointer rounded-lg bg-rose-50 px-3 py-2 text-xs font-bold text-rose-600 transition hover:bg-rose-100 disabled:opacity-50"
+                      className="cursor-pointer rounded-xl bg-rose-50 px-3 py-2 text-xs font-bold text-rose-600 transition hover:bg-rose-100 disabled:opacity-50"
                     >
                       <Trash2 size={13} />
                     </button>
@@ -908,17 +977,17 @@ function BannerManagement() {
             ))}
           </div>
 
-          <div className="rounded-2xl border border-[#E2E8E5] bg-white px-5 py-3.5 shadow-xs">
+          <div className="admin-dash-panel rounded-2xl border px-5 py-3.5">
             {paginationBar}
           </div>
         </div>
       )}
 
-      {/* Banner Creative Preview Modal (Portal) */}
+      {/* ========== PREVIEW MODAL ========== */}
       {previewBanner &&
         createPortal(
           <div
-            className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-950/75 p-4 backdrop-blur-xs"
+            className="fixed inset-0 z-[9999] flex items-center justify-center bg-[#180226]/75 p-4 backdrop-blur-sm"
             onMouseDown={(event) => {
               if (event.target === event.currentTarget) setPreviewBanner(null);
             }}
@@ -927,15 +996,20 @@ function BannerManagement() {
               role="dialog"
               aria-modal="true"
               aria-labelledby="preview-banner-heading"
-              className="max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-3xl bg-white shadow-2xl"
+              className="max-h-[92vh] w-full max-w-4xl overflow-hidden rounded-3xl border border-[#D4A017]/30 bg-white shadow-[0_30px_90px_rgba(24,2,38,0.5)] flex flex-col"
             >
-              <header className="flex items-center justify-between gap-4 bg-gradient-to-r from-[#002F28] via-[#004D40] to-[#0F766E] px-6 py-4 text-white">
+              <header className="flex shrink-0 items-center justify-between gap-4 bg-gradient-to-r from-[#26033D] via-[#3B075B] to-[#50066F] px-6 py-4 text-white">
                 <div className="min-w-0">
-                  <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#F5C45E]">
+                  <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#FFD76A]">
                     {getBannerCode(previewBanner)} ·{" "}
-                    {previewBanner.type === "hero" ? "Hero Section" : "Offer Banner"}
+                    {previewBanner.type === "hero"
+                      ? "Hero Section"
+                      : "Offer Banner"}
                   </p>
-                  <h2 id="preview-banner-heading" className="mt-0.5 truncate text-lg font-black">
+                  <h2
+                    id="preview-banner-heading"
+                    className="mt-0.5 truncate text-lg font-black"
+                  >
                     {previewBanner.title || "Banner Preview"}
                   </h2>
                 </div>
@@ -943,19 +1017,23 @@ function BannerManagement() {
                   type="button"
                   onClick={() => setPreviewBanner(null)}
                   aria-label="Close banner preview"
-                  className="cursor-pointer rounded-xl p-2 text-white/80 transition hover:bg-white/15 hover:text-white"
+                  className="cursor-pointer rounded-xl border border-white/15 bg-white/10 p-2 text-[#F8E7C2] transition hover:bg-white/20"
                 >
                   <X size={20} />
                 </button>
               </header>
 
-              <div className="space-y-5 p-6">
+              <div className="space-y-5 overflow-y-auto p-6">
                 <div className="grid gap-5 md:grid-cols-3">
-                  <div className={previewBanner.mobile_image ? "md:col-span-2" : "md:col-span-3"}>
-                    <p className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-500">
-                      Desktop Creative
-                    </p>
-                    <div className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-100">
+                  <div
+                    className={
+                      previewBanner.mobile_image
+                        ? "md:col-span-2"
+                        : "md:col-span-3"
+                    }
+                  >
+                    <p className={`${labelClass} mb-2`}>Desktop Creative</p>
+                    <div className="overflow-hidden rounded-2xl border border-[#3B075B]/12 bg-[#FAF7FC]">
                       <img
                         src={resolveMediaUrl(previewBanner.image)}
                         alt={previewBanner.title || "Desktop banner"}
@@ -965,10 +1043,8 @@ function BannerManagement() {
                   </div>
                   {previewBanner.mobile_image && (
                     <div>
-                      <p className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-500">
-                        Mobile Creative
-                      </p>
-                      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-100">
+                      <p className={`${labelClass} mb-2`}>Mobile Creative</p>
+                      <div className="overflow-hidden rounded-2xl border border-[#3B075B]/12 bg-[#FAF7FC]">
                         <img
                           src={resolveMediaUrl(previewBanner.mobile_image)}
                           alt={previewBanner.title || "Mobile banner"}
@@ -979,37 +1055,41 @@ function BannerManagement() {
                   )}
                 </div>
 
-                <div className="grid gap-3 rounded-2xl border border-slate-100 bg-slate-50 p-4 text-xs sm:grid-cols-3">
+                <div className="grid gap-3 rounded-2xl border border-[#3B075B]/10 bg-[#FAF7FC] p-4 text-xs sm:grid-cols-3">
                   <div>
-                    <span className="font-bold text-slate-400">Subtitle</span>
-                    <p className="mt-0.5 font-semibold text-slate-800">
+                    <span className="font-bold text-[#7A6889]">Subtitle</span>
+                    <p className="mt-0.5 font-semibold text-[#26033D]">
                       {previewBanner.subtitle || "—"}
                     </p>
                   </div>
                   <div>
-                    <span className="font-bold text-slate-400">Destination Link</span>
-                    <p className="mt-0.5 truncate font-mono font-semibold text-[#0F766E]">
+                    <span className="font-bold text-[#7A6889]">
+                      Destination Link
+                    </span>
+                    <p className="mt-0.5 truncate font-mono font-semibold text-[#6A1686]">
                       {previewBanner.link || "—"}
                     </p>
                   </div>
                   <div>
-                    <span className="font-bold text-slate-400">Visibility</span>
-                    <p className="mt-0.5 font-semibold text-slate-800">
-                      {previewBanner.active ? "Published Live" : "Saved as Draft"}
+                    <span className="font-bold text-[#7A6889]">Visibility</span>
+                    <p className="mt-0.5 font-semibold text-[#26033D]">
+                      {previewBanner.active
+                        ? "Published Live"
+                        : "Saved as Draft"}
                     </p>
                   </div>
                 </div>
               </div>
             </section>
           </div>,
-          document.body,
+          document.body
         )}
 
-      {/* Add / Edit Banner Modal (Portal) */}
+      {/* ========== ADD / EDIT BANNER MODAL ========== */}
       {isModalOpen &&
         createPortal(
           <div
-            className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-950/65 p-4 backdrop-blur-xs"
+            className="fixed inset-0 z-[9999] flex items-center justify-center bg-[#180226]/70 p-4 backdrop-blur-sm"
             onMouseDown={(event) => {
               if (
                 event.target === event.currentTarget &&
@@ -1025,41 +1105,53 @@ function BannerManagement() {
               role="dialog"
               aria-modal="true"
               aria-labelledby="banner-modal-heading"
-              className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-3xl bg-white shadow-2xl"
+              className="max-h-[92vh] w-full max-w-2xl overflow-hidden rounded-3xl border border-[#D4A017]/30 bg-white shadow-[0_30px_90px_rgba(24,2,38,0.5)] flex flex-col"
             >
-              <header className="sticky top-0 z-10 flex items-start justify-between gap-4 bg-gradient-to-r from-[#002F28] via-[#004D40] to-[#0F766E] px-6 py-5 text-white">
+              <header className="flex shrink-0 items-start justify-between gap-4 bg-gradient-to-r from-[#26033D] via-[#3B075B] to-[#50066F] px-6 py-5 text-white">
                 <div>
-                  <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#F5C45E]">
+                  <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#FFD76A]">
                     Banner Studio
                   </p>
-                  <h2 id="banner-modal-heading" className="mt-1 text-xl font-black">
-                    {isEditing ? "Edit Promotional Banner" : "New Promotional Banner"}
+                  <h2
+                    id="banner-modal-heading"
+                    className="mt-1 text-xl font-black"
+                  >
+                    {isEditing
+                      ? "Edit Promotional Banner"
+                      : "New Promotional Banner"}
                   </h2>
-                  <p className="mt-0.5 text-xs text-emerald-100/85">
-                    Upload desktop and mobile creatives and configure storefront placement.
+                  <p className="mt-0.5 text-xs text-[#F8E7C2]/80">
+                    Upload desktop and mobile creatives and configure storefront
+                    placement.
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() =>
-                    !saving && !uploading && !mobileUploading && setIsModalOpen(false)
+                    !saving &&
+                    !uploading &&
+                    !mobileUploading &&
+                    setIsModalOpen(false)
                   }
                   aria-label="Close banner modal"
-                  className="cursor-pointer rounded-xl p-2 text-white/80 transition hover:bg-white/15 hover:text-white"
+                  className="cursor-pointer rounded-xl border border-white/15 bg-white/10 p-2 text-[#F8E7C2] transition hover:bg-white/20"
                 >
                   <X size={20} />
                 </button>
               </header>
 
-              <form onSubmit={(event) => void handleSubmit(event, false)} className="space-y-6 p-6">
+              <form
+                onSubmit={(event) => void handleSubmit(event, false)}
+                className="space-y-6 overflow-y-auto p-6"
+              >
                 {/* Visual Assets */}
                 <div className="space-y-2.5">
-                  <span className="block text-xs font-bold text-slate-700">
+                  <span className={labelClass}>
                     Media Assets (JPG, PNG, WEBP · Max 5MB)
                   </span>
                   <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                     {/* Desktop Visual */}
-                    <div className="group relative flex min-h-40 flex-col items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50/50 p-4 text-center transition hover:border-[#004D40]/40">
+                    <div className="group relative flex min-h-40 flex-col items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-[#3B075B]/20 bg-[#FAF7FC] p-4 text-center transition hover:border-[#D4A017] hover:bg-[#FFD76A]/10">
                       <input
                         type="file"
                         accept="image/jpeg,image/png,image/webp"
@@ -1074,38 +1166,46 @@ function BannerManagement() {
                             alt="Desktop preview"
                             className="h-full w-full object-cover"
                           />
-                          <div className="absolute inset-0 flex items-center justify-center bg-slate-950/45 text-white opacity-0 transition group-hover:opacity-100">
-                            <span className="inline-flex items-center gap-1.5 rounded-xl bg-white/90 px-3 py-1.5 text-xs font-bold text-slate-800">
+                          <div className="absolute inset-0 flex items-center justify-center bg-[#180226]/50 text-white opacity-0 transition group-hover:opacity-100">
+                            <span className="inline-flex items-center gap-1.5 rounded-xl bg-white/95 px-3 py-1.5 text-xs font-bold text-[#26033D]">
                               <UploadCloud size={14} /> Replace Desktop
                             </span>
                           </div>
                         </div>
                       ) : (
                         <div className="flex flex-col items-center gap-2">
-                          <UploadCloud size={24} className="text-slate-300" />
-                          <p className="text-xs font-bold text-slate-700">
-                            Upload Desktop Banner <span className="text-rose-500">*</span>
+                          <UploadCloud size={24} className="text-[#A66B00]" />
+                          <p className="text-xs font-bold text-[#26033D]">
+                            Upload Desktop Banner{" "}
+                            <span className="text-rose-500">*</span>
                           </p>
-                          <p className="text-[11px] text-slate-400">Recommended 16:9 widescreen</p>
+                          <p className="text-[11px] text-[#7A6889]">
+                            Recommended 16:9 widescreen
+                          </p>
                         </div>
                       )}
                       {uploading && (
-                        <div className="absolute inset-0 z-20 flex items-center justify-center bg-white/80">
-                          <LoaderCircle size={22} className="animate-spin text-[#004D40]" />
+                        <div className="absolute inset-0 z-20 flex items-center justify-center bg-white/85">
+                          <LoaderCircle
+                            size={22}
+                            className="animate-spin text-[#D4A017]"
+                          />
                         </div>
                       )}
-                      <span className="absolute left-3 top-3 rounded-full border border-slate-200 bg-white/95 px-2.5 py-0.5 text-[10px] font-extrabold uppercase text-slate-700 shadow-xs">
+                      <span className="absolute left-3 top-3 rounded-full border border-[#FFD76A]/45 bg-[#26033D]/90 px-2.5 py-0.5 text-[10px] font-extrabold uppercase text-[#FFD76A] shadow-xs">
                         Desktop
                       </span>
                     </div>
 
                     {/* Mobile Visual */}
                     <div className="space-y-1.5">
-                      <div className="group relative flex min-h-40 flex-col items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50/50 p-4 text-center transition hover:border-[#004D40]/40">
+                      <div className="group relative flex min-h-40 flex-col items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-[#3B075B]/20 bg-[#FAF7FC] p-4 text-center transition hover:border-[#D4A017] hover:bg-[#FFD76A]/10">
                         <input
                           type="file"
                           accept="image/jpeg,image/png,image/webp"
-                          onChange={(event) => void handleImageUpload(event, true)}
+                          onChange={(event) =>
+                            void handleImageUpload(event, true)
+                          }
                           disabled={mobileUploading}
                           className="absolute inset-0 z-10 cursor-pointer opacity-0"
                         />
@@ -1116,27 +1216,32 @@ function BannerManagement() {
                               alt="Mobile preview"
                               className="h-full w-full object-cover"
                             />
-                            <div className="absolute inset-0 flex items-center justify-center bg-slate-950/45 text-white opacity-0 transition group-hover:opacity-100">
-                              <span className="inline-flex items-center gap-1.5 rounded-xl bg-white/90 px-3 py-1.5 text-xs font-bold text-slate-800">
+                            <div className="absolute inset-0 flex items-center justify-center bg-[#180226]/50 text-white opacity-0 transition group-hover:opacity-100">
+                              <span className="inline-flex items-center gap-1.5 rounded-xl bg-white/95 px-3 py-1.5 text-xs font-bold text-[#26033D]">
                                 <UploadCloud size={14} /> Replace Mobile
                               </span>
                             </div>
                           </div>
                         ) : (
                           <div className="flex flex-col items-center gap-2">
-                            <UploadCloud size={24} className="text-slate-300" />
-                            <p className="text-xs font-bold text-slate-700">
+                            <UploadCloud size={24} className="text-[#A66B00]" />
+                            <p className="text-xs font-bold text-[#26033D]">
                               Upload Mobile Banner (Optional)
                             </p>
-                            <p className="text-[11px] text-slate-400">Portrait / compact crop</p>
+                            <p className="text-[11px] text-[#7A6889]">
+                              Portrait / compact crop
+                            </p>
                           </div>
                         )}
                         {mobileUploading && (
-                          <div className="absolute inset-0 z-20 flex items-center justify-center bg-white/80">
-                            <LoaderCircle size={22} className="animate-spin text-[#004D40]" />
+                          <div className="absolute inset-0 z-20 flex items-center justify-center bg-white/85">
+                            <LoaderCircle
+                              size={22}
+                              className="animate-spin text-[#D4A017]"
+                            />
                           </div>
                         )}
-                        <span className="absolute left-3 top-3 rounded-full border border-slate-200 bg-white/95 px-2.5 py-0.5 text-[10px] font-extrabold uppercase text-slate-700 shadow-xs">
+                        <span className="absolute left-3 top-3 rounded-full border border-[#FFD76A]/45 bg-[#26033D]/90 px-2.5 py-0.5 text-[10px] font-extrabold uppercase text-[#FFD76A] shadow-xs">
                           Mobile
                         </span>
                       </div>
@@ -1144,7 +1249,10 @@ function BannerManagement() {
                         <button
                           type="button"
                           onClick={() =>
-                            setCurrentBanner((prev) => ({ ...prev, mobile_image: "" }))
+                            setCurrentBanner((prev) => ({
+                              ...prev,
+                              mobile_image: "",
+                            }))
                           }
                           className="cursor-pointer text-xs font-bold text-rose-600 hover:underline"
                         >
@@ -1157,78 +1265,101 @@ function BannerManagement() {
 
                 {/* Text Fields */}
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                  <label className="block text-xs font-bold text-slate-700">
-                    Headline <span className="text-rose-500">*</span>
+                  <label className="block">
+                    <span className={labelClass}>
+                      Headline <span className="text-rose-500">*</span>
+                    </span>
                     <input
                       type="text"
                       required
                       maxLength={191}
-                      placeholder="e.g. Weekend SUV Escapes — 20% Off"
+                      placeholder="e.g. Summer Gelato Festival — 20% Off"
                       value={currentBanner.title}
                       onChange={(event) =>
-                        setCurrentBanner((prev) => ({ ...prev, title: event.target.value }))
+                        setCurrentBanner((prev) => ({
+                          ...prev,
+                          title: event.target.value,
+                        }))
                       }
-                      className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50/60 px-4 py-2.5 text-sm font-semibold text-slate-800 outline-none transition focus:border-[#004D40] focus:bg-white"
+                      className={inputClass}
                     />
                   </label>
 
-                  <label className="block text-xs font-bold text-slate-700">
-                    Subtitle
+                  <label className="block">
+                    <span className={labelClass}>Subtitle</span>
                     <input
                       type="text"
                       maxLength={255}
-                      placeholder="e.g. Self-drive & chauffeur options available"
+                      placeholder="e.g. Fresh Italian scoops delivered chilled"
                       value={currentBanner.subtitle}
                       onChange={(event) =>
-                        setCurrentBanner((prev) => ({ ...prev, subtitle: event.target.value }))
+                        setCurrentBanner((prev) => ({
+                          ...prev,
+                          subtitle: event.target.value,
+                        }))
                       }
-                      className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50/60 px-4 py-2.5 text-sm font-semibold text-slate-800 outline-none transition focus:border-[#004D40] focus:bg-white"
+                      className={inputClass}
                     />
                   </label>
                 </div>
 
-                <label className="block text-xs font-bold text-slate-700">
-                  Description
+                <label className="block">
+                  <span className={labelClass}>Description</span>
                   <div className="relative mt-1.5">
-                    <FileText size={15} className="absolute left-3.5 top-3 text-slate-400" />
+                    <FileText
+                      size={15}
+                      className="pointer-events-none absolute left-3.5 top-3 text-[#7A6889]"
+                    />
                     <textarea
                       rows={3}
                       maxLength={5000}
-                      placeholder="Describe the promotion, eligible fleet, or offer highlights..."
+                      placeholder="Describe the promotion, featured flavors, or offer highlights..."
                       value={currentBanner.description}
                       onChange={(event) =>
-                        setCurrentBanner((prev) => ({ ...prev, description: event.target.value }))
+                        setCurrentBanner((prev) => ({
+                          ...prev,
+                          description: event.target.value,
+                        }))
                       }
-                      className="w-full resize-none rounded-xl border border-slate-200 bg-slate-50/60 py-2.5 pl-10 pr-4 text-sm font-medium text-slate-800 outline-none transition focus:border-[#004D40] focus:bg-white"
+                      className="w-full resize-none rounded-xl border border-[#3B075B]/15 bg-[#FCF9FF] py-2.5 pl-10 pr-4 text-sm font-medium text-[#26033D] outline-none transition placeholder:text-[#9684A3] focus:border-[#D4A017] focus:bg-white focus:ring-4 focus:ring-[#D4A017]/15"
                     />
                   </div>
                 </label>
 
-                <label className="block text-xs font-bold text-slate-700">
-                  Action Destination Link
+                <label className="block">
+                  <span className={labelClass}>Action Destination Link</span>
                   <div className="relative mt-1.5">
-                    <Link2 size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                    <Link2
+                      size={15}
+                      className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#7A6889]"
+                    />
                     <input
                       type="text"
-                      placeholder="e.g. /cars or /booking or https://..."
+                      placeholder="e.g. /products or /offers or https://..."
                       value={currentBanner.link}
                       onChange={(event) =>
-                        setCurrentBanner((prev) => ({ ...prev, link: event.target.value }))
+                        setCurrentBanner((prev) => ({
+                          ...prev,
+                          link: event.target.value,
+                        }))
                       }
-                      className="w-full rounded-xl border border-slate-200 bg-slate-50/60 py-2.5 pl-10 pr-4 text-sm font-semibold text-slate-800 outline-none transition focus:border-[#004D40] focus:bg-white"
+                      className="w-full rounded-xl border border-[#3B075B]/15 bg-[#FCF9FF] py-2.5 pl-10 pr-4 text-sm font-semibold text-[#26033D] outline-none transition placeholder:text-[#9684A3] focus:border-[#D4A017] focus:bg-white focus:ring-4 focus:ring-[#D4A017]/15"
                     />
                   </div>
-                  <span className="mt-1 block text-[11px] font-normal text-slate-400">
-                    Use a site route like <code className="font-mono">/cars</code> or{" "}
-                    <code className="font-mono">/booking</code>, or an HTTP(S) URL.
+                  <span className="mt-1.5 block text-[11px] font-medium text-[#7A6889]">
+                    Use a site route like{" "}
+                    <code className="font-mono text-[#50066F]">/products</code>{" "}
+                    or{" "}
+                    <code className="font-mono text-[#50066F]">/offers</code>,
+                    or an HTTP(S) URL.
                   </span>
                 </label>
 
                 {/* Placement & Visibility */}
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                   <div className="space-y-1.5">
-                    <span className="block text-xs font-bold text-slate-700">Target Section</span>
-                    <div className="grid grid-cols-2 gap-2 rounded-2xl border border-slate-200 bg-slate-50 p-1.5">
+                    <span className={labelClass}>Target Section</span>
+                    <div className="grid grid-cols-2 gap-1.5 rounded-2xl border border-[#3B075B]/12 bg-[#FAF7FC] p-1.5">
                       <button
                         type="button"
                         onClick={() =>
@@ -1236,8 +1367,8 @@ function BannerManagement() {
                         }
                         className={`cursor-pointer rounded-xl py-2.5 text-xs font-extrabold transition ${
                           currentBanner.type === "hero"
-                            ? "bg-[#004D40] text-white shadow-xs"
-                            : "text-slate-600 hover:text-[#004D40]"
+                            ? "bg-gradient-to-r from-[#26033D] to-[#50066F] text-[#FFD76A] shadow-xs"
+                            : "text-[#6B5B78] hover:text-[#26033D]"
                         }`}
                       >
                         Hero Section
@@ -1245,12 +1376,15 @@ function BannerManagement() {
                       <button
                         type="button"
                         onClick={() =>
-                          setCurrentBanner((prev) => ({ ...prev, type: "offer" }))
+                          setCurrentBanner((prev) => ({
+                            ...prev,
+                            type: "offer",
+                          }))
                         }
                         className={`cursor-pointer rounded-xl py-2.5 text-xs font-extrabold transition ${
                           currentBanner.type === "offer"
-                            ? "bg-[#004D40] text-white shadow-xs"
-                            : "text-slate-600 hover:text-[#004D40]"
+                            ? "bg-gradient-to-r from-[#26033D] to-[#50066F] text-[#FFD76A] shadow-xs"
+                            : "text-[#6B5B78] hover:text-[#26033D]"
                         }`}
                       >
                         Offers Section
@@ -1259,56 +1393,75 @@ function BannerManagement() {
                   </div>
 
                   <div className="space-y-1.5">
-                    <span className="block text-xs font-bold text-slate-700">Visibility</span>
+                    <span className={labelClass}>Visibility</span>
                     <button
                       type="button"
                       onClick={() =>
-                        setCurrentBanner((prev) => ({ ...prev, active: !prev.active }))
+                        setCurrentBanner((prev) => ({
+                          ...prev,
+                          active: !prev.active,
+                        }))
                       }
                       className={`flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-2xl border px-4 py-3 text-xs font-extrabold transition ${
                         currentBanner.active
-                          ? "border-emerald-200 bg-emerald-50 text-emerald-800"
-                          : "border-slate-200 bg-slate-50 text-slate-500"
+                          ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                          : "border-[#3B075B]/15 bg-[#FAF7FC] text-[#6B5B78]"
                       }`}
                     >
                       <span
                         className={`h-2.5 w-2.5 rounded-full ${
-                          currentBanner.active ? "bg-emerald-500" : "bg-slate-400"
+                          currentBanner.active
+                            ? "bg-emerald-500"
+                            : "bg-[#9684A3]"
                         }`}
                       />
-                      {currentBanner.active ? "Published on Website" : "Held as Draft"}
+                      {currentBanner.active
+                        ? "Published on Website"
+                        : "Held as Draft"}
                     </button>
                   </div>
                 </div>
 
                 {/* Submit Buttons */}
-                <div className="flex flex-col-reverse gap-3 border-t border-slate-100 pt-4 sm:flex-row sm:justify-end">
+                <div className="flex flex-col-reverse gap-3 border-t border-[#3B075B]/[0.08] pt-4 sm:flex-row sm:justify-end">
                   <button
                     type="button"
                     onClick={() => setIsModalOpen(false)}
                     disabled={saving || uploading || mobileUploading}
-                    className="cursor-pointer rounded-xl border border-slate-200 px-5 py-2.5 text-xs font-bold text-slate-600 transition hover:bg-slate-50"
+                    className="cursor-pointer rounded-xl border border-[#3B075B]/20 px-5 py-2.5 text-xs font-bold text-[#563B65] transition hover:bg-[#FAF7FC]"
                   >
                     Cancel
                   </button>
                   {!isEditing && (
                     <button
                       type="button"
-                      disabled={saving || uploading || mobileUploading || !currentBanner.image}
+                      disabled={
+                        saving ||
+                        uploading ||
+                        mobileUploading ||
+                        !currentBanner.image
+                      }
                       onClick={(event) => void handleSubmit(event, true)}
-                      className="cursor-pointer rounded-xl border border-[#004D40]/25 bg-emerald-50 px-5 py-2.5 text-xs font-extrabold text-[#004D40] transition hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-50"
+                      className="cursor-pointer rounded-xl border border-[#3B075B]/20 bg-[#FAF7FC] px-5 py-2.5 text-xs font-extrabold text-[#3B075B] transition hover:border-[#D4A017] hover:bg-[#FFD76A]/18 disabled:cursor-not-allowed disabled:opacity-50"
                     >
-                      Save & Add Another
+                      Save &amp; Add Another
                     </button>
                   )}
                   <button
                     type="submit"
-                    disabled={saving || uploading || mobileUploading || !currentBanner.image}
-                    className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#004D40] px-6 py-2.5 text-xs font-extrabold text-white transition hover:bg-[#002F28] disabled:cursor-not-allowed disabled:opacity-50"
+                    disabled={
+                      saving ||
+                      uploading ||
+                      mobileUploading ||
+                      !currentBanner.image
+                    }
+                    className="admin-dash-cta-gold inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl px-6 py-2.5 text-xs font-extrabold transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50"
                   >
-                    {saving && <LoaderCircle size={15} className="animate-spin" />}
+                    {saving && (
+                      <LoaderCircle size={15} className="animate-spin" />
+                    )}
                     {saving
-                      ? "Saving…"
+                      ? "Saving..."
                       : isEditing
                         ? "Save Changes"
                         : "Save & Publish"}
@@ -1317,7 +1470,7 @@ function BannerManagement() {
               </form>
             </section>
           </div>,
-          document.body,
+          document.body
         )}
     </div>
   );
