@@ -1,23 +1,9 @@
 import { useState, useEffect } from "react";
-import { Outlet, useNavigate } from "react-router-dom";
+import { Outlet } from "react-router-dom";
 import Sidebar from "./Sidebar";
 import Header from "./Header";
-import SubscriptionRenewalModal from "./SubscriptionRenewalModal";
-import { useAdmin } from "../PrivateRouter/AdminContext";
-import { useAuth } from "../PrivateRouter/AuthContext";
 
 const AdminLayout = () => {
-    const navigate = useNavigate();
-    const { logout } = useAuth();
-    const {
-        subscriptionStatus,
-        subscriptionLoading,
-        renewalModalOpen,
-        setRenewalModalOpen,
-        skipRenewalPrompt,
-        refreshSubscriptionStatus,
-        applySubscriptionStatus,
-    } = useAdmin();
     const [sidebarOpen, setSidebarOpen] = useState(false);
     const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
     const [isLargeScreen, setIsLargeScreen] = useState(
@@ -70,20 +56,6 @@ const AdminLayout = () => {
                 </footer>
 
             </div>
-
-            <SubscriptionRenewalModal
-                isOpen={renewalModalOpen}
-                subscriptionInfo={subscriptionStatus}
-                loading={subscriptionLoading && !subscriptionStatus}
-                onClose={() => setRenewalModalOpen(false)}
-                onSkip={skipRenewalPrompt}
-                onSuccess={applySubscriptionStatus}
-                onRetryStatus={refreshSubscriptionStatus}
-                onLogout={() => {
-                    logout();
-                    navigate("/login", { replace: true });
-                }}
-            />
         </div>
     );
 };

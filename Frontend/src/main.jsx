@@ -20,6 +20,8 @@ const Register = React.lazy(() => import("./Auth/Register.jsx"));
 // Lazy Load Admin Components
 const AdminPanel = React.lazy(() => import("./Admin/AdminPanel.jsx"));
 const Dashboard = React.lazy(() => import("./Admin/Dashboard.jsx"));
+const ProductList = React.lazy(() => import("./Admin/Products/Allproducts.jsx"));
+const ProductForm = React.lazy(() => import("./Admin/Products/AddProducts.jsx"));
 
 // Lazy Load Super Admin Components
 const SuperAdminPanel = React.lazy(() => import("./SuperAdmin/SuperAdminPanel.jsx"));
@@ -51,7 +53,10 @@ const router = createHashRouter([
     errorElement: <ErrorPage />,
     children: [
       { index: true, element: <Dashboard /> },
-      
+      { path: "products/all", element: <ProductList /> },
+      { path: "products/add", element: <ProductForm /> },
+      { path: "products/add/:id", element: <ProductForm /> },
+      { path: "products/view/:id", element: <ProductForm /> },
     ],
   },
   {

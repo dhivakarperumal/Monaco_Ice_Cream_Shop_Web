@@ -42,14 +42,14 @@ const CreateOrder = () => {
     useEffect(() => {
         const fetchData = async () => {
             try {
-                const [prodRes, userRes, catRes] = await Promise.all([
+                const [prodRes, userRes, masterRes] = await Promise.all([
                     api.get("/products"),
                     api.get("/auth/users"),
-                    api.get("/categories")
+                    api.get("/products/masters")
                 ]);
                 setProducts(prodRes.data || []);
                 setUsers(userRes.data || []);
-                setCategories(catRes.data || []);
+                setCategories(masterRes.data?.categories || []);
             } catch (error) {
                 console.error("Error fetching data:", error);
                 toast.error("Failed to load initial data");
