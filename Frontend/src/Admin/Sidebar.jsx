@@ -643,7 +643,7 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
 
         {/* ========== FOOTER: COMPACT UNIFIED PROFILE & ACTIONS BAR ========== */}
         <div
-          className={`admin-sidebar-footer relative pb-3 pt-2.5 shrink-0 ${
+          className={`admin-sidebar-footer relative pb-3.5 pt-3 shrink-0 ${
             collapsed ? "px-3.5 lg:px-2.5" : "px-3.5"
           }`}
         >
@@ -657,13 +657,13 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
             title={collapsed ? `${displayName} · ${displayRole}` : undefined}
             className={`admin-sidebar-footer-card flex items-center rounded-2xl border ${
               collapsed
-                ? "px-2.5 py-2 gap-2.5 lg:flex-col lg:p-2 lg:gap-1.5"
-                : "px-2.5 py-2 gap-2.5"
+                ? "px-3 py-3 gap-3 lg:flex-col lg:p-2 lg:gap-1.5"
+                : "px-3 py-3 gap-3"
             }`}
           >
             {/* Unclipped avatar wrapper so online dot never clips inside corner */}
             <div className="relative shrink-0">
-              <div className="admin-sidebar-avatar w-9 h-9 rounded-xl flex items-center justify-center overflow-hidden ring-1 ring-[#FFD76A]/50">
+              <div className="admin-sidebar-avatar w-10 h-10 rounded-xl flex items-center justify-center overflow-hidden ring-1 ring-[#FFD76A]/50">
                 {user?.profile_image ? (
                   <img
                     src={resolveMediaUrl(user.profile_image)}
@@ -671,19 +671,19 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
                     className="w-full h-full object-cover"
                   />
                 ) : (
-                  <span className="font-black text-xs">
+                  <span className="font-black text-sm">
                     {displayName.charAt(0).toUpperCase()}
                   </span>
                 )}
               </div>
-              <span className="admin-sidebar-avatar-status absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border-2" />
+              <span className="admin-sidebar-avatar-status absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2" />
             </div>
 
             <div className={`min-w-0 flex-1 ${collapsed ? "lg:hidden" : ""}`}>
-              <p className="text-[13px] font-bold text-white truncate leading-none">
+              <p className="text-[13.5px] font-bold text-white truncate leading-tight">
                 {displayName}
               </p>
-              <span className="admin-sidebar-role-badge mt-1 inline-flex items-center max-w-full rounded-full border px-1.5 py-[1px] text-[8.5px] font-bold uppercase tracking-[0.14em] truncate leading-tight">
+              <span className="admin-sidebar-role-badge mt-1 inline-flex items-center max-w-full rounded-full border px-2 py-[2px] text-[9px] font-bold uppercase tracking-[0.14em] truncate leading-tight">
                 {displayRole}
               </span>
             </div>
@@ -692,7 +692,7 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
             <div
               className={`admin-sidebar-footer-sep flex items-center shrink-0 gap-1 ${
                 collapsed
-                  ? "pl-2 border-l lg:pl-0 lg:pt-1.5 lg:border-l-0 lg:border-t lg:flex-col"
+                  ? "pl-2 border-l lg:w-full lg:pl-0 lg:pt-1.5 lg:border-l-0 lg:border-t lg:flex-col"
                   : "pl-2 border-l"
               }`}
             >
@@ -702,7 +702,7 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
                 aria-label="Customer Site"
                 onClick={() => isOpen && onClose()}
                 className={`admin-sidebar-footer-action admin-sidebar-control flex items-center justify-center rounded-xl transition-all duration-200 ${
-                  collapsed ? "w-8 h-8 lg:w-7 lg:h-7 lg:rounded-lg" : "w-8 h-8"
+                  collapsed ? "w-9 h-9 lg:w-7 lg:h-7 lg:rounded-lg" : "w-9 h-9"
                 }`}
               >
                 <Home className="w-4 h-4 text-[#FFD76A]" />
@@ -714,7 +714,7 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
                 title="Sign out"
                 aria-label="Sign out"
                 className={`admin-sidebar-footer-logout admin-sidebar-control flex items-center justify-center rounded-xl transition-all duration-200 cursor-pointer ${
-                  collapsed ? "w-8 h-8 lg:w-7 lg:h-7 lg:rounded-lg" : "w-8 h-8"
+                  collapsed ? "w-9 h-9 lg:w-7 lg:h-7 lg:rounded-lg" : "w-9 h-9"
                 }`}
               >
                 <LogOut className="w-4 h-4" />
