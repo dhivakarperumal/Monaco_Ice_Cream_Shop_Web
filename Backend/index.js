@@ -20,6 +20,8 @@ import userRouter from "./src/routers/userRouter.js";
 import settingsRouter from "./src/routers/settingsRouter.js";
 import bannersRouter from "./src/routers/bannersRouter.js";
 import { initializeBannersSchema } from "./src/modules/bannersService.js";
+import videosRouter from "./src/routers/videosRouter.js";
+import { initializeVideosSchema } from "./src/modules/videosService.js";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -41,6 +43,7 @@ app.use("/api/categories", categoryRouter);
 app.use("/api/products", productRouter);
 app.use("/api", settingsRouter);
 app.use("/api/banners", bannersRouter);
+app.use("/api/videos", videosRouter);
 
 app.get("/api/health", (_request, response) => {
   response.json({ status: "ok" });
@@ -65,6 +68,7 @@ await initializeProductSchema();
 await initializeCategorySchema();
 await initializeSettingsSchema();
 await initializeBannersSchema();
+await initializeVideosSchema();
 
 app.listen(port, () => {
   console.log(`Backend listening on port ${port}`);

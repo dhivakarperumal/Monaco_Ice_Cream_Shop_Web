@@ -70,6 +70,11 @@ const EMPTY_VIDEO = {
   active: true,
 };
 
+const inputClass =
+  "mt-1.5 w-full rounded-xl border border-[#3B075B]/15 bg-[#FCF9FF] px-4 py-2.5 text-sm font-medium text-[#26033D] outline-none transition placeholder:text-[#9684A3] hover:border-[#3B075B]/30 focus:border-[#D4A017] focus:bg-white focus:ring-4 focus:ring-[#D4A017]/15";
+const labelClass =
+  "block text-[11px] font-bold uppercase tracking-[0.14em] text-[#563B65]";
+
 function VideoManagement() {
   const { user } = useAuth();
   const [videos, setVideos] = useState([]);
@@ -353,17 +358,19 @@ function VideoManagement() {
       key: "all",
       label: "Total Videos",
       count: totalVideos,
-      note: "Fleet showcase library",
+      note: "Ice cream showcase library",
       icon: Film,
-      accent: "from-[#002F28] to-[#004D40]",
+      accent: "from-[#26033D] via-[#3B075B] to-[#6A1686] text-[#FFD76A]",
+      glow: "bg-[#6A1686]",
     },
     {
       key: "active",
       label: "Active Videos",
       count: activeVideos,
-      note: "Visible on homepage",
+      note: "Visible on storefront",
       icon: Check,
-      accent: "from-emerald-600 to-teal-700",
+      accent: "from-emerald-600 to-teal-500 text-white",
+      glow: "bg-emerald-400",
     },
     {
       key: "inactive",
@@ -371,13 +378,14 @@ function VideoManagement() {
       count: inactiveVideos,
       note: "Hidden from showcase",
       icon: Slash,
-      accent: "from-amber-500 to-orange-600",
+      accent: "from-[#A66B00] via-[#D4A017] to-[#FFD76A] text-[#26033D]",
+      glow: "bg-[#FFD76A]",
     },
   ];
 
   const paginationBar = (
     <div className="flex flex-wrap items-center justify-between gap-4">
-      <p className="text-xs font-semibold text-slate-500">
+      <p className="text-xs font-semibold text-[#6B5B78]">
         Showing {filteredVideos.length === 0 ? 0 : startIndex + 1} to{" "}
         {Math.min(startIndex + itemsPerPage, filteredVideos.length)} of {filteredVideos.length}{" "}
         video{filteredVideos.length === 1 ? "" : "s"}
@@ -390,7 +398,7 @@ function VideoManagement() {
             setCurrentPage(1);
           }}
           aria-label="Videos per page"
-          className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-700 outline-none focus:border-[#004D40]"
+          className="cursor-pointer rounded-xl border border-[#3B075B]/15 bg-white px-2.5 py-1.5 text-xs font-bold text-[#3B075B] outline-none focus:border-[#D4A017]"
         >
           <option value={10}>10 / page</option>
           <option value={25}>25 / page</option>
@@ -403,11 +411,11 @@ function VideoManagement() {
             onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))}
             disabled={safePage <= 1}
             aria-label="Previous page"
-            className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+            className="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-[#3B075B]/15 bg-white px-3 py-1.5 text-xs font-bold text-[#3B075B] transition hover:bg-[#FAF7FC] disabled:cursor-not-allowed disabled:opacity-40"
           >
             <ChevronLeft size={14} /> Prev
           </button>
-          <span className="px-2 text-xs font-bold text-slate-700">
+          <span className="px-2.5 text-xs font-bold text-[#26033D] tabular-nums">
             {safePage} / {totalPages}
           </span>
           <button
@@ -415,7 +423,7 @@ function VideoManagement() {
             onClick={() => setCurrentPage((prev) => Math.min(totalPages, prev + 1))}
             disabled={safePage >= totalPages}
             aria-label="Next page"
-            className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+            className="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-[#3B075B]/15 bg-white px-3 py-1.5 text-xs font-bold text-[#3B075B] transition hover:bg-[#FAF7FC] disabled:cursor-not-allowed disabled:opacity-40"
           >
             Next <ChevronRight size={14} />
           </button>
@@ -427,42 +435,54 @@ function VideoManagement() {
   const modalYoutubeId = currentVideo.type === "youtube" ? getYoutubeId(currentVideo.videoId) : "";
 
   return (
-    <div className="mx-auto max-w-[1480px] space-y-5 pb-10 animate-in fade-in slide-in-from-bottom-4 duration-500">
-      {/* Dark-Emerald Intro Banner Header */}
-      <header className="flex flex-col justify-between gap-4 rounded-2xl border border-[#E2E8E5] bg-gradient-to-r from-[#002F28] via-[#004D40] to-[#0F766E] p-6 text-white shadow-sm sm:flex-row sm:items-center">
-        <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#F5C45E]">
-            Fleet Media Studio
-          </p>
-          <h1 className="mt-1 text-2xl font-extrabold tracking-tight">Showcase Videos</h1>
-          <p className="mt-1 text-sm text-emerald-100/85">
-            Manage YouTube clips and uploaded fleet tour videos shown on the storefront.
-          </p>
-        </div>
+    <div className="mx-auto max-w-[1440px] space-y-6 pb-10 animate-in fade-in slide-in-from-bottom-4 duration-500">
+      {/* ========== HERO HEADER ========== */}
+      <header className="admin-dash-inventory-card relative isolate overflow-hidden rounded-3xl border px-6 py-6 text-white sm:px-8 sm:py-7">
+        <div className="pointer-events-none absolute -right-12 -top-24 h-64 w-64 rounded-full bg-[#FFD76A]/18 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-14 left-1/4 h-36 w-36 rounded-full bg-[#6A1686]/45 blur-3xl" />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-12 -top-28 h-72 w-72 rounded-full border border-[#FFD76A]/12"
+        />
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          <button
-            type="button"
-            onClick={() => void fetchVideos(true)}
-            disabled={loading || refreshing}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-xs font-bold text-white backdrop-blur-sm transition hover:bg-white/20 disabled:opacity-60"
-          >
-            <RefreshCw size={14} className={refreshing || loading ? "animate-spin" : ""} />
-            Refresh
-          </button>
-          <button
-            type="button"
-            onClick={() => handleOpenModal()}
-            disabled={refreshing}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#D4A017] px-4 py-2.5 text-xs font-extrabold text-[#002F28] shadow-sm transition hover:bg-[#F5C45E] disabled:opacity-60"
-          >
-            <Plus size={15} />
-            Add New Video
-          </button>
+        <div className="relative flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+          <div>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FFD76A]/35 bg-[#D4A017]/20 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-[#FFD76A]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#FFD76A]" />
+              MIC Monaco · Media Studio
+            </span>
+            <h1 className="mt-2.5 text-2xl font-black tracking-tight sm:text-3xl">
+              Showcase <span className="admin-dash-gold-text">Videos</span>
+            </h1>
+            <p className="mt-1 max-w-2xl text-xs text-[#F8E7C2]/80 sm:text-sm">
+              Manage YouTube clips and uploaded ice cream showcase videos shown on the storefront.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => void fetchVideos(true)}
+              disabled={loading || refreshing}
+              className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#F8E7C2]/25 bg-white/10 px-4 py-2.5 text-xs font-bold text-[#F8E7C2] backdrop-blur-md transition hover:border-[#FFD76A]/50 hover:bg-white/18 disabled:opacity-60"
+            >
+              <RefreshCw size={14} className={refreshing || loading ? "animate-spin" : ""} />
+              Refresh
+            </button>
+            <button
+              type="button"
+              onClick={() => handleOpenModal()}
+              disabled={refreshing}
+              className="admin-dash-cta-gold inline-flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-extrabold transition hover:-translate-y-0.5 disabled:opacity-60"
+            >
+              <Plus size={15} />
+              Add New Video
+            </button>
+          </div>
         </div>
       </header>
 
-      {/* Summary KPI Cards */}
+      {/* ========== SUMMARY KPI CARDS ========== */}
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-3" aria-label="Video summary">
         {summaryCards.map((card) => {
           const Icon = card.icon;
@@ -477,37 +497,40 @@ function VideoManagement() {
                 );
                 setCurrentPage(1);
               }}
-              className={`flex cursor-pointer items-center gap-4 rounded-2xl border bg-white p-5 text-left shadow-xs transition hover:shadow-md ${
-                isSelected
-                  ? "border-[#004D40] ring-2 ring-[#004D40]/15"
-                  : "border-[#E2E8E5]"
+              className={`admin-dash-stat group relative flex cursor-pointer items-center gap-4 overflow-hidden rounded-2xl border p-5 text-left transition-all duration-300 hover:-translate-y-1 ${
+                isSelected ? "border-[#D4A017]/70 ring-2 ring-[#D4A017]/25" : ""
               }`}
             >
               <div
-                className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br ${card.accent} text-white shadow-md`}
+                className={`pointer-events-none absolute -right-7 -top-7 h-24 w-24 rounded-full opacity-15 blur-2xl transition-opacity group-hover:opacity-30 ${card.glow}`}
+              />
+              <div
+                className={`relative flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br shadow-md ring-4 ring-white transition-transform duration-300 group-hover:scale-105 ${card.accent}`}
               >
                 <Icon size={20} />
               </div>
-              <div>
-                <p className="text-xs font-semibold text-slate-500">{card.label}</p>
-                <h2 className="my-0.5 text-2xl font-black leading-none text-slate-800">
+              <div className="relative min-w-0">
+                <p className="truncate text-[11px] font-bold uppercase tracking-[0.12em] text-[#6B5B78]">
+                  {card.label}
+                </p>
+                <h2 className="my-1 text-2xl font-black leading-none text-[#26033D] tabular-nums">
                   {loading && videos.length === 0 ? "—" : card.count.toLocaleString("en-IN")}
                 </h2>
-                <p className="text-[11px] text-slate-400">{card.note}</p>
+                <p className="truncate text-[11px] font-medium text-[#7A6889]">{card.note}</p>
               </div>
             </button>
           );
         })}
       </section>
 
-      {/* Left: Search | Right: Status & Source Filters + View Switcher + Add Button */}
-      <section className="flex flex-col gap-3 rounded-2xl border border-[#E2E8E5] bg-white p-4 shadow-[0_8px_24px_rgba(16,24,40,.035)] lg:flex-row lg:items-center lg:justify-between">
+      {/* ========== FILTER TOOLBAR ========== */}
+      <section className="admin-dash-panel flex flex-col gap-3 rounded-2xl border p-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="w-full lg:max-w-sm">
           <label className="relative block w-full">
             <span className="sr-only">Search videos</span>
             <Search
               size={16}
-              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#7A6889]"
             />
             <input
               type="text"
@@ -517,7 +540,7 @@ function VideoManagement() {
                 setSearchTerm(event.target.value);
                 setCurrentPage(1);
               }}
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-4 text-sm font-medium text-slate-800 outline-none transition focus:border-[#004D40] focus:bg-white focus:ring-4 focus:ring-[#004D40]/10"
+              className="w-full rounded-xl border border-[#3B075B]/15 bg-[#FCF9FF] py-2.5 pl-10 pr-4 text-sm font-medium text-[#26033D] outline-none transition placeholder:text-[#9684A3] focus:border-[#D4A017] focus:bg-white focus:ring-4 focus:ring-[#D4A017]/15"
             />
           </label>
         </div>
@@ -530,7 +553,7 @@ function VideoManagement() {
               setCurrentPage(1);
             }}
             aria-label="Filter videos by status"
-            className="rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-700 outline-none transition focus:border-[#004D40]"
+            className="cursor-pointer rounded-xl border border-[#3B075B]/15 bg-[#FCF9FF] px-3.5 py-2.5 text-xs font-bold text-[#3B075B] outline-none focus:border-[#D4A017]"
           >
             <option value="all">All Status</option>
             <option value="active">Active</option>
@@ -544,7 +567,7 @@ function VideoManagement() {
               setCurrentPage(1);
             }}
             aria-label="Filter videos by source"
-            className="rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-700 outline-none transition focus:border-[#004D40]"
+            className="cursor-pointer rounded-xl border border-[#3B075B]/15 bg-[#FCF9FF] px-3.5 py-2.5 text-xs font-bold text-[#3B075B] outline-none focus:border-[#D4A017]"
           >
             <option value="all">All Sources</option>
             <option value="youtube">YouTube</option>
@@ -555,22 +578,22 @@ function VideoManagement() {
             <button
               type="button"
               onClick={resetFilters}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs font-bold text-slate-600 transition hover:border-slate-300 hover:bg-slate-100 hover:text-slate-900"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#3B075B]/15 bg-[#FAF7FC] px-3 py-2.5 text-xs font-bold text-[#50066F] transition hover:border-[#D4A017] hover:bg-[#FFD76A]/15"
             >
               <RotateCcw size={13} />
               Reset
             </button>
           )}
 
-          <div className="flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1">
+          <div className="flex items-center gap-1 rounded-xl border border-[#3B075B]/15 bg-[#FAF7FC] p-1">
             <button
               type="button"
               onClick={() => setViewMode("table")}
               aria-label="Table mode"
               className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition ${
                 viewMode === "table"
-                  ? "bg-[#004D40] text-white shadow-xs"
-                  : "text-slate-600 hover:text-slate-900"
+                  ? "bg-gradient-to-r from-[#26033D] to-[#50066F] text-[#FFD76A] shadow-xs"
+                  : "text-[#6B5B78] hover:text-[#26033D]"
               }`}
             >
               <List size={14} /> Table
@@ -581,8 +604,8 @@ function VideoManagement() {
               aria-label="Card mode"
               className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition ${
                 viewMode === "card"
-                  ? "bg-[#004D40] text-white shadow-xs"
-                  : "text-slate-600 hover:text-slate-900"
+                  ? "bg-gradient-to-r from-[#26033D] to-[#50066F] text-[#FFD76A] shadow-xs"
+                  : "text-[#6B5B78] hover:text-[#26033D]"
               }`}
             >
               <Grid3X3 size={14} /> Cards
@@ -610,29 +633,31 @@ function VideoManagement() {
         </div>
       )}
 
-      {/* Main Content */}
+      {/* ========== MAIN CONTENT ========== */}
       {loading && videos.length === 0 ? (
         <div
           role="status"
-          className="flex min-h-64 items-center justify-center gap-2 rounded-2xl border border-[#E2E8E5] bg-white p-12 text-sm font-semibold text-slate-500 shadow-xs"
+          className="admin-dash-panel flex min-h-64 items-center justify-center gap-2.5 rounded-3xl border p-12 text-sm font-semibold text-[#6B5B78]"
         >
-          <LoaderCircle size={18} className="animate-spin text-[#004D40]" />
+          <LoaderCircle size={18} className="animate-spin text-[#6A1686]" />
           Loading showcase videos…
         </div>
       ) : paginatedVideos.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-14 text-center shadow-xs">
-          <Video size={36} className="mx-auto text-slate-300" />
-          <p className="mt-3 font-bold text-slate-800">No videos found</p>
-          <p className="mt-1 text-sm text-slate-500">
+        <div className="admin-dash-panel rounded-3xl border border-dashed border-[#3B075B]/20 p-14 text-center">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#3B075B]/8 text-[#6A1686]">
+            <Video size={26} />
+          </div>
+          <p className="mt-4 text-base font-extrabold text-[#26033D]">No videos found</p>
+          <p className="mt-1 text-sm text-[#7A6889]">
             {hasActiveFilters
               ? "Adjust your search or filters to see matching videos."
-              : "Add a YouTube link or upload a fleet showcase video to get started."}
+              : "Add a YouTube link or upload a showcase video to get started."}
           </p>
           {hasActiveFilters ? (
             <button
               type="button"
               onClick={resetFilters}
-              className="mt-4 inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#004D40] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#002F28]"
+              className="mt-5 inline-flex cursor-pointer items-center gap-2 rounded-xl bg-gradient-to-r from-[#26033D] to-[#50066F] px-4 py-2.5 text-xs font-bold text-[#FFD76A] shadow-sm transition hover:opacity-95"
             >
               <RotateCcw size={13} /> Clear filters
             </button>
@@ -640,18 +665,18 @@ function VideoManagement() {
             <button
               type="button"
               onClick={() => handleOpenModal()}
-              className="mt-4 inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#D4A017] px-4 py-2.5 text-xs font-extrabold text-[#002F28] transition hover:bg-[#F5C45E]"
+              className="admin-dash-cta-gold mt-5 inline-flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-extrabold transition hover:-translate-y-0.5"
             >
               <Plus size={14} /> Add New Video
             </button>
           )}
         </div>
       ) : viewMode === "table" ? (
-        <div className="overflow-hidden rounded-2xl border border-[#E2E8E5] bg-white shadow-[0_12px_28px_rgba(16,24,40,.04)]">
+        <div className="admin-dash-panel overflow-hidden rounded-3xl border">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[900px] border-collapse text-left">
               <thead>
-                <tr className="bg-gradient-to-r from-[#002F28] via-[#004D40] to-[#00594A] text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#F5C45E]">
+                <tr className="admin-dash-table-head text-[11px] font-extrabold uppercase tracking-[0.14em]">
                   <th className="px-5 py-4">Video ID</th>
                   <th className="px-4 py-4">Preview</th>
                   <th className="px-4 py-4">Title</th>
@@ -660,18 +685,18 @@ function VideoManagement() {
                   <th className="px-5 py-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 text-sm">
+              <tbody className="divide-y divide-[#3B075B]/8 text-sm">
                 {paginatedVideos.map((video) => {
                   const thumb = getThumbnailSrc(video);
                   const isActive = video.active !== false;
                   return (
-                    <tr key={video.id} className="transition hover:bg-[#F8FAF9]">
+                    <tr key={video.id} className="transition hover:bg-[#FCF9FF]">
                       <td className="px-5 py-4">
-                        <p className="font-mono text-xs font-extrabold text-[#004D40]">
+                        <span className="inline-flex rounded-lg border border-[#D4A017]/30 bg-[#FFD76A]/15 px-2.5 py-1 font-mono text-[11px] font-extrabold text-[#3B075B]">
                           {getVideoCode(video)}
-                        </p>
+                        </span>
                         {video.created_at && (
-                          <p className="mt-1 text-[11px] text-slate-400">
+                          <p className="mt-1.5 text-[11px] font-medium text-[#8B7A99]">
                             {new Date(video.created_at).toLocaleDateString()}
                           </p>
                         )}
@@ -682,7 +707,7 @@ function VideoManagement() {
                           type="button"
                           onClick={() => setPreviewVideo(video)}
                           title="Watch video preview"
-                          className="group relative block h-16 w-28 cursor-pointer overflow-hidden rounded-xl border border-slate-200 bg-slate-100 shadow-xs"
+                          className="group relative block h-16 w-28 cursor-pointer overflow-hidden rounded-xl border border-[#3B075B]/15 bg-[#FAF7FC] shadow-xs transition hover:border-[#D4A017]"
                         >
                           {thumb ? (
                             <img
@@ -691,20 +716,20 @@ function VideoManagement() {
                               className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
                             />
                           ) : (
-                            <div className="flex h-full w-full items-center justify-center bg-slate-200 text-slate-400">
+                            <div className="flex h-full w-full items-center justify-center bg-[#3B075B]/8 text-[#7A6889]">
                               <Video size={22} />
                             </div>
                           )}
-                          <span className="absolute inset-0 flex items-center justify-center bg-slate-950/30 text-white transition group-hover:bg-slate-950/45">
-                            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-[#004D40] shadow">
-                              <Play size={14} className="ml-0.5 fill-[#004D40]" />
+                          <span className="absolute inset-0 flex items-center justify-center bg-[#180226]/35 transition group-hover:bg-[#180226]/55">
+                            <span className="flex h-8 w-8 items-center justify-center rounded-full border border-[#FFD76A]/60 bg-[#26033D]/90 text-[#FFD76A] shadow-md transition group-hover:scale-110">
+                              <Play size={13} className="ml-0.5 fill-[#FFD76A]" />
                             </span>
                           </span>
                         </button>
                       </td>
 
                       <td className="px-4 py-4">
-                        <p className="font-bold text-slate-900">
+                        <p className="max-w-xs font-bold text-[#26033D]">
                           {video.title || "Untitled Video"}
                         </p>
                       </td>
@@ -715,7 +740,7 @@ function VideoManagement() {
                             className={`inline-flex w-fit items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider ${
                               video.type === "youtube"
                                 ? "bg-rose-50 text-rose-700 ring-1 ring-rose-600/15"
-                                : "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-600/15"
+                                : "bg-[#3B075B]/10 text-[#50066F] ring-1 ring-[#3B075B]/15"
                             }`}
                           >
                             {video.type === "youtube" ? (
@@ -725,7 +750,7 @@ function VideoManagement() {
                             )}
                             {video.type === "youtube" ? "YouTube" : "Uploaded"}
                           </span>
-                          <span className="max-w-[180px] truncate font-mono text-[11px] text-slate-400">
+                          <span className="max-w-[180px] truncate font-mono text-[11px] text-[#8B7A99]">
                             {video.type === "youtube" ? video.videoId : "Custom MP4 / WEBM"}
                           </span>
                         </div>
@@ -737,10 +762,10 @@ function VideoManagement() {
                           onClick={() => void handleToggleStatus(video)}
                           disabled={togglingId === video.id}
                           title="Toggle showcase visibility"
-                          className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold transition ${
+                          className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold transition disabled:opacity-60 ${
                             isActive
                               ? "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-600/20 hover:bg-emerald-100"
-                              : "bg-slate-100 text-slate-600 ring-1 ring-slate-300/60 hover:bg-slate-200"
+                              : "bg-[#FAF7FC] text-[#6B5B78] ring-1 ring-[#3B075B]/15 hover:bg-[#3B075B]/8"
                           }`}
                         >
                           {togglingId === video.id ? (
@@ -760,7 +785,7 @@ function VideoManagement() {
                             type="button"
                             onClick={() => setPreviewVideo(video)}
                             title="Preview video"
-                            className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-bold text-slate-700 transition hover:bg-slate-50"
+                            className="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-[#3B075B]/15 bg-white px-2.5 py-1.5 text-xs font-bold text-[#3B075B] transition hover:border-[#D4A017] hover:bg-[#FCF9FF]"
                           >
                             <Eye size={13} /> Watch
                           </button>
@@ -769,7 +794,7 @@ function VideoManagement() {
                             disabled={refreshing}
                             onClick={() => handleOpenModal(video)}
                             title="Edit video"
-                            className="inline-flex cursor-pointer items-center gap-1 rounded-lg bg-[#004D40] px-2.5 py-1.5 text-xs font-bold text-white transition hover:bg-[#002F28] disabled:opacity-50"
+                            className="inline-flex cursor-pointer items-center gap-1 rounded-xl bg-gradient-to-r from-[#26033D] to-[#50066F] px-3 py-1.5 text-xs font-bold text-[#FFD76A] shadow-xs transition hover:opacity-95 disabled:opacity-50"
                           >
                             <Edit2 size={13} /> Edit
                           </button>
@@ -778,7 +803,7 @@ function VideoManagement() {
                             disabled={refreshing}
                             onClick={() => void handleDelete(video)}
                             aria-label={`Delete ${video.title || getVideoCode(video)}`}
-                            className="inline-flex cursor-pointer items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-bold text-rose-600 transition hover:bg-rose-50 disabled:opacity-50"
+                            className="inline-flex cursor-pointer items-center justify-center rounded-xl p-2 text-rose-600 transition hover:bg-rose-50 disabled:opacity-50"
                           >
                             <Trash2 size={14} />
                           </button>
@@ -791,7 +816,9 @@ function VideoManagement() {
             </table>
           </div>
 
-          <div className="border-t border-slate-100 bg-slate-50/70 px-5 py-3.5">{paginationBar}</div>
+          <div className="border-t border-[#3B075B]/10 bg-[#FCF9FF] px-5 py-3.5">
+            {paginationBar}
+          </div>
         </div>
       ) : (
         <div className="space-y-4">
@@ -802,85 +829,93 @@ function VideoManagement() {
               return (
                 <article
                   key={video.id}
-                  className="flex flex-col overflow-hidden rounded-2xl border border-[#E2E8E5] bg-white shadow-xs transition hover:shadow-md"
+                  className="admin-dash-panel group flex flex-col overflow-hidden rounded-3xl border transition-all duration-300 hover:-translate-y-1 hover:border-[#D4A017]/50"
                 >
                   <button
                     type="button"
                     onClick={() => setPreviewVideo(video)}
-                    className="group relative h-44 w-full cursor-pointer overflow-hidden bg-slate-100"
+                    className="relative h-48 w-full cursor-pointer overflow-hidden bg-[#26033D]/10"
                   >
                     {thumb ? (
                       <img
                         src={thumb}
                         alt={video.title || "Video preview"}
-                        className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                        className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                       />
                     ) : (
-                      <div className="flex h-full w-full items-center justify-center text-slate-400">
-                        <Video size={34} />
+                      <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#26033D]/10 to-[#6A1686]/15 text-[#6A1686]/60">
+                        <Video size={36} />
                       </div>
                     )}
-                    <span className="absolute inset-0 flex items-center justify-center bg-slate-950/25 transition group-hover:bg-slate-950/40">
-                      <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white/95 text-[#004D40] shadow-lg">
-                        <Play size={18} className="ml-0.5 fill-[#004D40]" />
+                    <span className="absolute inset-0 flex items-center justify-center bg-[#180226]/30 transition group-hover:bg-[#180226]/50">
+                      <span className="flex h-12 w-12 items-center justify-center rounded-full border border-[#FFD76A]/70 bg-[#26033D]/90 text-[#FFD76A] shadow-xl transition duration-300 group-hover:scale-110">
+                        <Play size={18} className="ml-0.5 fill-[#FFD76A]" />
                       </span>
                     </span>
-                    <span className="absolute left-3 top-3 rounded-lg bg-white/95 px-2.5 py-1 font-mono text-[10px] font-black text-[#004D40] shadow-xs">
+                    <span className="absolute left-3 top-3 rounded-lg border border-[#FFD76A]/35 bg-[#26033D]/90 px-2.5 py-1 font-mono text-[10px] font-black text-[#FFD76A] backdrop-blur-sm">
                       {getVideoCode(video)}
                     </span>
                     <span
                       className={`absolute right-3 top-3 rounded-full px-2.5 py-1 text-[10px] font-extrabold shadow-xs ${
                         isActive
                           ? "bg-emerald-600 text-white"
-                          : "bg-slate-700/90 text-white"
+                          : "bg-[#26033D]/85 text-[#F8E7C2]"
                       }`}
                     >
                       {isActive ? "Active" : "Inactive"}
                     </span>
                   </button>
 
-                  <div className="flex flex-1 flex-col justify-between space-y-4 p-4">
+                  <div className="flex flex-1 flex-col justify-between space-y-4 p-5">
                     <div>
                       <div className="flex items-center justify-between gap-2">
                         <span
-                          className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
+                          className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider ${
                             video.type === "youtube"
-                              ? "bg-rose-50 text-rose-700"
-                              : "bg-emerald-50 text-emerald-700"
+                              ? "bg-rose-50 text-rose-700 ring-1 ring-rose-600/15"
+                              : "bg-[#3B075B]/10 text-[#50066F] ring-1 ring-[#3B075B]/15"
                           }`}
                         >
+                          {video.type === "youtube" ? (
+                            <Play size={10} />
+                          ) : (
+                            <UploadCloud size={10} />
+                          )}
                           {video.type === "youtube" ? "YouTube" : "Uploaded File"}
                         </span>
                         {video.created_at && (
-                          <span className="text-[11px] text-slate-400">
+                          <span className="text-[11px] font-medium text-[#8B7A99]">
                             {new Date(video.created_at).toLocaleDateString()}
                           </span>
                         )}
                       </div>
-                      <h3 className="mt-2 truncate font-bold text-slate-900">
+                      <h3 className="mt-2.5 truncate text-base font-extrabold text-[#26033D]">
                         {video.title || "Untitled Video"}
                       </h3>
-                      <p className="mt-0.5 truncate font-mono text-xs text-slate-400">
+                      <p className="mt-0.5 truncate font-mono text-xs text-[#8B7A99]">
                         {video.type === "youtube" ? video.videoId : "Custom Uploaded Video"}
                       </p>
                     </div>
 
-                    <div className="flex items-center gap-2 border-t border-slate-100 pt-3">
+                    <div className="flex items-center gap-2 border-t border-[#3B075B]/10 pt-3.5">
                       <button
                         type="button"
                         onClick={() => void handleToggleStatus(video)}
                         disabled={togglingId === video.id}
-                        className="cursor-pointer rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold text-slate-700 transition hover:bg-slate-50"
+                        className="inline-flex cursor-pointer items-center justify-center gap-1 rounded-xl border border-[#3B075B]/15 bg-[#FCF9FF] px-3 py-2 text-xs font-bold text-[#3B075B] transition hover:border-[#D4A017] hover:bg-[#FFD76A]/15 disabled:opacity-60"
                       >
+                        {togglingId === video.id && (
+                          <LoaderCircle size={12} className="animate-spin" />
+                        )}
                         {isActive ? "Deactivate" : "Activate"}
                       </button>
                       <button
                         type="button"
                         disabled={refreshing}
                         onClick={() => handleOpenModal(video)}
-                        className="flex-1 cursor-pointer rounded-lg bg-[#004D40] py-2 text-xs font-bold text-white transition hover:bg-[#002F28] disabled:opacity-50"
+                        className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#26033D] to-[#50066F] py-2 text-xs font-bold text-[#FFD76A] shadow-xs transition hover:opacity-95 disabled:opacity-50"
                       >
-                        <Edit2 size={12} className="mr-1 inline" />
+                        <Edit2 size={12} />
                         Edit
                       </button>
                       <button
@@ -888,7 +923,7 @@ function VideoManagement() {
                         disabled={refreshing}
                         onClick={() => void handleDelete(video)}
                         aria-label={`Delete ${video.title || getVideoCode(video)}`}
-                        className="cursor-pointer rounded-lg bg-rose-50 px-3 py-2 text-xs font-bold text-rose-600 transition hover:bg-rose-100 disabled:opacity-50"
+                        className="cursor-pointer rounded-xl bg-rose-50 px-3 py-2 text-xs font-bold text-rose-600 transition hover:bg-rose-100 disabled:opacity-50"
                       >
                         <Trash2 size={13} />
                       </button>
@@ -899,17 +934,15 @@ function VideoManagement() {
             })}
           </div>
 
-          <div className="rounded-2xl border border-[#E2E8E5] bg-white px-5 py-3.5 shadow-xs">
-            {paginationBar}
-          </div>
+          <div className="admin-dash-panel rounded-2xl border px-5 py-3.5">{paginationBar}</div>
         </div>
       )}
 
-      {/* Video Player Preview Modal (Portal) */}
+      {/* ========== VIDEO PLAYER PREVIEW MODAL ========== */}
       {previewVideo &&
         createPortal(
           <div
-            className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-950/75 p-4 backdrop-blur-xs"
+            className="fixed inset-0 z-[9999] flex items-center justify-center bg-[#180226]/75 p-4 backdrop-blur-sm"
             onMouseDown={(event) => {
               if (event.target === event.currentTarget) setPreviewVideo(null);
             }}
@@ -918,11 +951,11 @@ function VideoManagement() {
               role="dialog"
               aria-modal="true"
               aria-labelledby="preview-video-heading"
-              className="w-full max-w-3xl overflow-hidden rounded-3xl bg-white shadow-2xl"
+              className="flex w-full max-w-3xl flex-col overflow-hidden rounded-3xl border border-[#D4A017]/30 bg-white shadow-[0_30px_90px_rgba(24,2,38,0.55)]"
             >
-              <header className="flex items-center justify-between gap-4 bg-gradient-to-r from-[#002F28] via-[#004D40] to-[#0F766E] px-6 py-4 text-white">
+              <header className="flex items-center justify-between gap-4 bg-gradient-to-r from-[#26033D] via-[#3B075B] to-[#50066F] px-6 py-4 text-white">
                 <div className="min-w-0">
-                  <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#F5C45E]">
+                  <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#FFD76A]">
                     {getVideoCode(previewVideo)} ·{" "}
                     {previewVideo.type === "youtube" ? "YouTube" : "Uploaded Video"}
                   </p>
@@ -934,13 +967,13 @@ function VideoManagement() {
                   type="button"
                   onClick={() => setPreviewVideo(null)}
                   aria-label="Close video preview"
-                  className="cursor-pointer rounded-xl p-2 text-white/80 transition hover:bg-white/15 hover:text-white"
+                  className="cursor-pointer rounded-xl border border-white/15 bg-white/10 p-2 text-[#F8E7C2] transition hover:bg-white/20"
                 >
                   <X size={20} />
                 </button>
               </header>
 
-              <div className="aspect-video w-full bg-black">
+              <div className="aspect-video w-full bg-[#12011D]">
                 {previewVideo.type === "youtube" && getYoutubeId(previewVideo.videoId) ? (
                   <iframe
                     src={`https://www.youtube.com/embed/${getYoutubeId(previewVideo.videoId)}?autoplay=1`}
@@ -958,16 +991,51 @@ function VideoManagement() {
                   />
                 )}
               </div>
+
+              <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-[#3B075B]/10 bg-[#FCF9FF] px-6 py-3.5 text-xs">
+                <div className="flex items-center gap-2">
+                  <span
+                    className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider ${
+                      previewVideo.type === "youtube"
+                        ? "bg-rose-50 text-rose-700 ring-1 ring-rose-600/15"
+                        : "bg-[#3B075B]/10 text-[#50066F] ring-1 ring-[#3B075B]/15"
+                    }`}
+                  >
+                    {previewVideo.type === "youtube" ? "YouTube" : "Uploaded"}
+                  </span>
+                  <span
+                    className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-extrabold ${
+                      previewVideo.active !== false
+                        ? "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-600/20"
+                        : "bg-white text-[#6B5B78] ring-1 ring-[#3B075B]/15"
+                    }`}
+                  >
+                    {previewVideo.active !== false ? "Active on storefront" : "Hidden from showcase"}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const target = previewVideo;
+                    setPreviewVideo(null);
+                    handleOpenModal(target);
+                  }}
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#26033D] to-[#50066F] px-3.5 py-1.5 text-xs font-bold text-[#FFD76A] transition hover:opacity-95"
+                >
+                  <Edit2 size={12} />
+                  Edit Video
+                </button>
+              </footer>
             </section>
           </div>,
           document.body,
         )}
 
-      {/* Add / Edit Video Modal (Portal) */}
+      {/* ========== ADD / EDIT VIDEO MODAL ========== */}
       {isModalOpen &&
         createPortal(
           <div
-            className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-950/65 p-4 backdrop-blur-xs"
+            className="fixed inset-0 z-[9999] flex items-center justify-center bg-[#180226]/70 p-4 backdrop-blur-sm"
             onMouseDown={(event) => {
               if (event.target === event.currentTarget && !saving && !uploading && !thumbUploading) {
                 setIsModalOpen(false);
@@ -978,51 +1046,51 @@ function VideoManagement() {
               role="dialog"
               aria-modal="true"
               aria-labelledby="video-modal-heading"
-              className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-3xl bg-white shadow-2xl"
+              className="flex max-h-[92vh] w-full max-w-xl flex-col overflow-hidden rounded-3xl border border-[#D4A017]/30 bg-white shadow-[0_30px_90px_rgba(24,2,38,0.5)]"
             >
-              <header className="sticky top-0 z-10 flex items-start justify-between gap-4 bg-gradient-to-r from-[#002F28] via-[#004D40] to-[#0F766E] px-6 py-5 text-white">
+              <header className="flex shrink-0 items-start justify-between gap-4 bg-gradient-to-r from-[#26033D] via-[#3B075B] to-[#50066F] px-6 py-5 text-white">
                 <div>
-                  <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#F5C45E]">
-                    Fleet Media Studio
+                  <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#FFD76A]">
+                    Storefront Media Studio
                   </p>
                   <h2 id="video-modal-heading" className="mt-1 text-xl font-black">
                     {isEditing ? "Edit Showcase Video" : "Add Showcase Video"}
                   </h2>
-                  <p className="mt-0.5 text-xs text-emerald-100/85">
-                    Link a YouTube highlight or upload a fleet video clip.
+                  <p className="mt-0.5 text-xs text-[#F8E7C2]/80">
+                    Link a YouTube highlight or upload an ice cream showcase clip.
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => !saving && !uploading && !thumbUploading && setIsModalOpen(false)}
                   aria-label="Close video modal"
-                  className="cursor-pointer rounded-xl p-2 text-white/80 transition hover:bg-white/15 hover:text-white"
+                  className="cursor-pointer rounded-xl border border-white/15 bg-white/10 p-2 text-[#F8E7C2] transition hover:bg-white/20"
                 >
                   <X size={20} />
                 </button>
               </header>
 
-              <form onSubmit={handleSubmit} className="space-y-5 p-6">
-                <label className="block text-xs font-bold text-slate-700">
-                  Video Title <span className="text-rose-500">*</span>
+              <form onSubmit={handleSubmit} className="space-y-5 overflow-y-auto p-6">
+                <label className="block">
+                  <span className={labelClass}>
+                    Video Title <span className="text-rose-500">*</span>
+                  </span>
                   <input
                     type="text"
                     required
                     maxLength={191}
-                    placeholder="e.g. Toyota Innova Crysta Fleet Tour"
+                    placeholder="e.g. Belgian Dark Chocolate Gelato Pour"
                     value={currentVideo.title}
                     onChange={(event) =>
                       setCurrentVideo((prev) => ({ ...prev, title: event.target.value }))
                     }
-                    className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50/60 px-4 py-2.5 text-sm font-semibold text-slate-800 outline-none transition focus:border-[#004D40] focus:bg-white"
+                    className={inputClass}
                   />
                 </label>
 
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-slate-700">
-                      Cover Thumbnail (Optional)
-                    </span>
+                    <span className={labelClass}>Cover Thumbnail (Optional)</span>
                     {currentVideo.thumbnail && (
                       <button
                         type="button"
@@ -1044,11 +1112,11 @@ function VideoManagement() {
                     <div
                       className={`flex items-center gap-4 rounded-2xl border-2 border-dashed p-3.5 transition ${
                         currentVideo.thumbnail
-                          ? "border-[#004D40]/30 bg-emerald-50/30"
-                          : "border-slate-200 bg-slate-50/50 group-hover:border-[#004D40]/40"
+                          ? "border-[#D4A017]/60 bg-[#FFD76A]/10"
+                          : "border-[#3B075B]/20 bg-[#FAF7FC] group-hover:border-[#D4A017] group-hover:bg-[#FFD76A]/10"
                       }`}
                     >
-                      <div className="flex h-14 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-white">
+                      <div className="flex h-14 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#3B075B]/15 bg-white">
                         {currentVideo.thumbnail ? (
                           <img
                             src={resolveMediaUrl(currentVideo.thumbnail)}
@@ -1056,27 +1124,27 @@ function VideoManagement() {
                             className="h-full w-full object-cover"
                           />
                         ) : (
-                          <UploadCloud size={22} className="text-slate-300" />
+                          <UploadCloud size={22} className="text-[#6A1686]/50" />
                         )}
                       </div>
                       <div className="flex-1">
-                        <p className="text-xs font-bold text-slate-800">
+                        <p className="text-xs font-extrabold text-[#26033D]">
                           {currentVideo.thumbnail ? "Replace Cover Thumbnail" : "Upload Cover Image"}
                         </p>
-                        <p className="mt-0.5 text-[11px] text-slate-400">
+                        <p className="mt-0.5 text-[11px] text-[#7A6889]">
                           PNG, JPG, or WEBP (Max 2MB)
                         </p>
                       </div>
                       {thumbUploading && (
-                        <LoaderCircle size={18} className="animate-spin text-[#004D40]" />
+                        <LoaderCircle size={18} className="animate-spin text-[#6A1686]" />
                       )}
                     </div>
                   </div>
                 </div>
 
                 <div className="space-y-2">
-                  <span className="block text-xs font-bold text-slate-700">Video Source</span>
-                  <div className="grid grid-cols-2 gap-2 rounded-2xl border border-slate-200 bg-slate-50 p-1.5">
+                  <span className={labelClass}>Video Source</span>
+                  <div className="grid grid-cols-2 gap-2 rounded-2xl border border-[#3B075B]/15 bg-[#FAF7FC] p-1.5">
                     <button
                       type="button"
                       onClick={() =>
@@ -1086,12 +1154,13 @@ function VideoManagement() {
                           videoId: isEditing && prev.type === "youtube" ? prev.videoId : "",
                         }))
                       }
-                      className={`cursor-pointer rounded-xl py-2.5 text-xs font-extrabold transition ${
+                      className={`inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl py-2.5 text-xs font-extrabold transition ${
                         currentVideo.type === "youtube"
-                          ? "bg-[#004D40] text-white shadow-xs"
-                          : "text-slate-600 hover:text-[#004D40]"
+                          ? "bg-gradient-to-r from-[#26033D] to-[#50066F] text-[#FFD76A] shadow-xs"
+                          : "text-[#6B5B78] hover:text-[#26033D]"
                       }`}
                     >
+                      <Play size={13} />
                       YouTube Link / ID
                     </button>
                     <button
@@ -1103,12 +1172,13 @@ function VideoManagement() {
                           videoId: isEditing && prev.type === "custom" ? prev.videoId : "",
                         }))
                       }
-                      className={`cursor-pointer rounded-xl py-2.5 text-xs font-extrabold transition ${
+                      className={`inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl py-2.5 text-xs font-extrabold transition ${
                         currentVideo.type === "custom"
-                          ? "bg-[#004D40] text-white shadow-xs"
-                          : "text-slate-600 hover:text-[#004D40]"
+                          ? "bg-gradient-to-r from-[#26033D] to-[#50066F] text-[#FFD76A] shadow-xs"
+                          : "text-[#6B5B78] hover:text-[#26033D]"
                       }`}
                     >
+                      <UploadCloud size={13} />
                       Upload Video File
                     </button>
                   </div>
@@ -1116,8 +1186,10 @@ function VideoManagement() {
 
                 {currentVideo.type === "youtube" ? (
                   <div className="space-y-2.5">
-                    <label className="block text-xs font-bold text-slate-700">
-                      YouTube URL or Video ID <span className="text-rose-500">*</span>
+                    <label className="block">
+                      <span className={labelClass}>
+                        YouTube URL or Video ID <span className="text-rose-500">*</span>
+                      </span>
                       <input
                         type="text"
                         required
@@ -1126,32 +1198,38 @@ function VideoManagement() {
                         onChange={(event) =>
                           setCurrentVideo((prev) => ({ ...prev, videoId: event.target.value }))
                         }
-                        className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50/60 px-4 py-2.5 text-sm font-semibold text-slate-800 outline-none transition focus:border-[#004D40] focus:bg-white"
+                        className={inputClass}
                       />
                     </label>
-                    {modalYoutubeId && /^[a-zA-Z0-9_-]{11}$/.test(modalYoutubeId) && !currentVideo.thumbnail && (
-                      <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
-                        <img
-                          src={`https://img.youtube.com/vi/${modalYoutubeId}/hqdefault.jpg`}
-                          alt="YouTube thumbnail preview"
-                          className="h-12 w-20 rounded-lg object-cover"
-                        />
-                        <p className="text-xs font-medium text-slate-600">
-                          YouTube preview ready (<span className="font-mono">{modalYoutubeId}</span>).
-                        </p>
-                      </div>
-                    )}
+                    {modalYoutubeId &&
+                      /^[a-zA-Z0-9_-]{11}$/.test(modalYoutubeId) &&
+                      !currentVideo.thumbnail && (
+                        <div className="flex items-center gap-3 rounded-2xl border border-[#D4A017]/35 bg-[#FCF9FF] p-3">
+                          <img
+                            src={`https://img.youtube.com/vi/${modalYoutubeId}/hqdefault.jpg`}
+                            alt="YouTube thumbnail preview"
+                            className="h-12 w-20 rounded-xl border border-[#3B075B]/10 object-cover"
+                          />
+                          <p className="text-xs font-medium text-[#563B65]">
+                            YouTube preview ready (
+                            <span className="font-mono font-bold text-[#26033D]">
+                              {modalYoutubeId}
+                            </span>
+                            ).
+                          </p>
+                        </div>
+                      )}
                   </div>
                 ) : (
                   <div className="space-y-3">
-                    <span className="block text-xs font-bold text-slate-700">
+                    <span className={labelClass}>
                       Video File <span className="text-rose-500">*</span>
                     </span>
                     <div
                       className={`group relative rounded-2xl border-2 border-dashed p-6 text-center transition ${
                         currentVideo.videoId && currentVideo.type === "custom"
-                          ? "border-emerald-400 bg-emerald-50/30"
-                          : "border-slate-200 bg-slate-50/40 hover:border-[#004D40]/40"
+                          ? "border-emerald-400 bg-emerald-50/40"
+                          : "border-[#3B075B]/20 bg-[#FAF7FC] hover:border-[#D4A017] hover:bg-[#FFD76A]/10"
                       }`}
                     >
                       <input
@@ -1162,21 +1240,21 @@ function VideoManagement() {
                         className="absolute inset-0 z-10 cursor-pointer opacity-0"
                       />
                       <div className="flex flex-col items-center gap-2">
-                        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-[#004D40] shadow-sm">
+                        <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[#3B075B]/10 bg-white text-[#6A1686] shadow-sm">
                           {uploading ? (
                             <LoaderCircle size={22} className="animate-spin" />
                           ) : (
                             <UploadCloud size={22} />
                           )}
                         </div>
-                        <p className="text-xs font-bold text-slate-800">
+                        <p className="text-xs font-extrabold text-[#26033D]">
                           {uploading
                             ? "Uploading video…"
                             : currentVideo.videoId
                               ? "Click to replace uploaded video"
                               : "Click to upload MP4, MOV, or WEBM"}
                         </p>
-                        <p className="text-[11px] text-slate-400">Maximum file size 50MB</p>
+                        <p className="text-[11px] text-[#7A6889]">Maximum file size 50MB</p>
                       </div>
                     </div>
                     {currentVideo.videoId && currentVideo.type === "custom" && (
@@ -1188,8 +1266,8 @@ function VideoManagement() {
                   </div>
                 )}
 
-                <label className="block text-xs font-bold text-slate-700">
-                  Showcase Status
+                <label className="block">
+                  <span className={labelClass}>Showcase Status</span>
                   <select
                     value={currentVideo.active === false ? "inactive" : "active"}
                     onChange={(event) =>
@@ -1198,33 +1276,29 @@ function VideoManagement() {
                         active: event.target.value === "active",
                       }))
                     }
-                    className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-sm font-semibold text-slate-800 outline-none transition focus:border-[#004D40] focus:bg-white"
+                    className={`${inputClass} cursor-pointer`}
                   >
                     <option value="active">Active — visible in showcase</option>
                     <option value="inactive">Inactive — hidden from showcase</option>
                   </select>
                 </label>
 
-                <div className="flex flex-col-reverse gap-3 border-t border-slate-100 pt-4 sm:flex-row sm:justify-end">
+                <div className="flex flex-col-reverse gap-3 border-t border-[#3B075B]/10 pt-4 sm:flex-row sm:justify-end">
                   <button
                     type="button"
                     onClick={() => setIsModalOpen(false)}
                     disabled={saving || uploading || thumbUploading}
-                    className="cursor-pointer rounded-xl border border-slate-200 px-5 py-2.5 text-xs font-bold text-slate-600 transition hover:bg-slate-50"
+                    className="cursor-pointer rounded-xl border border-[#3B075B]/15 bg-white px-5 py-2.5 text-xs font-bold text-[#563B65] transition hover:bg-[#FAF7FC] disabled:opacity-50"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={uploading || thumbUploading || saving || !currentVideo.videoId}
-                    className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#004D40] px-6 py-2.5 text-xs font-extrabold text-white transition hover:bg-[#002F28] disabled:cursor-not-allowed disabled:opacity-50"
+                    className="admin-dash-cta-gold inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl px-6 py-2.5 text-xs font-extrabold transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {saving && <LoaderCircle size={15} className="animate-spin" />}
-                    {saving
-                      ? "Saving…"
-                      : isEditing
-                        ? "Update Video"
-                        : "Save Video"}
+                    {saving ? "Saving…" : isEditing ? "Update Video" : "Save Video"}
                   </button>
                 </div>
               </form>
