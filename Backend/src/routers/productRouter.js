@@ -10,6 +10,7 @@ import {
   createProductMasterController,
   deleteProductController,
   getProductById,
+  getProductDashboardController,
   getProductMastersController,
   getProducts,
   getStoreProducts,
@@ -108,6 +109,7 @@ productRouter.get("/store", getStoreProducts);
 productRouter.use(requireAdmin);
 
 productRouter.get("/masters", getProductMastersController);
+productRouter.get("/dashboard", getProductDashboardController);
 productRouter.post("/masters/:type", createProductMasterController);
 productRouter.get("/", getProducts);
 productRouter.get("/:id", validateProductId, getProductById);

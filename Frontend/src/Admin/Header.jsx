@@ -428,10 +428,7 @@ const Header = ({ onMenuClick }) => {
   };
 
   return (
-    <header className="sticky top-0 z-30 bg-gradient-to-r from-[#0a1915] via-[#081512] to-[#0a1c17] border-b border-white/[0.08] shadow-[0_6px_28px_rgba(0,0,0,0.22)]">
-      {/* Top subtle emerald accent line */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-primary-light/40 via-primary/20 to-transparent" />
-
+    <header className="sticky top-0 z-30 border-b border-[#eadff0] bg-white/95 shadow-sm backdrop-blur-md">
       <div className="flex items-center justify-between h-[72px] px-4 sm:px-6 gap-3">
         {/* LEFT: MOBILE MENU + ICON + PAGE TITLE */}
         <div className="flex items-center gap-3 sm:gap-3.5 min-w-0">
@@ -439,29 +436,29 @@ const Header = ({ onMenuClick }) => {
             type="button"
             onClick={onMenuClick}
             aria-label="Open navigation menu"
-            className="lg:hidden flex items-center justify-center w-10 h-10 rounded-xl bg-white/[0.06] hover:bg-primary/20 text-white/80 hover:text-primary-light border border-white/10 transition-all active:scale-95 shrink-0 cursor-pointer"
+            className="lg:hidden flex items-center justify-center w-10 h-10 rounded-xl bg-[#f4eff7] hover:bg-[#efe4f4] text-[#3B075B] hover:text-[#50066F] border border-[#d9c7e4] transition-all active:scale-95 shrink-0 cursor-pointer"
           >
             <Menu className="w-5 h-5" />
           </button>
 
-          <div className="hidden sm:flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-to-br from-primary/25 to-primary-dark border border-primary-light/30 text-primary-light shrink-0 shadow-[0_0_16px_rgba(42,219,121,0.14)]">
+          <div className="hidden sm:flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-to-br from-[#50066F] to-[#3B075B] border border-[#D4A017]/35 text-[#F8E7C2] shrink-0">
             <PageIcon className="w-[18px] h-[18px]" />
           </div>
 
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <h1 className="text-base sm:text-lg font-extrabold text-white tracking-tight truncate leading-none">
+              <h1 className="text-base sm:text-lg font-extrabold text-[#321344] tracking-tight truncate leading-none">
                 {currentMeta.title}
               </h1>
-              <span className="hidden xl:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-primary/15 text-primary-light border border-primary/30">
-                <span className="w-1.5 h-1.5 rounded-full bg-primary-light animate-pulse" />
+              <span className="hidden xl:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#D4A017]/20 text-[#3B075B] border border-[#D4A017]/40">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#D4A017] animate-pulse" />
                 Live
               </span>
             </div>
-            <p className="hidden sm:flex items-center gap-1.5 text-[11px] text-white/50 font-medium mt-1 truncate">
+            <p className="hidden sm:flex items-center gap-1.5 text-[11px] text-[#786485] font-medium mt-1 truncate">
               <span>{currentMeta.subtitle}</span>
-              <span className="text-white/25">•</span>
-              <span className="text-primary-light/85 font-semibold">Hi, {userName}</span>
+              <span className="text-[#b8a8c3]">•</span>
+              <span className="text-[#50066F] font-semibold">Hi, {userName}</span>
             </p>
           </div>
         </div>
@@ -470,7 +467,7 @@ const Header = ({ onMenuClick }) => {
         <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
           {/* DESKTOP INLINE SEARCH */}
           <div className="hidden md:block relative w-60 lg:w-72" ref={desktopSearchRef}>
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40" />
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#897695]" />
             <input
               ref={desktopSearchInputRef}
               type="text"
@@ -478,19 +475,19 @@ const Header = ({ onMenuClick }) => {
               onChange={handleSearchInput}
               onFocus={() => searchQuery && setShowSearchResults(true)}
               placeholder="Search bookings, rider, phone..."
-              className="w-full h-10 bg-white/[0.06] hover:bg-white/[0.09] focus:bg-white/[0.1] border border-white/[0.1] rounded-xl pl-10 pr-14 text-xs font-medium text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-primary-light/25 focus:border-primary-light/50 transition-all"
+              className="w-full h-10 bg-white hover:bg-[#fbf8fc] focus:bg-white border border-[#eadff0] rounded-xl pl-10 pr-14 text-xs font-medium text-[#321344] placeholder:text-[#897695] focus:outline-none focus:ring-2 focus:ring-[#D4A017]/25 focus:border-[#D4A017]/70 transition-all"
             />
             {searchQuery ? (
               <button
                 type="button"
                 onClick={clearSearch}
                 aria-label="Clear search"
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-white/50 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-[#786485] hover:text-[#321344] hover:bg-[#f4eff7] transition-colors cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
             ) : (
-              <kbd className="pointer-events-none hidden lg:inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-semibold text-white/40 bg-white/[0.06] border border-white/10 absolute right-2.5 top-1/2 -translate-y-1/2">
+              <kbd className="pointer-events-none hidden lg:inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-semibold text-[#786485] bg-[#f8f2fb] border border-[#eadff0] absolute right-2.5 top-1/2 -translate-y-1/2">
                 Ctrl K
               </kbd>
             )}
@@ -498,8 +495,8 @@ const Header = ({ onMenuClick }) => {
           </div>
 
           {/* DATE CHIP */}
-          <div className="hidden xl:flex items-center gap-1.5 h-10 px-3 rounded-xl bg-white/[0.05] border border-white/[0.09] text-white/70 text-xs font-semibold">
-            <Calendar className="w-3.5 h-3.5 text-primary-light" />
+          <div className="hidden xl:flex items-center gap-1.5 h-10 px-3 rounded-xl bg-white border border-[#eadff0] text-[#563b65] text-xs font-semibold">
+            <Calendar className="w-3.5 h-3.5 text-[#50066F]" />
             <span>{todayLabel}</span>
           </div>
 
@@ -510,8 +507,8 @@ const Header = ({ onMenuClick }) => {
             aria-label="Search bookings"
             className={`md:hidden flex items-center justify-center w-10 h-10 rounded-xl border transition-all active:scale-95 cursor-pointer ${
               showMobileSearch
-                ? "bg-primary/20 text-primary-light border-primary-light/40"
-                : "bg-white/[0.06] text-white/75 border-white/10 hover:bg-white/10 hover:text-white"
+                ? "bg-[#D4A017]/20 text-[#3B075B] border-[#D4A017]/50"
+                : "bg-white text-[#50066F] border-[#eadff0] hover:bg-[#f8f2fb]"
             }`}
           >
             <Search className="w-[18px] h-[18px]" />
@@ -526,13 +523,13 @@ const Header = ({ onMenuClick }) => {
               title="New Bookings"
               className={`relative flex items-center justify-center w-10 h-10 rounded-xl border transition-all active:scale-95 cursor-pointer ${
                 showNotifications
-                  ? "bg-primary/20 text-primary-light border-primary-light/50 ring-2 ring-primary-light/20"
-                  : "bg-white/[0.06] text-primary-light/90 border-white/10 hover:bg-primary/15 hover:border-primary-light/35"
+                  ? "bg-[#D4A017]/20 text-[#3B075B] border-[#D4A017]/50 ring-2 ring-[#D4A017]/20"
+                  : "bg-white text-[#50066F] border-[#eadff0] hover:bg-[#f8f2fb] hover:border-[#D4A017]/50"
               }`}
             >
               <Bell className="w-[18px] h-[18px]" />
               {unreadCount > 0 && (
-                <span className="absolute -top-1.5 -right-1.5 flex h-5 min-w-5 px-1 items-center justify-center rounded-full bg-primary-light text-[10px] font-extrabold text-[#071210] ring-2 ring-[#081512] shadow-sm">
+                <span className="absolute -top-1.5 -right-1.5 flex h-5 min-w-5 px-1 items-center justify-center rounded-full bg-[#D4A017] text-[10px] font-extrabold text-[#3B075B] ring-2 ring-white shadow-sm">
                   {unreadCount > 9 ? "9+" : unreadCount}
                 </span>
               )}
@@ -677,7 +674,7 @@ const Header = ({ onMenuClick }) => {
             )}
           </div>
 
-          <div className="hidden sm:block h-6 w-px bg-white/10 mx-0.5" />
+          <div className="hidden sm:block h-6 w-px bg-[#eadff0] mx-0.5" />
 
           {/* PROFILE */}
           <div className="relative" ref={profileRef}>
@@ -687,11 +684,11 @@ const Header = ({ onMenuClick }) => {
               aria-label="Account menu"
               className={`flex items-center gap-2.5 pl-1.5 pr-2.5 py-1.5 rounded-2xl border transition-all active:scale-95 cursor-pointer ${
                 showDropdown
-                  ? "bg-primary/15 border-primary-light/45 ring-2 ring-primary-light/20"
-                  : "bg-white/[0.06] border-white/10 hover:bg-white/10 hover:border-white/20"
+                  ? "bg-[#f4eff7] border-[#D4A017]/60 ring-2 ring-[#D4A017]/20"
+                  : "bg-white border-[#eadff0] hover:bg-[#f8f2fb] hover:border-[#d9c7e4]"
               }`}
             >
-              <div className="relative w-8 h-8 rounded-xl bg-gradient-to-br from-primary to-primary-dark flex items-center justify-center text-white text-xs font-bold ring-1 ring-primary-light/35 overflow-hidden shrink-0">
+              <div className="relative w-8 h-8 rounded-xl bg-gradient-to-br from-[#50066F] to-[#3B075B] flex items-center justify-center text-white text-xs font-bold ring-1 ring-[#D4A017]/40 overflow-hidden shrink-0">
                 {user?.profile_image ? (
                   <img
                     src={resolveMediaUrl(user.profile_image)}
@@ -704,15 +701,15 @@ const Header = ({ onMenuClick }) => {
               </div>
 
               <div className="hidden md:block text-left leading-tight max-w-[120px]">
-                <p className="text-xs font-bold text-white truncate">{userName}</p>
-                <p className="text-[10px] text-primary-light font-semibold uppercase tracking-wider truncate">
+                <p className="text-xs font-bold text-[#321344] truncate">{userName}</p>
+                <p className="text-[10px] text-[#50066F] font-semibold uppercase tracking-wider truncate">
                   {userRole}
                 </p>
               </div>
 
               <ChevronDown
-                className={`hidden sm:block w-3.5 h-3.5 text-white/50 transition-transform duration-200 ${
-                  showDropdown ? "rotate-180 text-primary-light" : ""
+                className={`hidden sm:block w-3.5 h-3.5 text-[#786485] transition-transform duration-200 ${
+                  showDropdown ? "rotate-180 text-[#50066F]" : ""
                 }`}
               />
             </button>

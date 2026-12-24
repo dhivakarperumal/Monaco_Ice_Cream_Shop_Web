@@ -3,6 +3,7 @@ import {
   createProductMaster,
   deleteProduct,
   getProduct,
+  getProductDashboard,
   getProductMasters,
   getStoreProducts as fetchStoreProducts,
   listProducts,
@@ -40,6 +41,14 @@ export async function getProductMastersController(_request, response, next) {
     response.json(await getProductMasters());
   } catch (error) {
     next(error);
+  }
+}
+
+export async function getProductDashboardController(_request, response, next) {
+  try {
+    return response.json(await getProductDashboard());
+  } catch (error) {
+    return next(error);
   }
 }
 

@@ -700,6 +700,62 @@ export async function listProducts(query) {
   return { products, total: Number(total), page, pageSize };
 }
 
+export async function getProductDashboard() {
+  const database = getDatabase();
+  const [summaryRows] = await database.execute(`
+    SELECT COUNT(*) AS totalProducts,
+      COALESCE(SUM(status = 'Active'), 0) AS activeProducts,
+      COALESCE(SUM(status = 'Inactive'), 0) AS inactiveProducts,
+      COALESCE(SUM(total_stock), 0) AS availableUnits,
+      COALESCE(SUM(status = 'Active' AND total_stock <= minimum_stock), 0) AS lowStockProducts,
+      COALESCE(SUM(status = 'Active' AND total_stock = 0), 0) AS outOfStockProducts,
+      COALESCE(SUM(is_featured = 1), 0) AS featuredProducts,
+      COALESCE(SUM(is_offer = 1), 0) AS offerProducts,
+      COALESCE(SUM(total_stock * selling_price), 0) AS estimatedStockValue
+    FROM products
+  `);
+  const [categories] = await database.execute(`
+    SELECT c.id, c.name, c.category_image,
+      COUNT(p.id) AS product_count,
+      COALESCE(SUM(p.status = 'Active'), 0) AS active_products
+    FROM product_categories c
+    LEFT JOIN products p ON p.category_id = c.id
+    GROUP BY c.id, c.name, c.category_image
+    ORDER BY product_count DESC, c.name ASC
+    LIMIT 6
+  `);
+  const [lowStockRows] = await database.execute(
+    `${PRODUCT_SELECT}
+     WHERE p.status = 'Active' AND p.total_stock <= p.minimum_stock
+     ORDER BY p.total_stock ASC, p.product_name ASC
+     LIMIT 6`,
+  );
+  const [recentRows] = await database.execute(
+    `${PRODUCT_SELECT} ORDER BY p.created_at DESC, p.id DESC LIMIT 6`,
+  );
+  const [featuredRows] = await database.execute(
+    `${PRODUCT_SELECT}
+     WHERE p.status = 'Active' AND p.is_featured = 1
+     ORDER BY p.updated_at DESC, p.id DESC
+     LIMIT 5`,
+  );
+  const summary = summaryRows[0];
+  return {
+    summary: Object.fromEntries(
+      Object.entries(summary).map(([key, value]) => [key, Number(value) || 0]),
+    ),
+    categories: categories.map((category) => ({
+      ...category,
+      id: Number(category.id),
+      product_count: Number(category.product_count) || 0,
+      active_products: Number(category.active_products) || 0,
+    })),
+    lowStockProducts: lowStockRows.map(parseRow),
+    recentProducts: recentRows.map(parseRow),
+    featuredProducts: featuredRows.map(parseRow),
+  };
+}
+
 export async function getProduct(id) {
   return fetchProduct(getDatabase(), id);
 }
