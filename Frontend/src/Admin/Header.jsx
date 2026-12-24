@@ -82,6 +82,7 @@ const pageMeta = {
   "/admin/settings": { title: "Settings", subtitle: "System preferences", icon: Settings },
   "/admin/settings/location": { title: "Shop Location", subtitle: "Shop details & address", icon: MapPin },
   "/admin/settings/delivery": { title: "Delivery & Charges", subtitle: "Rates, zones & express fees", icon: Truck },
+  "/admin/settings/payments": { title: "Payment Methods", subtitle: "Checkout options & UPI", icon: CreditCard },
   "/admin/settings/receipt": { title: "Receipt Settings", subtitle: "Invoice branding & footer", icon: Printer },
   "/admin/settings/gst": { title: "GST & Tax Settings", subtitle: "Tax slabs, CGST/SGST & SAC", icon: Percent },
   "/admin/settings/codes": { title: "Code Generation", subtitle: "Prefixes & sequence format", icon: Hash },
