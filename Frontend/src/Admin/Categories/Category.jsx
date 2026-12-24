@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
   ArrowLeft, Check, ChevronLeft, ChevronRight, CirclePlus, Eye, ImagePlus,
-  Pencil, Search, Trash2, X,
+  Pencil, Search, Tags, Trash2, X,
 } from "lucide-react";
 import { toast } from "react-hot-toast";
 import api from "../../api";
@@ -163,21 +163,28 @@ function CategoryForm({ categoryId, viewOnly, modal = false }) {
   if (loading) {
     const loader = <div className="p-8 text-center text-[#6e5879]">Loading category…</div>;
     return modal ? (
-      <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4">
-        <div role="dialog" aria-modal="true" aria-label="Loading category" className="w-full max-w-lg rounded-2xl bg-white">{loader}</div>
+      <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
+        <div role="dialog" aria-modal="true" aria-label="Loading category" className="w-full max-w-3xl overflow-hidden rounded-2xl bg-white shadow-2xl">
+          <div className="bg-[#3B075B] px-6 py-4 text-sm font-bold uppercase tracking-wider text-[#D4A017]">Category Management</div>
+          {loader}
+        </div>
       </div>
     ) : loader;
   }
 
   const formContent = (
-    <div className="mx-auto max-w-5xl space-y-5 pb-8">
-      <div className={`flex flex-wrap items-center justify-between gap-3 ${modal ? "-mx-4 -mt-4 rounded-t-2xl border-b-4 border-[#D4A017] bg-[#3B075B] px-5 py-4 sm:-mx-6 sm:-mt-6 sm:px-6" : ""}`}>
+    <div className={`mx-auto space-y-5 ${modal ? "max-w-none px-5 pb-6 sm:px-8" : "max-w-5xl pb-8"}`}>
+      <div className={`flex flex-wrap items-center justify-between gap-3 ${modal ? "-mx-5 rounded-t-2xl border-b-4 border-[#D4A017] bg-[#3B075B] px-5 py-4 sm:-mx-8 sm:px-8" : ""}`}>
         <div>
           {!modal && <button type="button" onClick={() => navigate(listPath)} className="mb-2 inline-flex items-center gap-2 text-sm font-semibold text-[#6c4a7c] hover:text-[#3B075B]">
             <ArrowLeft size={16} /> Categories
           </button>}
-          <h1 id="category-form-title" className={`text-2xl font-bold ${modal ? "text-[#F8E7C2]" : "text-[#321344]"}`}>{viewOnly ? "Category Details" : categoryId ? "Edit Category" : "Add Category"}</h1>
-          <p className={`mt-1 text-sm ${modal ? "text-[#ead9f5]" : "text-[#786485]"}`}>Manage category information and its subcategories.</p>
+          {modal && <p className="mb-1 text-[11px] font-extrabold uppercase tracking-[0.18em] text-[#D4A017]">Category Management</p>}
+          <div className="flex items-center gap-2">
+            {modal && <Tags size={21} className="text-[#D4A017]" />}
+            <h1 id="category-form-title" className={`text-2xl font-extrabold ${modal ? "text-[#F8E7C2]" : "text-[#321344]"}`}>{viewOnly ? "Category Details" : categoryId ? "Edit Category" : "Add Category"}</h1>
+          </div>
+          {!modal && <p className="mt-1 text-sm text-[#786485]">Manage category information and its subcategories.</p>}
         </div>
         {viewOnly ? (
           <button type="button" onClick={() => navigate(`${listPath}/${categoryId}/edit`)} className="inline-flex items-center gap-2 rounded-xl bg-[#3B075B] px-4 py-2.5 text-sm font-bold text-[#F8E7C2] hover:bg-[#50066F]">
@@ -238,13 +245,13 @@ function CategoryForm({ categoryId, viewOnly, modal = false }) {
         </>
       ) : (
         <form onSubmit={submit} className="space-y-5">
-          <section className={cardClass}>
+          <section className={modal ? "space-y-5" : cardClass}>
             <h2 className="mb-5 text-lg font-bold text-[#3B075B]">Category Information</h2>
             {categoryId && <div className="mb-4 grid gap-4 sm:grid-cols-2"><Detail label="Category ID" value={category?.id} /><Detail label="Category Code" value={category?.category_code} /></div>}
             <div className="grid gap-4 sm:grid-cols-2">
               <label>
                 <span className={labelClass}>Category Name <span className="text-red-600">*</span></span>
-                <input className={inputClass} value={form.categoryName} maxLength={150} onChange={(event) => updateForm("categoryName", event.target.value)} required />
+                <input className={inputClass} value={form.categoryName} placeholder="Enter category name" maxLength={150} onChange={(event) => updateForm("categoryName", event.target.value)} required />
               </label>
               {form.subcategories.map((item, index) => (
                 <div key={item.id || index} className={index > 0 ? "sm:col-span-2" : ""}>
@@ -253,14 +260,14 @@ function CategoryForm({ categoryId, viewOnly, modal = false }) {
                     {index === 0 && <button type="button" onClick={addSubcategory} title="Add subcategory" aria-label="Add subcategory" className="rounded-md p-0.5 text-[#50066F] hover:bg-[#f8f2fb]"><CirclePlus size={19} /></button>}
                   </div>
                   <div className="flex items-center gap-2">
-                    <input id={`subcategory-name-${item.id || index}`} className={inputClass} value={item.name} maxLength={150} onChange={(event) => updateSubcategory(index, "name", event.target.value)} />
+                    <input id={`subcategory-name-${item.id || index}`} className={inputClass} value={item.name} placeholder="Enter subcategory name" maxLength={150} onChange={(event) => updateSubcategory(index, "name", event.target.value)} />
                     <button type="button" onClick={() => removeSubcategory(index)} aria-label={`Remove subcategory ${index + 1}`} className="shrink-0 rounded-lg border border-red-200 p-2.5 text-red-600 hover:bg-red-50"><Trash2 size={17} /></button>
                   </div>
                 </div>
               ))}
               <label>
                 <span className={labelClass}>Description</span>
-                <textarea className={`${inputClass} min-h-2 resize-y`} value={form.description} maxLength={12000} onChange={(event) => updateForm("description", event.target.value)} />
+                <textarea className={`${inputClass} min-h-2 resize-y`} value={form.description} placeholder="Enter category description" maxLength={12000} onChange={(event) => updateForm("description", event.target.value)} />
               </label>
               <label>
                 <span className={labelClass}>Status</span>
@@ -289,7 +296,7 @@ function CategoryForm({ categoryId, viewOnly, modal = false }) {
           </section>
 
           {category && (
-            <section className={`${cardClass} grid gap-4 sm:grid-cols-2`}>
+            <section className={modal ? "grid gap-4 border-t border-[#eadff0] pt-4 sm:grid-cols-2" : `${cardClass} grid gap-4 sm:grid-cols-2`}>
               <Detail label="Created At" value={formatDate(category.created_at)} />
               <Detail label="Created By" value={userLabel(category.created_by, category.created_by_name)} />
               <Detail label="Updated At" value={formatDate(category.updated_at)} />
@@ -309,8 +316,8 @@ function CategoryForm({ categoryId, viewOnly, modal = false }) {
 
   if (!modal) return formContent;
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-3 sm:p-6">
-      <div role="dialog" aria-modal="true" aria-labelledby="category-form-title" className="max-h-[94vh] w-full max-w-5xl overflow-y-auto rounded-2xl bg-[#faf7fc] p-4 shadow-2xl sm:p-6">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/55 p-3 backdrop-blur-sm sm:p-6">
+      <div role="dialog" aria-modal="true" aria-labelledby="category-form-title" className="max-h-[94vh] w-full max-w-3xl overflow-y-auto rounded-2xl bg-white shadow-2xl">
         {formContent}
       </div>
     </div>
