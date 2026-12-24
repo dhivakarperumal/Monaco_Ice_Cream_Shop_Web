@@ -239,7 +239,13 @@ const DASHBOARD_THEME_VARS = {
   background: "--color-background",
   surface: "--color-surface",
   text: "--color-text",
-  border: "--color-border"
+  border: "--color-border",
+  metricEmerald: "--color-metric-emerald",
+  metricAmber: "--color-metric-amber",
+  metricRose: "--color-metric-rose",
+  metricBlue: "--color-metric-blue",
+  metricTeal: "--color-metric-teal",
+  metricOrange: "--color-metric-orange"
 };
 
 function readDashboardTheme() {
@@ -279,50 +285,58 @@ function withAlpha(color, alpha) {
 const metricTones = {
   forest: {
     iconBg: "superadmin-metric-forest",
-    glow: "superadmin-metric-glow",
-    dot: "superadmin-metric-dot",
+    glow: "superadmin-metric-glow-forest",
+    dot: "superadmin-metric-dot-forest",
+    hoverBorder: "superadmin-metric-card-forest",
     strokeKey: "primary"
   },
   gold: {
     iconBg: "superadmin-metric-gold",
-    glow: "superadmin-metric-glow",
-    dot: "superadmin-metric-dot",
-    strokeKey: "accent"
+    glow: "superadmin-metric-glow-gold",
+    dot: "superadmin-metric-dot-gold",
+    hoverBorder: "superadmin-metric-card-gold",
+    strokeKey: "metricEmerald"
   },
   blue: {
     iconBg: "superadmin-metric-blue",
-    glow: "superadmin-metric-glow",
-    dot: "superadmin-metric-dot",
-    strokeKey: "primaryLight"
+    glow: "superadmin-metric-glow-blue",
+    dot: "superadmin-metric-dot-blue",
+    hoverBorder: "superadmin-metric-card-blue",
+    strokeKey: "metricAmber"
   },
   rust: {
     iconBg: "superadmin-metric-rust",
-    glow: "superadmin-metric-glow",
-    dot: "superadmin-metric-dot",
-    strokeKey: "accentDark"
+    glow: "superadmin-metric-glow-rust",
+    dot: "superadmin-metric-dot-rust",
+    hoverBorder: "superadmin-metric-card-rust",
+    strokeKey: "metricRose"
   },
   slate: {
     iconBg: "superadmin-metric-slate",
-    glow: "superadmin-metric-glow",
-    dot: "superadmin-metric-dot",
-    strokeKey: "secondary"
+    glow: "superadmin-metric-glow-slate",
+    dot: "superadmin-metric-dot-slate",
+    hoverBorder: "superadmin-metric-card-slate",
+    strokeKey: "metricBlue"
   },
   indigo: {
     iconBg: "superadmin-metric-indigo",
-    glow: "superadmin-metric-glow",
-    dot: "superadmin-metric-dot",
-    strokeKey: "primaryLight"
+    glow: "superadmin-metric-glow-indigo",
+    dot: "superadmin-metric-dot-indigo",
+    hoverBorder: "superadmin-metric-card-indigo",
+    strokeKey: "metricTeal"
   },
   teal: {
     iconBg: "superadmin-metric-teal",
-    glow: "superadmin-metric-glow",
-    dot: "superadmin-metric-dot",
-    strokeKey: "accentDark"
+    glow: "superadmin-metric-glow-teal",
+    dot: "superadmin-metric-dot-teal",
+    hoverBorder: "superadmin-metric-card-teal",
+    strokeKey: "metricOrange"
   },
   burgundy: {
     iconBg: "superadmin-metric-burgundy",
-    glow: "superadmin-metric-glow",
-    dot: "superadmin-metric-dot",
+    glow: "superadmin-metric-glow-burgundy",
+    dot: "superadmin-metric-dot-burgundy",
+    hoverBorder: "superadmin-metric-card-burgundy",
     strokeKey: "accent"
   }
 };
@@ -361,7 +375,7 @@ function MetricCard({ id, label, value, fullValue, icon: Icon, change, note, loa
 
   return (
     <article
-      className="superadmin-dashboard-card group relative isolate flex min-h-[154px] min-w-0 flex-col justify-between overflow-hidden rounded-2xl border p-5 backdrop-blur-2xl transition-all duration-300 hover:-translate-y-1"
+      className={`superadmin-dashboard-card ${colors.hoverBorder} group relative isolate flex min-h-[154px] min-w-0 flex-col justify-between overflow-hidden rounded-2xl border p-5 backdrop-blur-2xl transition-all duration-300 hover:-translate-y-1`}
     >
       <div className="superadmin-dashboard-card-sheen pointer-events-none absolute inset-0" />
       <span
@@ -891,9 +905,9 @@ export default function SuperDashboard() {
         <nav aria-label="Dashboard shortcuts" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {[
             { label: "Branch Management", detail: "Review and manage branches", badge: "Branches", to: "/superadmin/agencies", icon: Building2, color: "superadmin-metric-forest" },
-            { label: "Customer Management", detail: "Manage customer accounts", badge: "Customers", to: "/superadmin/users", icon: Users, color: "superadmin-metric-blue" },
-            { label: "Material Management", detail: "Manage stock and materials", badge: "Inventory", to: "/superadmin/materials", icon: ShieldCheck, color: "superadmin-metric-gold" },
-            { label: "Branch-wise Net Report", detail: "Review branch performance", badge: "Reports", to: "/superadmin/revenue-reports", icon: CreditCard, color: "superadmin-metric-teal" }
+            { label: "Customer Management", detail: "Manage customer accounts", badge: "Customers", to: "/superadmin/users", icon: Users, color: "superadmin-metric-slate" },
+            { label: "Material Management", detail: "Manage stock and materials", badge: "Inventory", to: "/superadmin/materials", icon: ShieldCheck, color: "superadmin-metric-indigo" },
+            { label: "Branch-wise Net Report", detail: "Review branch performance", badge: "Reports", to: "/superadmin/revenue-reports", icon: CreditCard, color: "superadmin-metric-burgundy" }
           ].map(({ label, detail, badge, to, icon: Icon, color }) => (
             <Link
               key={label}

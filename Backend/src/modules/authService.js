@@ -17,11 +17,14 @@ function normalizePhone(value) {
 function toPublicUser(user) {
   return {
     id: user.id,
+    user_id: user.id,
     username: user.username,
+    name: user.name || user.username,
     email: user.email,
     phone: user.phone,
     role: user.role,
     status: user.status,
+    profile_image: user.profile_image || "",
   };
 }
 
@@ -38,12 +41,15 @@ export async function initializeAuthSchema() {
     CREATE TABLE IF NOT EXISTS users (
       id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
       username VARCHAR(120) NOT NULL,
+      name VARCHAR(150) NULL,
       email VARCHAR(254) NOT NULL,
       phone VARCHAR(16) NOT NULL,
+      address TEXT NULL,
       password_hash VARCHAR(255) NOT NULL,
       role VARCHAR(32) NOT NULL DEFAULT 'customer',
       status VARCHAR(20) NOT NULL DEFAULT 'active',
       profile_image VARCHAR(512) NULL,
+      notification_preferences TEXT NULL,
       created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
       updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
       PRIMARY KEY (id),
@@ -88,7 +94,7 @@ export async function registerUser(body) {
       [username, email, phone, passwordHash],
     );
     const [rows] = await database.execute(
-      "SELECT id, username, email, phone, role, status FROM users WHERE id = ?",
+      "SELECT id, username, name, email, phone, role, status, profile_image FROM users WHERE id = ?",
       [result.insertId],
     );
 
@@ -122,7 +128,7 @@ export async function authenticateUser(body) {
       ? { column: "phone", value: phone }
       : { column: "username", value: identifier };
   const [users] = await getDatabase().execute(
-    `SELECT id, username, email, phone, password_hash, role, status
+    `SELECT id, username, name, email, phone, password_hash, role, status, profile_image
      FROM users WHERE ${lookup.column} = ? LIMIT 2`,
     [lookup.value],
   );

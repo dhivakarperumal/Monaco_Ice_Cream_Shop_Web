@@ -256,19 +256,20 @@ export default function SuperProfile() {
   };
 
   const roleLabel = formatRole(profile.role || user?.role);
-  const inputClass = "mt-2 w-full rounded-xl border border-stone-200 bg-white px-4 py-3 text-sm font-medium text-stone-800 outline-none transition placeholder:text-stone-400 hover:border-stone-300 focus:border-emerald-700 focus:ring-4 focus:ring-emerald-800/10";
-  const labelClass = "block text-[10px] font-extrabold uppercase tracking-[0.12em] text-stone-500";
+  const inputBaseClass = "superadmin-profile-input w-full rounded-xl border px-4 py-3 text-sm font-medium outline-none transition";
+  const inputClass = `mt-2 ${inputBaseClass}`;
+  const labelClass = "superadmin-profile-label block text-[10px] font-extrabold uppercase tracking-[0.12em]";
 
   if (loading) {
     return (
       <div role="status" aria-label="Loading profile" className="mx-auto w-full max-w-[1400px] space-y-5 pb-8">
-        <div className="h-48 animate-pulse rounded-[28px] bg-gradient-to-r from-emerald-100 via-emerald-50 to-amber-50" />
-        <div className="grid gap-5 lg:grid-cols-[260px_minmax(0,1fr)]">
-          <div className="h-72 animate-pulse rounded-3xl bg-white shadow-sm ring-1 ring-stone-200/70" />
-          <div className="h-96 animate-pulse rounded-3xl bg-white shadow-sm ring-1 ring-stone-200/70" />
+        <div className="superadmin-profile-skeleton-hero h-48 animate-pulse rounded-[28px]" />
+        <div className="grid gap-5 lg:grid-cols-[276px_minmax(0,1fr)]">
+          <div className="superadmin-profile-skeleton-card h-72 animate-pulse rounded-3xl" />
+          <div className="superadmin-profile-skeleton-card h-96 animate-pulse rounded-3xl" />
         </div>
-        <p className="flex items-center justify-center gap-2 text-sm font-semibold text-stone-500">
-          <LoaderCircle className="h-4 w-4 animate-spin text-emerald-700" /> Loading your profile...
+        <p className="superadmin-text-muted flex items-center justify-center gap-2 text-sm font-semibold">
+          <LoaderCircle className="h-4 w-4 animate-spin" /> Loading your profile...
         </p>
       </div>
     );
@@ -276,13 +277,13 @@ export default function SuperProfile() {
 
   if (loadError) {
     return (
-      <section role="alert" className="mx-auto max-w-xl rounded-3xl border border-rose-200 bg-gradient-to-br from-white to-rose-50/60 p-8 text-center shadow-lg shadow-rose-950/[0.04]">
-        <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-100 text-rose-700">
+      <section role="alert" className="superadmin-profile-error-card mx-auto max-w-xl rounded-3xl border p-8 text-center">
+        <span className="superadmin-profile-error-icon mx-auto flex h-12 w-12 items-center justify-center rounded-2xl">
           <CircleAlert size={22} />
         </span>
-        <h2 className="mt-4 text-lg font-extrabold text-stone-900">Your profile could not load</h2>
-        <p className="mt-1 text-sm text-rose-800">{loadError}</p>
-        <button type="button" onClick={retryProfileLoad} className="mt-5 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#102925] to-[#1AA728] px-5 py-2.5 text-sm font-extrabold text-white shadow-md shadow-emerald-950/15 transition hover:-translate-y-0.5">
+        <h2 className="superadmin-heading mt-4 text-lg font-extrabold">Your profile could not load</h2>
+        <p className="superadmin-profile-error-text mt-1 text-sm">{loadError}</p>
+        <button type="button" onClick={retryProfileLoad} className="superadmin-profile-primary-btn mt-5 inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-extrabold transition hover:-translate-y-0.5">
           <RefreshCw size={15} />
           Try again
         </button>
@@ -292,47 +293,56 @@ export default function SuperProfile() {
 
   return (
     <main className="mx-auto w-full max-w-[1400px] space-y-6 pb-8">
-      <section className="relative isolate overflow-hidden rounded-[28px] border border-emerald-950/10 bg-gradient-to-br from-[#071210] via-[#102925] to-[#17463a] p-5 text-white shadow-[0_24px_60px_-34px_rgba(7,18,16,0.85)] sm:p-8">
-        <div aria-hidden="true" className="absolute -right-20 -top-32 -z-10 h-80 w-80 rounded-full border-[34px] border-white/[0.04]" />
-        <div aria-hidden="true" className="absolute -bottom-28 right-1/3 -z-10 h-56 w-56 rounded-full bg-[#2ADB79]/[0.1] blur-3xl" />
-        <div aria-hidden="true" className="absolute -left-20 -top-24 -z-10 h-64 w-64 rounded-full bg-[#1AA728]/[0.08] blur-3xl" />
-        <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex min-w-0 items-center gap-5">
-            <div className="relative h-24 w-24 shrink-0 rounded-[26px] bg-gradient-to-br from-[#1AA728] to-[#2ADB79] p-1 shadow-xl shadow-black/20">
-              <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-[22px] bg-[#071210] text-2xl font-black text-[#2ADB79]">
+      <section className="superadmin-profile-hero relative isolate overflow-hidden rounded-[28px] border p-6 sm:p-8">
+        <div aria-hidden="true" className="superadmin-profile-hero-ring absolute -right-20 -top-32 -z-10 h-80 w-80 rounded-full border-[34px]" />
+        <div aria-hidden="true" className="superadmin-profile-hero-glow-gold absolute -bottom-28 right-1/3 -z-10 h-56 w-56 rounded-full blur-3xl" />
+        <div aria-hidden="true" className="superadmin-profile-hero-glow-primary absolute -left-20 -top-24 -z-10 h-64 w-64 rounded-full blur-3xl" />
+        <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex min-w-0 flex-col gap-5 sm:flex-row sm:items-center">
+            <div className="superadmin-profile-avatar-frame relative h-24 w-24 shrink-0 rounded-[26px] p-1">
+              <div className="superadmin-profile-avatar-inner flex h-full w-full items-center justify-center overflow-hidden rounded-[22px] text-2xl font-black">
                 {profile.profile_image
                   ? <img src={photoUrl(profile.profile_image)} alt={`${profile.name || "Super Admin"} profile`} className="h-full w-full object-cover" />
                   : initials}
               </div>
-              <span className="absolute -bottom-2 -right-2 flex h-8 w-8 items-center justify-center rounded-full border-[3px] border-[#102925] bg-[#2ADB79] text-[#071210]">
+              <span className="superadmin-profile-avatar-badge absolute -bottom-2 -right-2 flex h-8 w-8 items-center justify-center rounded-full border-[3px]">
                 <Check size={15} strokeWidth={3} />
               </span>
             </div>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="rounded-full border border-[#2ADB79]/30 bg-[#1AA728]/20 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.15em] text-[#2ADB79]">{roleLabel}</span>
-                <span className="rounded-full border border-white/10 bg-white/[0.07] px-2.5 py-1 text-[10px] font-bold capitalize text-white/75">{profile.status || "Active"}</span>
+                <span className="superadmin-profile-role-badge rounded-full border px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.15em]">{roleLabel}</span>
+                <span className="superadmin-profile-status-badge inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-bold capitalize">
+                  <span aria-hidden="true" className="superadmin-profile-status-dot h-1.5 w-1.5 animate-pulse rounded-full" />
+                  {profile.status || "Active"}
+                </span>
               </div>
-              <h2 className="mt-2 truncate text-2xl font-extrabold tracking-tight sm:text-3xl">{profile.name || profile.username}</h2>
-              <p className="mt-1 truncate text-sm text-white/70">{profile.email}</p>
-              <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-white/60">
-                {profile.phone && <span className="inline-flex items-center gap-1.5"><Phone size={13} />{profile.phone}</span>}
-                <span className="inline-flex items-center gap-1.5"><CalendarDays size={13} />Joined {formatDate(profile.created_at)}</span>
+              <h2 className="superadmin-profile-hero-name mt-2.5 truncate text-2xl font-black tracking-tight sm:text-3xl">{profile.name || profile.username}</h2>
+              <p className="superadmin-profile-hero-email mt-1 truncate text-sm font-medium">{profile.email}</p>
+              <div className="superadmin-profile-hero-meta mt-3 flex flex-wrap gap-2 text-xs font-medium">
+                {profile.phone && (
+                  <span className="superadmin-profile-hero-meta-chip inline-flex items-center gap-1.5 rounded-full border px-3 py-1 backdrop-blur-sm">
+                    <Phone size={12} />{profile.phone}
+                  </span>
+                )}
+                <span className="superadmin-profile-hero-meta-chip inline-flex items-center gap-1.5 rounded-full border px-3 py-1 backdrop-blur-sm">
+                  <CalendarDays size={12} />Joined {formatDate(profile.created_at)}
+                </span>
               </div>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 sm:justify-end">
-            <Link to="/superadmin" className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/[0.07] px-4 py-2.5 text-xs font-bold text-white/90 transition hover:border-white/25 hover:bg-white/[0.12]">
+          <div className="flex flex-wrap items-center gap-2.5 lg:justify-end">
+            <Link to="/superadmin" className="superadmin-hero-secondary-button inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-xs font-bold backdrop-blur-md transition">
               <Home size={15} /> Dashboard
             </Link>
             <input ref={photoInputRef} type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" onChange={uploadPhoto} />
-            <button type="button" disabled={uploadingPhoto} onClick={() => photoInputRef.current?.click()} className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#1AA728] to-[#2ADB79] px-4 py-2.5 text-xs font-extrabold text-[#071210] shadow-sm transition hover:-translate-y-0.5 hover:brightness-105 disabled:opacity-60">
+            <button type="button" disabled={uploadingPhoto} onClick={() => photoInputRef.current?.click()} className="superadmin-dashboard-accent-button inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-extrabold transition hover:-translate-y-0.5 disabled:opacity-60">
               {uploadingPhoto ? <LoaderCircle size={15} className="animate-spin" /> : <Upload size={15} />}
               {uploadingPhoto ? "Updating..." : "Change photo"}
             </button>
             {profile.profile_image && (
-              <button type="button" disabled={uploadingPhoto} onClick={() => void removePhoto()} className="inline-flex items-center gap-2 rounded-xl border border-rose-200/20 bg-rose-400/10 px-4 py-2.5 text-xs font-bold text-rose-100 transition hover:bg-rose-400/20 disabled:opacity-60">
+              <button type="button" disabled={uploadingPhoto} onClick={() => void removePhoto()} className="superadmin-profile-hero-remove inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-xs font-bold transition disabled:opacity-60">
                 <Trash2 size={14} /> Remove
               </button>
             )}
@@ -340,10 +350,10 @@ export default function SuperProfile() {
         </div>
       </section>
 
-      <div className="grid items-start gap-5 lg:grid-cols-[260px_minmax(0,1fr)]">
-        <nav aria-label="Profile sections" className="rounded-3xl border border-stone-200/80 bg-white p-3 shadow-lg shadow-slate-900/[0.04]">
-            <p className="px-3 pb-3 pt-2 text-[10px] font-extrabold uppercase tracking-[0.18em] text-[#1AA728]">Profile settings</p>
-            <div role="tablist" aria-label="Profile settings" className="flex gap-1.5 overflow-x-auto border-t border-stone-100 pt-2 lg:flex-col">
+      <div className="grid items-start gap-5 lg:grid-cols-[276px_minmax(0,1fr)]">
+        <nav aria-label="Profile sections" className="superadmin-profile-surface rounded-3xl border p-3.5 lg:sticky lg:top-6">
+          <p className="superadmin-profile-rail-kicker px-3 pb-3 pt-1.5 text-[10px] font-extrabold uppercase tracking-[0.18em]">Profile settings</p>
+          <div role="tablist" aria-label="Profile settings" className="superadmin-divider flex gap-1.5 overflow-x-auto border-t pt-2.5 lg:flex-col">
             {TABS.map(({ id, label, icon: Icon }) => (
               <button
                 key={id}
@@ -353,20 +363,20 @@ export default function SuperProfile() {
                 aria-selected={activeTab === id}
                 aria-controls={`super-profile-panel-${id}`}
                 onClick={() => setSearchParams(id === "personal" ? {} : { tab: id })}
-                className={`inline-flex min-w-max items-center gap-3 rounded-2xl px-3 py-3 text-left text-sm font-semibold transition lg:w-full ${activeTab === id ? "bg-gradient-to-r from-[#071210] to-[#102925] text-white shadow-lg shadow-emerald-950/15" : "text-stone-600 hover:bg-emerald-50/70 hover:text-emerald-950"}`}
+                className={`inline-flex min-w-max items-center gap-3 rounded-2xl px-3 py-3 text-left text-sm font-semibold transition-all duration-200 lg:w-full ${activeTab === id ? "superadmin-profile-tab-active" : "superadmin-profile-tab-idle"}`}
               >
-                <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${activeTab === id ? "bg-[#2ADB79] text-[#071210] shadow-sm" : "bg-stone-100 text-stone-500"}`}><Icon size={17} /></span>
+                <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-colors ${activeTab === id ? "superadmin-profile-tab-icon-active shadow-sm" : "superadmin-profile-tab-icon-idle"}`}><Icon size={17} /></span>
                 <span>{label}</span>
-                {activeTab === id && <span className="ml-auto hidden h-2 w-2 rounded-full bg-[#2ADB79] shadow-[0_0_0_4px_rgba(42,219,121,0.16)] lg:block" />}
+                {activeTab === id && <span className="superadmin-profile-tab-dot ml-auto hidden h-2 w-2 rounded-full lg:block" />}
               </button>
             ))}
           </div>
-          <div className="mt-4 hidden rounded-2xl border border-emerald-100 bg-gradient-to-br from-[#EAFBEE] to-emerald-50/50 p-4 lg:block">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-[#1AA728] shadow-sm">
+          <div className="superadmin-profile-tip-card mt-4 hidden rounded-2xl border p-4 lg:block">
+            <span className="superadmin-profile-tip-icon flex h-9 w-9 items-center justify-center rounded-xl shadow-sm">
               <Sparkles size={17} />
             </span>
-            <p className="mt-3 text-xs font-extrabold text-stone-800">Keep your account secure</p>
-            <p className="mt-1 text-[11px] leading-5 text-stone-500">Use a unique password and keep your contact details up to date.</p>
+            <p className="superadmin-heading mt-3 text-xs font-extrabold">Keep your account secure</p>
+            <p className="superadmin-text-muted mt-1 text-[11px] leading-5">Use a unique password and keep your contact details up to date.</p>
           </div>
         </nav>
 
@@ -374,21 +384,21 @@ export default function SuperProfile() {
           role="tabpanel"
           id={`super-profile-panel-${activeTab}`}
           aria-labelledby={`super-profile-tab-${activeTab}`}
-          className="min-w-0 rounded-3xl border border-stone-200/80 bg-white p-5 shadow-lg shadow-slate-900/[0.04] sm:p-7"
+          className="superadmin-profile-surface min-w-0 rounded-3xl border p-5 sm:p-7"
         >
           {activeTab === "personal" && (
             <div className="space-y-6">
-              <div className="flex items-center gap-3 border-b border-stone-100 pb-5">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-800">
-                  <UserRound size={20} />
+              <div className="superadmin-divider flex items-center gap-3.5 border-b pb-5">
+                <span className="superadmin-metric-forest flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl">
+                  <UserRound size={21} />
                 </span>
                 <div>
-                  <h2 className="text-xl font-extrabold tracking-tight text-stone-900">Personal information</h2>
-                  <p className="mt-1 text-sm text-stone-500">Update the details associated with your Super Admin account.</p>
+                  <h2 className="superadmin-heading text-xl font-extrabold tracking-tight">Personal information</h2>
+                  <p className="superadmin-text-muted mt-0.5 text-sm">Update the details associated with your Super Admin account.</p>
                 </div>
               </div>
-              <div className="grid gap-6 xl:grid-cols-[minmax(0,1.3fr)_minmax(240px,0.7fr)]">
-                <form onSubmit={saveProfile} className="space-y-4">
+              <div className="grid gap-6 xl:grid-cols-[minmax(0,1.35fr)_minmax(250px,0.65fr)]">
+                <form onSubmit={saveProfile} className="space-y-5">
                   <div className="grid gap-4 sm:grid-cols-2">
                     <label className={labelClass}>Full name *
                       <input className={inputClass} value={profile.name} onChange={(event) => updateField("name", event.target.value)} autoComplete="name" required maxLength={150} />
@@ -400,35 +410,35 @@ export default function SuperProfile() {
                       <input className={inputClass} type="tel" value={profile.phone || ""} onChange={(event) => updateField("phone", event.target.value)} autoComplete="tel" maxLength={20} />
                     </label>
                     <label className={labelClass}>Username
-                      <input className={`${inputClass} bg-stone-50 text-stone-500`} value={profile.username} readOnly autoComplete="username" />
+                      <input className={`${inputClass} superadmin-profile-input-readonly cursor-not-allowed`} value={profile.username} readOnly autoComplete="username" />
                     </label>
                     <label className={`${labelClass} sm:col-span-2`}>Address
                       <textarea className={`${inputClass} min-h-28 resize-y`} value={profile.address || ""} onChange={(event) => updateField("address", event.target.value)} placeholder="Add your address" maxLength={5000} />
                     </label>
                   </div>
-                  <div className="flex justify-end border-t border-stone-100 pt-4">
-                    <button type="submit" disabled={savingProfile} className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#102925] to-[#1AA728] px-5 py-3 text-sm font-extrabold text-white shadow-md shadow-emerald-950/15 transition hover:-translate-y-0.5 hover:shadow-lg disabled:cursor-wait disabled:opacity-60">
+                  <div className="superadmin-divider flex justify-end border-t pt-5">
+                    <button type="submit" disabled={savingProfile} className="superadmin-profile-primary-btn inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-extrabold transition hover:-translate-y-0.5 disabled:cursor-wait disabled:opacity-60">
                       {savingProfile ? <LoaderCircle size={16} className="animate-spin" /> : <Save size={16} />}
                       {savingProfile ? "Saving..." : "Save changes"}
                     </button>
                   </div>
                 </form>
 
-                <aside className="h-fit rounded-2xl border border-emerald-100 bg-gradient-to-br from-emerald-50/70 via-white to-stone-50 p-5 shadow-sm">
-                  <div className="flex items-center gap-2">
-                    <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-emerald-700 shadow-sm">
+                <aside className="superadmin-profile-aside h-fit rounded-2xl border p-5 shadow-sm">
+                  <div className="flex items-center gap-2.5">
+                    <span className="superadmin-profile-aside-icon flex h-9 w-9 items-center justify-center rounded-xl shadow-sm">
                       <ShieldCheck size={17} />
                     </span>
                     <div>
-                      <p className="text-[9px] font-extrabold uppercase tracking-[0.14em] text-emerald-700">Profile summary</p>
-                      <h3 className="text-sm font-extrabold text-stone-800">Account overview</h3>
+                      <p className="superadmin-profile-aside-kicker text-[9px] font-extrabold uppercase tracking-[0.14em]">Profile summary</p>
+                      <h3 className="superadmin-heading text-sm font-extrabold">Account overview</h3>
                     </div>
                   </div>
-                  <dl className="mt-4 divide-y divide-stone-200/70 text-xs">
-                    <div className="flex justify-between gap-3 py-3"><dt className="text-stone-500">Role</dt><dd className="font-bold text-stone-800">{roleLabel}</dd></div>
-                    <div className="flex justify-between gap-3 py-3"><dt className="text-stone-500">Account status</dt><dd className="font-bold capitalize text-emerald-800">{profile.status || "Active"}</dd></div>
-                    <div className="flex justify-between gap-3 py-3"><dt className="text-stone-500">Member since</dt><dd className="text-right font-semibold text-stone-800">{formatDate(profile.created_at)}</dd></div>
-                    <div className="flex justify-between gap-3 py-3"><dt className="text-stone-500">Last updated</dt><dd className="text-right font-semibold text-stone-800">{formatDate(profile.updated_at)}</dd></div>
+                  <dl className="superadmin-divider mt-4 divide-y text-xs">
+                    <div className="superadmin-divider flex justify-between gap-3 py-3"><dt className="superadmin-text-muted">Role</dt><dd className="superadmin-heading font-bold">{roleLabel}</dd></div>
+                    <div className="superadmin-divider flex justify-between gap-3 py-3"><dt className="superadmin-text-muted">Account status</dt><dd className="superadmin-profile-aside-status font-bold capitalize">{profile.status || "Active"}</dd></div>
+                    <div className="superadmin-divider flex justify-between gap-3 py-3"><dt className="superadmin-text-muted">Member since</dt><dd className="superadmin-heading text-right font-semibold">{formatDate(profile.created_at)}</dd></div>
+                    <div className="superadmin-divider flex justify-between gap-3 py-3"><dt className="superadmin-text-muted">Last updated</dt><dd className="superadmin-heading text-right font-semibold">{formatDate(profile.updated_at)}</dd></div>
                   </dl>
                 </aside>
               </div>
@@ -437,18 +447,18 @@ export default function SuperProfile() {
 
           {activeTab === "security" && (
             <div className="space-y-6">
-              <div className="flex items-center gap-3 border-b border-stone-100 pb-5">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-amber-50 text-amber-700">
-                  <KeyRound size={20} />
+              <div className="superadmin-divider flex items-center gap-3.5 border-b pb-5">
+                <span className="superadmin-metric-blue flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl">
+                  <KeyRound size={21} />
                 </span>
                 <div>
-                  <h2 className="text-xl font-extrabold tracking-tight text-stone-900">Account security</h2>
-                  <p className="mt-1 text-sm text-stone-500">Change your password to help protect your administrator access.</p>
+                  <h2 className="superadmin-heading text-xl font-extrabold tracking-tight">Account security</h2>
+                  <p className="superadmin-text-muted mt-0.5 text-sm">Change your password to help protect your administrator access.</p>
                 </div>
               </div>
-              <div className="grid gap-6 xl:grid-cols-[minmax(0,1.15fr)_minmax(240px,0.85fr)]">
-                <form onSubmit={changePassword} className="space-y-5 rounded-2xl border border-stone-100 bg-stone-50/40 p-4 sm:p-5">
-                  <div className="rounded-xl border border-amber-200/80 bg-gradient-to-r from-amber-50 to-orange-50/70 p-4 text-sm leading-6 text-amber-950">
+              <div className="grid gap-6 xl:grid-cols-[minmax(0,1.2fr)_minmax(250px,0.8fr)]">
+                <form onSubmit={changePassword} className="superadmin-profile-security-form space-y-5 rounded-2xl border p-4 sm:p-5">
+                  <div className="superadmin-profile-security-note rounded-xl border p-4 text-sm font-medium leading-6">
                     Choose a strong password that you do not use for other accounts. Your password is never shown here.
                   </div>
                   <div className="space-y-4">
@@ -457,53 +467,55 @@ export default function SuperProfile() {
                       ["next", "New password", "new-password"],
                       ["confirm", "Confirm new password", "new-password"]
                     ].map(([key, label, autoComplete]) => (
-                      <label key={key} className={`${labelClass} relative`}>
+                      <label key={key} className={labelClass}>
                         {label}
-                        <input
-                          className={`${inputClass} pr-12`}
-                          type={showPasswords ? "text" : "password"}
-                          value={passwords[key]}
-                          onChange={(event) => setPasswords((current) => ({ ...current, [key]: event.target.value }))}
-                          autoComplete={autoComplete}
-                          required
-                        />
-                        {key !== "confirm" && (
-                          <button type="button" aria-label={showPasswords ? "Hide passwords" : "Show passwords"} onClick={() => setShowPasswords((visible) => !visible)} className="absolute bottom-3 right-4 rounded-md p-1 text-stone-400 transition hover:bg-stone-100 hover:text-emerald-800">
-                            {showPasswords ? <EyeOff size={17} /> : <Eye size={17} />}
-                          </button>
-                        )}
+                        <div className="relative mt-2">
+                          <input
+                            className={`${inputBaseClass} pr-12`}
+                            type={showPasswords ? "text" : "password"}
+                            value={passwords[key]}
+                            onChange={(event) => setPasswords((current) => ({ ...current, [key]: event.target.value }))}
+                            autoComplete={autoComplete}
+                            required
+                          />
+                          {key !== "confirm" && (
+                            <button type="button" aria-label={showPasswords ? "Hide passwords" : "Show passwords"} onClick={() => setShowPasswords((visible) => !visible)} className="superadmin-profile-eye-btn absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1.5 transition">
+                              {showPasswords ? <EyeOff size={17} /> : <Eye size={17} />}
+                            </button>
+                          )}
+                        </div>
                       </label>
                     ))}
                   </div>
-                  <div className="flex justify-end border-t border-stone-200/70 pt-4">
-                    <button type="submit" disabled={savingPassword} className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#102925] to-[#1AA728] px-5 py-3 text-sm font-extrabold text-white shadow-md shadow-emerald-950/15 transition hover:-translate-y-0.5 hover:shadow-lg disabled:cursor-wait disabled:opacity-60">
+                  <div className="superadmin-divider flex justify-end border-t pt-4">
+                    <button type="submit" disabled={savingPassword} className="superadmin-profile-primary-btn inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-extrabold transition hover:-translate-y-0.5 disabled:cursor-wait disabled:opacity-60">
                       {savingPassword ? <LoaderCircle size={16} className="animate-spin" /> : <KeyRound size={16} />}
                       {savingPassword ? "Updating..." : "Update password"}
                     </button>
                   </div>
                 </form>
 
-                <aside className="h-fit rounded-2xl border border-emerald-100 bg-gradient-to-br from-emerald-50/80 via-white to-white p-5">
-                  <div className="flex items-center gap-2">
-                    <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-emerald-700 shadow-sm">
+                <aside className="superadmin-profile-aside h-fit rounded-2xl border p-5 shadow-sm">
+                  <div className="flex items-center gap-2.5">
+                    <span className="superadmin-profile-aside-icon flex h-9 w-9 items-center justify-center rounded-xl shadow-sm">
                       <ShieldCheck size={17} />
                     </span>
                     <div>
-                      <p className="text-[9px] font-extrabold uppercase tracking-[0.14em] text-emerald-700">Security checklist</p>
-                      <h3 className="text-sm font-extrabold text-stone-800">Before you save</h3>
+                      <p className="superadmin-profile-aside-kicker text-[9px] font-extrabold uppercase tracking-[0.14em]">Security checklist</p>
+                      <h3 className="superadmin-heading text-sm font-extrabold">Before you save</h3>
                     </div>
                   </div>
-                  <ul className="mt-4 space-y-3 text-xs text-stone-600">
+                  <ul className="superadmin-text-muted mt-4 space-y-3 text-xs leading-5">
                     <li className="flex items-start gap-2.5">
-                      <Check size={15} className="mt-0.5 shrink-0 text-emerald-700" />
+                      <Check size={15} className="superadmin-profile-check-icon mt-0.5 shrink-0" />
                       Use at least 8 characters for your new password.
                     </li>
                     <li className="flex items-start gap-2.5">
-                      <Check size={15} className="mt-0.5 shrink-0 text-emerald-700" />
+                      <Check size={15} className="superadmin-profile-check-icon mt-0.5 shrink-0" />
                       Enter your current password to confirm the change.
                     </li>
                     <li className="flex items-start gap-2.5">
-                      <Check size={15} className="mt-0.5 shrink-0 text-emerald-700" />
+                      <Check size={15} className="superadmin-profile-check-icon mt-0.5 shrink-0" />
                       Make sure both new password fields match.
                     </li>
                   </ul>
@@ -511,20 +523,20 @@ export default function SuperProfile() {
               </div>
               <Link
                 to="/superadmin/code-settings"
-                className="group flex flex-col gap-4 rounded-2xl border border-emerald-100 bg-gradient-to-r from-[#071210] via-[#102925] to-[#17463a] p-5 text-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg sm:flex-row sm:items-center sm:justify-between"
+                className="superadmin-profile-code-banner group flex flex-col gap-4 rounded-2xl border p-5 transition hover:-translate-y-0.5 hover:shadow-xl sm:flex-row sm:items-center sm:justify-between"
               >
-                <span className="flex items-start gap-3">
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#2ADB79]/15 text-[#2ADB79]">
+                <span className="flex items-start gap-3.5">
+                  <span className="superadmin-profile-code-icon flex h-11 w-11 shrink-0 items-center justify-center rounded-xl">
                     <Hash size={20} />
                   </span>
                   <span>
-                    <span className="block text-sm font-extrabold">Code Generation</span>
-                    <span className="mt-1 block max-w-2xl text-xs leading-5 text-emerald-50/75">
+                    <span className="block text-sm font-extrabold text-white">Code Generation</span>
+                    <span className="superadmin-profile-code-text mt-1 block max-w-2xl text-xs leading-5">
                       Manage business prefixes, record type codes, separators, and sequence length for new records.
                     </span>
                   </span>
                 </span>
-                <span className="inline-flex items-center justify-center self-start rounded-xl bg-[#2ADB79] px-4 py-2.5 text-xs font-extrabold text-[#071210] transition group-hover:brightness-110 sm:self-auto">
+                <span className="superadmin-dashboard-accent-button inline-flex items-center justify-center self-start whitespace-nowrap rounded-xl px-4 py-2.5 text-xs font-extrabold transition group-hover:brightness-110 sm:self-auto">
                   Open code settings
                 </span>
               </Link>
@@ -533,44 +545,48 @@ export default function SuperProfile() {
 
           {activeTab === "notifications" && (
             <div className="space-y-6">
-              <div className="flex items-center gap-3 border-b border-stone-100 pb-5">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-sky-50 text-sky-700">
-                  <Bell size={20} />
+              <div className="superadmin-divider flex items-center gap-3.5 border-b pb-5">
+                <span className="superadmin-metric-slate flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl">
+                  <Bell size={21} />
                 </span>
                 <div>
-                  <h2 className="text-xl font-extrabold tracking-tight text-stone-900">Notification preferences</h2>
-                  <p className="mt-1 text-sm text-stone-500">Choose which account updates you would like to receive.</p>
+                  <h2 className="superadmin-heading text-xl font-extrabold tracking-tight">Notification preferences</h2>
+                  <p className="superadmin-text-muted mt-0.5 text-sm">Choose which account updates you would like to receive.</p>
                 </div>
               </div>
-              {[
-                ["email", "Email notifications", "Receive important account and fleet platform updates by email."],
-                ["orders", "Booking & platform alerts", "Receive updates about new agency registrations, bookings, and enquiries."]
-              ].map(([key, label, description]) => (
-                <div key={key} className="flex items-center justify-between gap-5 rounded-2xl border border-stone-200 bg-gradient-to-r from-white to-stone-50/70 p-4 shadow-sm transition hover:border-emerald-200 hover:shadow-md sm:p-5">
-                  <div className="flex min-w-0 items-start gap-3">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-[#1AA728]"><Bell size={18} /></span>
-                    <div>
-                      <h3 className="text-sm font-bold text-stone-800">{label}</h3>
-                      <p className="mt-1 text-xs leading-5 text-stone-500">{description}</p>
-                      <span className={`mt-2 inline-flex rounded-full px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wider ${profile.notification_preferences[key] ? "bg-emerald-50 text-emerald-800" : "bg-stone-100 text-stone-500"}`}>
-                        {profile.notification_preferences[key] ? "Enabled" : "Disabled"}
+              <div className="space-y-3.5">
+                {[
+                  ["email", "Email notifications", "Receive important account and fleet platform updates by email.", "superadmin-metric-indigo"],
+                  ["orders", "Booking & platform alerts", "Receive updates about new agency registrations, bookings, and enquiries.", "superadmin-metric-burgundy"]
+                ].map(([key, label, description, iconTone]) => (
+                  <div key={key} className="superadmin-profile-pref-card flex items-center justify-between gap-5 rounded-2xl border p-4 transition-all duration-200 sm:p-5">
+                    <div className="flex min-w-0 items-start gap-3.5">
+                      <span className={`${iconTone} flex h-11 w-11 shrink-0 items-center justify-center rounded-xl`}>
+                        <Bell size={18} />
                       </span>
+                      <div>
+                        <h3 className="superadmin-heading text-sm font-extrabold">{label}</h3>
+                        <p className="superadmin-text-muted mt-1 text-xs leading-5">{description}</p>
+                        <span className={`mt-2.5 inline-flex rounded-full px-2.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wider ${profile.notification_preferences[key] ? "superadmin-profile-pref-on" : "superadmin-profile-pref-off"}`}>
+                          {profile.notification_preferences[key] ? "Enabled" : "Disabled"}
+                        </span>
+                      </div>
                     </div>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={Boolean(profile.notification_preferences[key])}
+                      aria-label={label}
+                      disabled={Boolean(savingPreference)}
+                      onClick={() => void togglePreference(key)}
+                      className={`superadmin-profile-switch relative h-6 w-11 shrink-0 rounded-full transition disabled:opacity-60 ${profile.notification_preferences[key] ? "superadmin-profile-switch-on" : "superadmin-profile-switch-off"}`}
+                    >
+                      {savingPreference === key && <LoaderCircle size={13} className="absolute left-1 top-1 animate-spin text-white" />}
+                      <span className={`absolute top-1 h-4 w-4 rounded-full bg-white shadow transition-all ${profile.notification_preferences[key] ? "left-6" : "left-1"}`} />
+                    </button>
                   </div>
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={Boolean(profile.notification_preferences[key])}
-                    aria-label={label}
-                    disabled={Boolean(savingPreference)}
-                    onClick={() => void togglePreference(key)}
-                    className={`relative h-6 w-11 shrink-0 rounded-full transition focus:outline-none focus:ring-4 focus:ring-emerald-700/15 disabled:opacity-60 ${profile.notification_preferences[key] ? "bg-emerald-700" : "bg-stone-300"}`}
-                  >
-                    {savingPreference === key && <LoaderCircle size={13} className="absolute left-1 top-1 animate-spin text-white" />}
-                    <span className={`absolute top-1 h-4 w-4 rounded-full bg-white shadow transition-all ${profile.notification_preferences[key] ? "left-6" : "left-1"}`} />
-                  </button>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
           )}
         </section>
