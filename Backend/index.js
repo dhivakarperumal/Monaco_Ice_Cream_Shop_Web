@@ -4,11 +4,13 @@ import express from "express";
 import { connectDatabase } from "./src/config/db.js";
 import { errorHandler } from "./src/middleware/errorHandler.js";
 import { initializeAuthSchema } from "./src/modules/authService.js";
+import { initializeBranchSchema } from "./src/modules/branchService.js";
 import { initializeCategorySchema } from "./src/modules/categoryService.js";
 import { initializeCodeSettingsSchema } from "./src/modules/codeSettingsService.js";
 import { initializeProductSchema } from "./src/modules/productService.js";
 import { initializeUserSchema } from "./src/modules/userService.js";
 import authRouter from "./src/routers/authRouter.js";
+import branchRouter from "./src/routers/branchRouter.js";
 import categoryRouter from "./src/routers/categoryRouter.js";
 import codeSettingsRouter from "./src/routers/codeSettingsRouter.js";
 import productRouter from "./src/routers/productRouter.js";
@@ -26,6 +28,8 @@ app.use(express.json({ limit: "10kb" }));
 app.use("/uploads", express.static(path.join(currentDirectory, "uploads")));
 
 app.use("/api/auth", authRouter);
+app.use("/api/branches", branchRouter);
+app.use("/api/super-admin/gold-shops", branchRouter);
 app.use("/api/users", userRouter);
 app.use("/api/uploads", uploadRouter);
 app.use("/api/code-settings", codeSettingsRouter);
@@ -48,6 +52,7 @@ if (!process.env.JWT_SECRET || Buffer.byteLength(process.env.JWT_SECRET) < 32) {
 
 await connectDatabase();
 await initializeAuthSchema();
+await initializeBranchSchema();
 await initializeUserSchema();
 await initializeCodeSettingsSchema();
 await initializeProductSchema();
