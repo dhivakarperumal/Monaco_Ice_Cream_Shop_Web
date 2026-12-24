@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams, useLocation } from "react-router-dom";
 import { ArrowLeft, ImagePlus, Plus, Save, Star, Trash2, X } from "lucide-react";
 import { toast } from "react-hot-toast";
@@ -16,7 +16,6 @@ const emptyForm = {
   productCode: "",
   productName: "",
   categoryId: "",
-  subcategoryId: "",
   flavorId: "",
   productTypeId: "",
   barcode: "",
@@ -119,24 +118,22 @@ export default function AddProducts() {
   const { id } = useParams();
   const location = useLocation();
   const navigate = useNavigate();
+  const basePath = location.pathname.startsWith("/superadmin/")
+    ? "/superadmin/materials"
+    : "/admin/products";
   const readOnly = location.pathname.includes("/view/");
   const editing = Boolean(id) && !readOnly;
   const [form, setForm] = useState(emptyForm);
-  const [masters, setMasters] = useState({ categories: [], subcategories: [], flavors: [], productTypes: [] });
+  const [masters, setMasters] = useState({ categories: [], flavors: [], productTypes: [] });
   const [images, setImages] = useState([]);
   const [loading, setLoading] = useState(Boolean(id));
   const [saving, setSaving] = useState(false);
   const [errors, setErrors] = useState({});
   const [masterType, setMasterType] = useState("category");
   const [masterName, setMasterName] = useState("");
-  const [masterCategoryId, setMasterCategoryId] = useState("");
   const [savingMaster, setSavingMaster] = useState(false);
   const imagesRef = useRef(images);
 
-  const subcategories = useMemo(
-    () => masters.subcategories.filter((item) => String(item.categoryId) === String(form.categoryId)),
-    [masters.subcategories, form.categoryId],
-  );
   const sellingPrice = Math.max(0, Number(form.mrp || 0) - Number(form.offerAmount || 0));
   const discountPercentage = Number(form.mrp) > 0
     ? Math.min(100, (Number(form.offerAmount || 0) / Number(form.mrp)) * 100)
@@ -160,7 +157,6 @@ export default function AddProducts() {
           productCode: product.product_code || "",
           productName: product.product_name || "",
           categoryId: String(product.categoryId || product.category_id || ""),
-          subcategoryId: String(product.subcategoryId || product.subcategory_id || ""),
           flavorId: String(product.flavorId || product.flavor_id || ""),
           productTypeId: String(product.productTypeId || product.product_type_id || ""),
           barcode: product.barcode || "",
@@ -201,7 +197,7 @@ export default function AddProducts() {
         setImages(existingImages);
       } catch (error) {
         toast.error(error.response?.data?.message || "Could not load product details.");
-        if (id) navigate("/admin/products/all");
+        if (id) navigate(basePath);
       } finally {
         if (active) setLoading(false);
       }
@@ -224,7 +220,6 @@ export default function AddProducts() {
     setForm((previous) => ({
       ...previous,
       [name]: value,
-      ...(name === "categoryId" ? { subcategoryId: "" } : {}),
     }));
     setErrors((previous) => ({ ...previous, [name]: "" }));
   }
@@ -290,12 +285,10 @@ export default function AddProducts() {
     try {
       const { data } = await api.post(`/products/masters/${masterType}`, {
         name: masterName,
-        ...(masterType === "subcategory" ? { categoryId: masterCategoryId } : {}),
       });
       const { data: nextMasters } = await api.get("/products/masters");
       setMasters(nextMasters);
       if (masterType === "category") setValue("categoryId", String(data.master.id));
-      if (masterType === "subcategory") setValue("subcategoryId", String(data.master.id));
       if (masterType === "flavor") setValue("flavorId", String(data.master.id));
       if (masterType === "productType") setValue("productTypeId", String(data.master.id));
       setMasterName("");
@@ -348,7 +341,7 @@ export default function AddProducts() {
         ? await api.put(`/products/${id}`, formData)
         : await api.post("/products", formData);
       toast.success(response.data.message || (editing ? "Product updated." : "Product created."));
-      navigate("/admin/products/all");
+      navigate(basePath);
     } catch (error) {
       toast.error(error.response?.data?.message || "Could not save the product.");
     } finally {
@@ -366,7 +359,7 @@ export default function AddProducts() {
     <main className="mx-auto max-w-6xl space-y-6 pb-12">
       <header className="flex flex-col justify-between gap-4 rounded-2xl bg-gradient-to-r from-[#3B075B] to-[#50066F] p-6 text-[#F8E7C2] shadow-lg sm:flex-row sm:items-center">
         <div className="flex items-center gap-3">
-          <Link to="/admin/products/all" aria-label="Back to products" className="rounded-xl border border-white/20 p-2 text-white transition hover:bg-white/10"><ArrowLeft size={19} /></Link>
+          <Link to={basePath} aria-label="Back to products" className="rounded-xl border border-white/20 p-2 text-white transition hover:bg-white/10"><ArrowLeft size={19} /></Link>
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#D4A017]">MIC Monaco · Product management</p>
             <h1 className="mt-1 text-2xl font-extrabold">{title}</h1>
@@ -374,7 +367,7 @@ export default function AddProducts() {
           </div>
         </div>
         <div className="flex gap-2">
-          <Link to="/admin/products/all" className="inline-flex items-center gap-2 rounded-xl border border-white/20 px-4 py-2.5 text-sm font-bold text-white hover:bg-white/10">Cancel</Link>
+          <Link to={basePath} className="inline-flex items-center gap-2 rounded-xl border border-white/20 px-4 py-2.5 text-sm font-bold text-white hover:bg-white/10">Cancel</Link>
           {!readOnly && (
             <button form="product-form" type="submit" disabled={saving} className="inline-flex items-center gap-2 rounded-xl bg-[#D4A017] px-4 py-2.5 text-sm font-extrabold text-[#26033D] shadow transition hover:bg-[#FFD76A] disabled:opacity-60">
               <Save size={16} />{saving ? "Saving..." : editing ? "Update product" : "Save product"}
@@ -393,31 +386,28 @@ export default function AddProducts() {
                 <SelectField label="Category" name="categoryId" value={form.categoryId} onChange={handleChange} items={masters.categories} required emptyLabel={masters.categories.length ? "Select category" : "No active categories in database"} />
                 {errors.categoryId && <p className="mt-1 text-xs font-semibold text-red-600">{errors.categoryId}</p>}
               </div>
-              <SelectField label="Subcategory" name="subcategoryId" value={form.subcategoryId} onChange={handleChange} items={subcategories} disabled={!form.categoryId} emptyLabel="Optional subcategory" />
               <SelectField label="Flavor" name="flavorId" value={form.flavorId} onChange={handleChange} items={masters.flavors} emptyLabel="Optional flavor" />
               <SelectField label="Product type" name="productTypeId" value={form.productTypeId} onChange={handleChange} items={masters.productTypes} emptyLabel="Optional product type" />
               <TextField label="Barcode" name="barcode" value={form.barcode} onChange={handleChange} placeholder="Enter barcode (optional)" />
               <SelectField label="Product status" name="status" value={form.status} onChange={handleChange} items={["Active", "Inactive"]} />
             </div>
-            {!masters.categories.length && <p className="mt-3 text-xs text-amber-700">Add active categories, subcategories, flavors, and product types to the product master tables to populate these selectors.</p>}
+            {!masters.categories.length && <p className="mt-3 text-xs text-amber-700">Add active categories, flavors, and product types to populate these selectors.</p>}
           </Section>
 
           {!readOnly && (
             <details className="rounded-2xl border border-[#E9DFC5] bg-white p-5 shadow-sm sm:p-6">
-              <summary className="cursor-pointer text-sm font-extrabold text-[#50066F]">Add a missing category, subcategory, flavor, or product type</summary>
+              <summary className="cursor-pointer text-sm font-extrabold text-[#50066F]">Add a missing category, flavor, or product type</summary>
               <div className="mt-4 grid items-end gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 <SelectField label="Master type" name="masterType" value={masterType} onChange={(event) => setMasterType(event.target.value)} items={[
                   { id: "category", name: "Category" },
-                  { id: "subcategory", name: "Subcategory" },
                   { id: "flavor", name: "Flavor" },
                   { id: "productType", name: "Product type" },
                 ]} />
-                {masterType === "subcategory" && <SelectField label="Parent category" name="masterCategoryId" value={masterCategoryId} onChange={(event) => setMasterCategoryId(event.target.value)} items={masters.categories} required />}
                 <label className="block">
                   <span className={labelClass}>Name</span>
                   <input className={fieldClass} value={masterName} maxLength="120" onChange={(event) => setMasterName(event.target.value)} placeholder={`New ${masterType}`} />
                 </label>
-                <button type="button" onClick={createMaster} disabled={savingMaster || !masterName.trim() || (masterType === "subcategory" && !masterCategoryId)} className="rounded-xl bg-[#50066F] px-4 py-3 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-50">{savingMaster ? "Adding..." : "Add to database"}</button>
+                <button type="button" onClick={createMaster} disabled={savingMaster || !masterName.trim()} className="rounded-xl bg-[#50066F] px-4 py-3 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-50">{savingMaster ? "Adding..." : "Add to database"}</button>
               </div>
             </details>
           )}
@@ -550,9 +540,9 @@ export default function AddProducts() {
           </Section>
         </fieldset>
         <div className="flex flex-col justify-between gap-3 rounded-2xl border border-[#E9DFC5] bg-white p-4 sm:flex-row sm:items-center">
-          <Link to="/admin/products/all" className="inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold text-slate-600 hover:bg-slate-50"><X size={16} /> Cancel</Link>
+          <Link to={basePath} className="inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold text-slate-600 hover:bg-slate-50"><X size={16} /> Cancel</Link>
           <div className="flex gap-2">
-            {readOnly && id && <Link to={`/admin/products/add/${id}`} className="rounded-xl bg-[#50066F] px-5 py-3 text-sm font-bold text-white">Edit product</Link>}
+            {readOnly && id && <Link to={`${basePath}/add/${id}`} className="rounded-xl bg-[#50066F] px-5 py-3 text-sm font-bold text-white">Edit product</Link>}
             {!readOnly && <button type="submit" disabled={saving} className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#D4A017] px-5 py-3 text-sm font-extrabold text-[#26033D] disabled:opacity-60"><Save size={16} />{saving ? "Saving..." : editing ? "Update product" : "Save product"}</button>}
           </div>
         </div>

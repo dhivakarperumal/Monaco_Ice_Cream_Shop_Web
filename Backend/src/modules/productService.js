@@ -20,7 +20,7 @@ async function createCategoryCode(connection, categoryId) {
   for (let attempt = 0; attempt <= 10000; attempt += 1) {
     const code = `CAT${String(sequence).padStart(3, "0")}`;
     const [rows] = await connection.execute(
-      "SELECT id FROM product_categories WHERE category_code = ? AND id <> ? LIMIT 1",
+      "SELECT id FROM categories WHERE category_code = ? AND id <> ? LIMIT 1",
       [code, categoryId],
     );
     if (!rows.length) return code;
@@ -88,7 +88,6 @@ function validateProduct(body) {
     productCode: boundedText(body.productCode, "Product code", 40),
     productName: boundedText(body.productName, "Product name", 180, { required: true }),
     categoryId: nullableId(body.categoryId, "Category"),
-    subcategoryId: nullableId(body.subcategoryId, "Subcategory"),
     flavorId: nullableId(body.flavorId, "Flavor"),
     productTypeId: nullableId(body.productTypeId, "Product type"),
     barcode: boundedText(body.barcode, "Barcode", 100),
@@ -135,9 +134,6 @@ function validateProduct(body) {
   if (product.shelfLifeUnit && !allowedShelfLifeUnits.has(product.shelfLifeUnit)) {
     throw productError(400, "Choose a valid shelf life unit.");
   }
-  if (product.subcategoryId && !product.categoryId) {
-    throw productError(400, "A subcategory must belong to a category.");
-  }
   if (product.allergens.some((allergen) => !allowedAllergens.has(allergen))) {
     throw productError(400, "Choose valid allergen options.");
   }
@@ -182,13 +178,12 @@ async function removeImageFiles(imagePaths) {
 
 async function validateMasterData(connection, product) {
   const [categories] = await connection.execute(
-    "SELECT id FROM product_categories WHERE id = ? AND status = 'Active'",
+    "SELECT id FROM categories WHERE id = ? AND status = 'Active'",
     [product.categoryId],
   );
   if (!categories.length) throw productError(400, "Choose an active category.");
 
   const checks = [
-    ["product_subcategories", product.subcategoryId, "category_id", product.categoryId, "Subcategory"],
     ["product_flavors", product.flavorId, null, null, "Flavor"],
     ["product_types", product.productTypeId, null, null, "Product type"],
   ];
@@ -211,7 +206,6 @@ async function writeProduct(connection, product, userId, productId = null) {
     product.productCode,
     product.productName,
     product.categoryId,
-    product.subcategoryId,
     product.flavorId,
     product.productTypeId,
     product.barcode,
@@ -239,7 +233,7 @@ async function writeProduct(connection, product, userId, productId = null) {
   ];
   if (productId) {
     await connection.execute(
-      `UPDATE products SET product_code = ?, product_name = ?, category_id = ?, subcategory_id = ?,
+      `UPDATE products SET product_code = ?, product_name = ?, category_id = ?,
        flavor_id = ?, product_type_id = ?, barcode = ?, short_description = ?, description = ?,
        net_weight = ?, weight_unit = ?, mrp = ?, offer_amount = ?, selling_price = ?,
        discount_percentage = ?, is_featured = ?, is_new_arrival = ?, is_trending = ?, is_offer = ?,
@@ -252,7 +246,7 @@ async function writeProduct(connection, product, userId, productId = null) {
   }
   const [result] = await connection.execute(
     `INSERT INTO products (
-      product_code, product_name, category_id, subcategory_id, flavor_id, product_type_id,
+      product_code, product_name, category_id, flavor_id, product_type_id,
       barcode, short_description, description, net_weight, weight_unit, mrp, offer_amount,
       selling_price, discount_percentage, is_featured, is_new_arrival, is_trending, is_offer,
       rating, storage_type, storage_temperature, storage_instructions, shelf_life, shelf_life_unit,
@@ -358,7 +352,6 @@ function parseRow(row) {
       images: imagePaths,
     }],
     categoryId: row.category_id == null ? null : Number(row.category_id),
-    subcategoryId: row.subcategory_id == null ? null : Number(row.subcategory_id),
     flavorId: row.flavor_id == null ? null : Number(row.flavor_id),
     productTypeId: row.product_type_id == null ? null : Number(row.product_type_id),
     netWeight: row.net_weight == null ? null : Number(row.net_weight),
@@ -377,11 +370,10 @@ function parseRow(row) {
 }
 
 const PRODUCT_SELECT = `
-  SELECT p.*, c.name AS category_name, s.name AS subcategory_name,
+  SELECT p.*, c.name AS category_name,
     f.name AS flavor_name, t.name AS product_type_name
   FROM products p
-  JOIN product_categories c ON c.id = p.category_id
-  LEFT JOIN product_subcategories s ON s.id = p.subcategory_id
+  JOIN categories c ON c.id = p.category_id
   LEFT JOIN product_flavors f ON f.id = p.flavor_id
   LEFT JOIN product_types t ON t.id = p.product_type_id`;
 
@@ -490,30 +482,97 @@ async function migrateProductDetails(database) {
 export async function initializeProductSchema() {
   const database = getDatabase();
   await database.query(`
-    CREATE TABLE IF NOT EXISTS product_categories (
+    CREATE TABLE IF NOT EXISTS categories (
       id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
       name VARCHAR(120) NOT NULL,
+      subcategories JSON NULL,
       status ENUM('Active','Inactive') NOT NULL DEFAULT 'Active',
       created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
       updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
       PRIMARY KEY (id),
-      UNIQUE KEY uq_product_categories_name (name)
+      UNIQUE KEY uq_categories_name (name)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   `);
-  await database.query(`
-    CREATE TABLE IF NOT EXISTS product_subcategories (
-      id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-      category_id BIGINT UNSIGNED NOT NULL,
-      name VARCHAR(120) NOT NULL,
-      status ENUM('Active','Inactive') NOT NULL DEFAULT 'Active',
-      created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-      updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-      PRIMARY KEY (id),
-      UNIQUE KEY uq_product_subcategory (category_id, name),
-      KEY idx_product_subcategories_category (category_id),
-      CONSTRAINT fk_product_subcategories_category FOREIGN KEY (category_id) REFERENCES product_categories(id) ON DELETE CASCADE
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
-  `);
+  if (await tableExists(database, "product_categories")) {
+    const categoryColumns = [
+      ["category_code", "VARCHAR(50) NULL"],
+      ["description", "TEXT NULL"],
+      ["category_image", "VARCHAR(500) NULL"],
+      ["subcategories", "JSON NULL"],
+      ["created_by", "BIGINT UNSIGNED NULL"],
+      ["updated_by", "BIGINT UNSIGNED NULL"],
+    ];
+    for (const [columnName, definition] of categoryColumns) {
+      const [rows] = await database.execute(`
+        SELECT 1 FROM information_schema.columns
+        WHERE table_schema = DATABASE() AND table_name = 'categories' AND column_name = ?
+      `, [columnName]);
+      if (!rows.length) await database.query(`ALTER TABLE categories ADD COLUMN ${columnName} ${definition}`);
+    }
+    await database.execute(`
+      INSERT IGNORE INTO categories
+        (id, name, status, created_at, updated_at)
+      SELECT id, name, status, created_at, updated_at
+      FROM product_categories
+    `);
+  }
+  if (await tableExists(database, "products")) {
+    const [oldConstraints] = await database.execute(`
+      SELECT DISTINCT CONSTRAINT_NAME
+      FROM information_schema.KEY_COLUMN_USAGE
+      WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'products'
+        AND COLUMN_NAME IN ('subcategory_id', 'category_id')
+        AND REFERENCED_TABLE_NAME IS NOT NULL
+    `);
+    for (const row of oldConstraints) {
+      await database.query(
+        `ALTER TABLE products DROP FOREIGN KEY \`${String(row.CONSTRAINT_NAME).replaceAll("`", "")}\``,
+      );
+    }
+    const [subcategoryColumns] = await database.execute(`
+      SELECT 1 FROM information_schema.columns
+      WHERE table_schema = DATABASE() AND table_name = 'products' AND column_name = 'subcategory_id'
+    `);
+    if (subcategoryColumns.length) await database.query("ALTER TABLE products DROP COLUMN subcategory_id");
+  }
+  if (await tableExists(database, "product_subcategories")) {
+    const [oldSubcategories] = await database.execute(`
+      SELECT category_id, name
+      FROM product_subcategories
+      WHERE status = 'Active'
+      ORDER BY category_id, id
+    `);
+    const grouped = new Map();
+    for (const row of oldSubcategories) {
+      const categoryId = Number(row.category_id);
+      if (!grouped.has(categoryId)) grouped.set(categoryId, []);
+      grouped.get(categoryId).push(String(row.name));
+    }
+    for (const [categoryId, names] of grouped) {
+      await database.execute(
+        "UPDATE categories SET subcategories = ? WHERE id = ?",
+        [JSON.stringify(names), categoryId],
+      );
+    }
+    await database.query("DROP TABLE product_subcategories");
+  }
+  if (await tableExists(database, "product_categories")) {
+    await database.query("DROP TABLE product_categories");
+  }
+  if (await tableExists(database, "products")) {
+    const [categoryConstraints] = await database.execute(`
+      SELECT CONSTRAINT_NAME
+      FROM information_schema.KEY_COLUMN_USAGE
+      WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'products'
+        AND COLUMN_NAME = 'category_id' AND REFERENCED_TABLE_NAME = 'categories'
+      LIMIT 1
+    `);
+    if (!categoryConstraints.length) {
+      await database.query(
+        "ALTER TABLE products ADD CONSTRAINT fk_products_category FOREIGN KEY (category_id) REFERENCES categories(id)",
+      );
+    }
+  }
   for (const table of ["product_flavors", "product_types"]) {
     await database.query(`
       CREATE TABLE IF NOT EXISTS ${table} (
@@ -533,7 +592,6 @@ export async function initializeProductSchema() {
       product_code VARCHAR(40) NOT NULL,
       product_name VARCHAR(180) NOT NULL,
       category_id BIGINT UNSIGNED NOT NULL,
-      subcategory_id BIGINT UNSIGNED NULL,
       flavor_id BIGINT UNSIGNED NULL,
       product_type_id BIGINT UNSIGNED NULL,
       barcode VARCHAR(100) NULL,
@@ -570,13 +628,11 @@ export async function initializeProductSchema() {
       UNIQUE KEY uq_products_product_code (product_code),
       UNIQUE KEY uq_products_barcode (barcode),
       KEY idx_products_category_status (category_id, status),
-      KEY idx_products_subcategory (subcategory_id),
       KEY idx_products_flavor (flavor_id),
       KEY idx_products_type (product_type_id),
       KEY idx_products_display (status, is_featured, is_new_arrival, is_trending, is_offer),
       KEY idx_products_created_by (created_by),
-      CONSTRAINT fk_products_category FOREIGN KEY (category_id) REFERENCES product_categories(id),
-      CONSTRAINT fk_products_subcategory FOREIGN KEY (subcategory_id) REFERENCES product_subcategories(id) ON DELETE SET NULL,
+      CONSTRAINT fk_products_category FOREIGN KEY (category_id) REFERENCES categories(id),
       CONSTRAINT fk_products_flavor FOREIGN KEY (flavor_id) REFERENCES product_flavors(id) ON DELETE SET NULL,
       CONSTRAINT fk_products_type FOREIGN KEY (product_type_id) REFERENCES product_types(id) ON DELETE SET NULL,
       CONSTRAINT fk_products_created_by FOREIGN KEY (created_by) REFERENCES users(id),
@@ -589,10 +645,7 @@ export async function initializeProductSchema() {
 export async function getProductMasters() {
   const database = getDatabase();
   const [categories] = await database.execute(
-    "SELECT id, name FROM product_categories WHERE status = 'Active' ORDER BY name",
-  );
-  const [subcategories] = await database.execute(
-    "SELECT id, category_id AS categoryId, name FROM product_subcategories WHERE status = 'Active' ORDER BY name",
+    "SELECT id, name FROM categories WHERE status = 'Active' ORDER BY name",
   );
   const [flavors] = await database.execute(
     "SELECT id, name FROM product_flavors WHERE status = 'Active' ORDER BY name",
@@ -600,13 +653,12 @@ export async function getProductMasters() {
   const [productTypes] = await database.execute(
     "SELECT id, name FROM product_types WHERE status = 'Active' ORDER BY name",
   );
-  return { categories, subcategories, flavors, productTypes };
+  return { categories, flavors, productTypes };
 }
 
 export async function createProductMaster(type, body, userId) {
   const definitions = {
-    category: { table: "product_categories", label: "Category" },
-    subcategory: { table: "product_subcategories", label: "Subcategory" },
+    category: { table: "categories", label: "Category" },
     flavor: { table: "product_flavors", label: "Flavor" },
     productType: { table: "product_types", label: "Product type" },
   };
@@ -620,13 +672,13 @@ export async function createProductMaster(type, body, userId) {
     try {
       await connection.beginTransaction();
       [result] = await connection.execute(
-        `INSERT INTO product_categories (category_code, name, created_by, updated_by)
+        `INSERT INTO categories (category_code, name, created_by, updated_by)
          VALUES (?, ?, ?, ?)`,
         [`TMP-${crypto.randomUUID()}`, name, userId, userId],
       );
       const categoryCode = await createCategoryCode(connection, result.insertId);
       await connection.execute(
-        "UPDATE product_categories SET category_code = ? WHERE id = ?",
+        "UPDATE categories SET category_code = ? WHERE id = ?",
         [categoryCode, result.insertId],
       );
       await connection.commit();
@@ -637,21 +689,6 @@ export async function createProductMaster(type, body, userId) {
     } finally {
       connection.release();
     }
-  }
-  if (type === "subcategory") {
-    const categoryId = nullableId(body.categoryId, "Category");
-    if (!categoryId) throw productError(400, "Choose a category for the subcategory.");
-    const [categories] = await database.execute(
-      "SELECT id FROM product_categories WHERE id = ? AND status = 'Active'",
-      [categoryId],
-    );
-    if (!categories.length) throw productError(400, "Choose an active category.");
-    [result] = await database.execute(
-      `INSERT INTO product_subcategories (category_id, name, created_by, updated_by)
-       VALUES (?, ?, ?, ?)`,
-      [categoryId, name, userId, userId],
-    );
-    return { id: result.insertId, categoryId, name };
   }
   [result] = await database.execute(
     `INSERT INTO ${definition.table} (name) VALUES (?)`,
@@ -718,7 +755,7 @@ export async function getProductDashboard() {
     SELECT c.id, c.name, c.category_image,
       COUNT(p.id) AS product_count,
       COALESCE(SUM(p.status = 'Active'), 0) AS active_products
-    FROM product_categories c
+    FROM categories c
     LEFT JOIN products p ON p.category_id = c.id
     GROUP BY c.id, c.name, c.category_image
     ORDER BY product_count DESC, c.name ASC
@@ -796,14 +833,14 @@ export async function createProduct(body, files, userId) {
     let productCode = product.productCode;
     const [result] = await connection.execute(
       `INSERT INTO products (
-        product_code, product_name, category_id, subcategory_id, flavor_id, product_type_id,
+        product_code, product_name, category_id, flavor_id, product_type_id,
         barcode, short_description, description, net_weight, weight_unit, mrp, offer_amount,
         selling_price, discount_percentage, is_featured, is_new_arrival, is_trending, is_offer,
         rating, storage_type, storage_temperature, storage_instructions, shelf_life, shelf_life_unit,
         total_stock, minimum_stock, status, created_by, updated_by
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [productCode || `TMP-${crypto.randomUUID()}`,
-        product.productName, product.categoryId, product.subcategoryId, product.flavorId, product.productTypeId,
+        product.productName, product.categoryId, product.flavorId, product.productTypeId,
         product.barcode, product.shortDescription, product.description, product.netWeight, product.weightUnit,
         product.mrp, product.offerAmount, Number((product.mrp - product.offerAmount).toFixed(2)),
         product.mrp ? Number(((product.offerAmount / product.mrp) * 100).toFixed(2)) : 0,

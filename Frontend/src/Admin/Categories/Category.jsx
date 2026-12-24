@@ -14,7 +14,7 @@ const initialForm = () => ({
   categoryName: "",
   description: "",
   status: "Active",
-  subcategories: [{ id: null, name: "" }],
+  subcategories: [""],
 });
 
 const inputClass = "w-full rounded-xl border border-[#d9c7e4] bg-white px-3.5 py-2.5 text-sm text-[#321344] outline-none transition focus:border-[#50066F] focus:ring-2 focus:ring-[#50066F]/15 disabled:bg-[#f4eff7]";
@@ -50,10 +50,9 @@ function CategoryForm({ categoryId, viewOnly, modal = false }) {
           categoryName: data.category_name || "",
           description: data.description || "",
           status: data.status || "Active",
-          subcategories: (data.subcategories || []).map((item) => ({
-            id: item.id,
-            name: item.subcategory_name || item.name || "",
-          })),
+          subcategories: Array.isArray(data.subcategories) && data.subcategories.length
+            ? data.subcategories
+            : [""],
         });
         setImagePreview(data.category_image || "");
       })
@@ -94,28 +93,21 @@ function CategoryForm({ categoryId, viewOnly, modal = false }) {
     setRemoveImage(Boolean(category?.category_image));
   }
 
-  function updateSubcategory(index, field, value) {
+  function updateSubcategory(index, value) {
     setForm((current) => ({
       ...current,
-      subcategories: current.subcategories.map((item, itemIndex) =>
-        itemIndex === index ? { ...item, [field]: value } : item),
+      subcategories: current.subcategories.map((item, itemIndex) => itemIndex === index ? value : item),
     }));
   }
 
   function addSubcategory() {
-    setForm((current) => ({
-      ...current,
-      subcategories: [...current.subcategories, { id: null, name: "" }],
-    }));
+    setForm((current) => ({ ...current, subcategories: [...current.subcategories, ""] }));
   }
 
   function removeSubcategory(index) {
     setForm((current) => {
-      const remaining = current.subcategories.filter((_item, itemIndex) => itemIndex !== index);
-      return {
-        ...current,
-        subcategories: remaining.length ? remaining : [{ id: null, name: "" }],
-      };
+      const remaining = current.subcategories.filter((_, itemIndex) => itemIndex !== index);
+      return { ...current, subcategories: remaining.length ? remaining : [""] };
     });
   }
 
@@ -125,14 +117,11 @@ function CategoryForm({ categoryId, viewOnly, modal = false }) {
       toast.error("Category name is required.");
       return;
     }
-    const subcategories = form.subcategories
-      .filter((item) => item.name.trim())
-      .map((item) => ({ id: item.id, name: item.name.trim() }));
-    if (form.subcategories.some((item) => !item.name.trim() && item.id)) {
-      toast.error("Enter a name for each subcategory or remove the empty row.");
+    const subcategories = form.subcategories.map((item) => item.trim()).filter(Boolean);
+    if (new Set(subcategories.map((item) => item.toLowerCase())).size !== subcategories.length) {
+      toast.error("Subcategory names must be unique.");
       return;
     }
-
     const payload = {
       categoryName: form.categoryName.trim(),
       description: form.description,
@@ -184,7 +173,7 @@ function CategoryForm({ categoryId, viewOnly, modal = false }) {
             {modal && <Tags size={21} className="text-[#D4A017]" />}
             <h1 id="category-form-title" className={`text-2xl font-extrabold ${modal ? "text-[#F8E7C2]" : "text-[#321344]"}`}>{viewOnly ? "Category Details" : categoryId ? "Edit Category" : "Add Category"}</h1>
           </div>
-          {!modal && <p className="mt-1 text-sm text-[#786485]">Manage category information and its subcategories.</p>}
+          {!modal && <p className="mt-1 text-sm text-[#786485]">Manage category information.</p>}
         </div>
         {viewOnly ? (
           <button type="button" onClick={() => navigate(`${listPath}/${categoryId}/edit`)} className="inline-flex items-center gap-2 rounded-xl bg-[#3B075B] px-4 py-2.5 text-sm font-bold text-[#F8E7C2] hover:bg-[#50066F]">
@@ -210,6 +199,12 @@ function CategoryForm({ categoryId, viewOnly, modal = false }) {
                   <Detail label="Status" value={category?.status} />
                   <Detail label="Description" value={category?.description || "—"} wide />
                   <div className="sm:col-span-2">
+                    <p className={labelClass}>Subcategories</p>
+                    {category?.subcategories?.length
+                      ? <div className="flex flex-wrap gap-2">{category.subcategories.map((item, index) => <span key={`${item}-${index}`} className="rounded-full bg-[#f4eff7] px-3 py-1.5 text-sm font-semibold text-[#50066F]">{item}</span>)}</div>
+                      : <p className="text-sm text-[#786485]">No subcategories added.</p>}
+                  </div>
+                  <div className="sm:col-span-2">
                     <p className={labelClass}>Category Image</p>
                     {category?.category_image
                       ? <img src={imageUrl(category.category_image)} alt={category.category_name} className="h-40 w-56 rounded-xl border border-[#eadff0] object-cover" />
@@ -218,23 +213,6 @@ function CategoryForm({ categoryId, viewOnly, modal = false }) {
                 </div>
               </div>
             </div>
-          </section>
-          <section className={cardClass}>
-            <h2 className="mb-4 text-lg font-bold text-[#3B075B]">Subcategories ({category?.subcategories?.length || 0})</h2>
-            {category?.subcategories?.length ? (
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[600px] text-left text-sm">
-                  <thead className="border-b border-[#eadff0] text-xs uppercase tracking-wide text-[#786485]">
-                    <tr><th className="px-3 py-3">Subcategory Name</th></tr>
-                  </thead>
-                  <tbody>{category.subcategories.map((item) => (
-                    <tr key={item.id} className="border-b border-[#f1eaf4] last:border-0">
-                      <td className="px-3 py-3 font-semibold text-[#321344]">{item.subcategory_name || item.name}</td>
-                    </tr>
-                  ))}</tbody>
-                </table>
-              </div>
-            ) : <p className="text-sm text-[#786485]">No subcategories added.</p>}
           </section>
           <section className={`${cardClass} grid gap-4 sm:grid-cols-2`}>
             <Detail label="Created At" value={formatDate(category?.created_at)} />
@@ -246,34 +224,36 @@ function CategoryForm({ categoryId, viewOnly, modal = false }) {
       ) : (
         <form onSubmit={submit} className="space-y-5">
           <section className={modal ? "space-y-5" : cardClass}>
-            <h2 className="mb-5 text-lg font-bold text-[#3B075B]">Category Information</h2>
-            {categoryId && <div className="mb-4 grid gap-4 sm:grid-cols-2"><Detail label="Category ID" value={category?.id} /><Detail label="Category Code" value={category?.category_code} /></div>}
             <div className="grid gap-4 sm:grid-cols-2">
               <label>
                 <span className={labelClass}>Category Name <span className="text-red-600">*</span></span>
                 <input className={inputClass} value={form.categoryName} placeholder="Enter category name" maxLength={150} onChange={(event) => updateForm("categoryName", event.target.value)} required />
-              </label>
-              {form.subcategories.map((item, index) => (
-                <div key={item.id || index} className={index > 0 ? "sm:col-span-2" : ""}>
-                  <div className="mb-1.5 flex items-center justify-between">
-                    <label htmlFor={`subcategory-name-${item.id || index}`} className={labelClass}>Subcategory Name</label>
-                    {index === 0 && <button type="button" onClick={addSubcategory} title="Add subcategory" aria-label="Add subcategory" className="rounded-md p-0.5 text-[#50066F] hover:bg-[#f8f2fb]"><CirclePlus size={19} /></button>}
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <input id={`subcategory-name-${item.id || index}`} className={inputClass} value={item.name} placeholder="Enter subcategory name" maxLength={150} onChange={(event) => updateSubcategory(index, "name", event.target.value)} />
-                    <button type="button" onClick={() => removeSubcategory(index)} aria-label={`Remove subcategory ${index + 1}`} className="shrink-0 rounded-lg border border-red-200 p-2.5 text-red-600 hover:bg-red-50"><Trash2 size={17} /></button>
-                  </div>
-                </div>
-              ))}
-              <label>
-                <span className={labelClass}>Description</span>
-                <textarea className={`${inputClass} min-h-2 resize-y`} value={form.description} placeholder="Enter category description" maxLength={12000} onChange={(event) => updateForm("description", event.target.value)} />
               </label>
               <label>
                 <span className={labelClass}>Status</span>
                 <select className={inputClass} value={form.status} onChange={(event) => updateForm("status", event.target.value)}>
                   <option>Active</option><option>Inactive</option>
                 </select>
+              </label>
+              <div>
+                <div className="mb-1.5 flex items-center justify-between">
+                  <span className={labelClass}>Subcategories</span>
+                  <button type="button" onClick={addSubcategory} aria-label="Add subcategory" className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-sm font-bold text-[#50066F] hover:bg-[#f4eff7]">
+                    <CirclePlus size={18} /> Add
+                  </button>
+                </div>
+                <div className="space-y-2">
+                  {form.subcategories.map((item, index) => (
+                    <div key={index} className="flex items-center gap-2">
+                      <input className={inputClass} value={item} maxLength={150} placeholder={`Subcategory ${index + 1}`} onChange={(event) => updateSubcategory(index, event.target.value)} />
+                      <button type="button" onClick={() => removeSubcategory(index)} aria-label={`Remove subcategory ${index + 1}`} className="shrink-0 rounded-lg border border-red-200 p-2.5 text-red-600 hover:bg-red-50"><Trash2 size={17} /></button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <label>
+                <span className={labelClass}>Description</span>
+                <textarea className={`${inputClass} min-h-24 resize-y`} value={form.description} placeholder="Enter category description" maxLength={12000} onChange={(event) => updateForm("description", event.target.value)} />
               </label>
               <div className="w-full sm:col-span-2">
                 <span className={labelClass}>Category Image <span className="font-normal text-[#786485]">(JPG, PNG, WEBP · up to 5 MB)</span></span>
@@ -295,14 +275,6 @@ function CategoryForm({ categoryId, viewOnly, modal = false }) {
             </div>
           </section>
 
-          {category && (
-            <section className={modal ? "grid gap-4 border-t border-[#eadff0] pt-4 sm:grid-cols-2" : `${cardClass} grid gap-4 sm:grid-cols-2`}>
-              <Detail label="Created At" value={formatDate(category.created_at)} />
-              <Detail label="Created By" value={userLabel(category.created_by, category.created_by_name)} />
-              <Detail label="Updated At" value={formatDate(category.updated_at)} />
-              <Detail label="Updated By" value={userLabel(category.updated_by, category.updated_by_name)} />
-            </section>
-          )}
           <div className={`flex flex-wrap justify-end gap-3 ${modal ? "rounded-xl border border-[#eadff0] bg-[#f4eff7] p-4" : ""}`}>
             <button type="button" onClick={() => navigate(listPath)} className="rounded-xl border border-[#d9c7e4] px-5 py-2.5 text-sm font-bold text-[#563b65] hover:bg-[#f8f2fb]">Cancel</button>
             <button type="submit" disabled={saving} className="inline-flex items-center gap-2 rounded-xl bg-[#3B075B] px-5 py-2.5 text-sm font-bold text-[#F8E7C2] hover:bg-[#50066F] disabled:cursor-not-allowed disabled:opacity-60">
@@ -374,7 +346,7 @@ function CategoryList() {
   }
 
   async function deleteCategory(category) {
-    if (!window.confirm(`Delete "${category.category_name}"? This also removes its subcategories and image.`)) return;
+    if (!window.confirm(`Delete "${category.category_name}"? This also removes its image.`)) return;
     try {
       await api.delete(`/categories/${category.id}`);
       toast.success("Category deleted.");
@@ -400,7 +372,7 @@ function CategoryList() {
   return (
     <div className="space-y-5 pb-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div><h1 className="text-2xl font-bold text-[#321344]">Categories</h1><p className="mt-1 text-sm text-[#786485]">Manage product categories, images and subcategories.</p></div>
+        <div><h1 className="text-2xl font-bold text-[#321344]">Categories</h1><p className="mt-1 text-sm text-[#786485]">Manage product categories and images.</p></div>
         <button type="button" onClick={() => navigate(`${listPath}/add`)} className="inline-flex items-center gap-2 rounded-xl bg-[#3B075B] px-4 py-2.5 text-sm font-bold text-[#F8E7C2] hover:bg-[#50066F]"><CirclePlus size={17} /> Add Category</button>
       </div>
 
@@ -410,21 +382,23 @@ function CategoryList() {
           <select className={inputClass} value={status} onChange={(event) => { setStatus(event.target.value); setPage(1); }}><option value="">All statuses</option><option>Active</option><option>Inactive</option></select>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[920px] text-left text-sm">
+          <table className="w-full min-w-[720px] text-left text-sm">
             <thead className="border-b border-[#eadff0] bg-[#fbf8fc] text-xs uppercase tracking-wide text-[#786485]">
-              <tr><th className="px-3 py-3">Image</th><th className="px-3 py-3">ID / Code</th><th className="px-3 py-3">Category Name</th><th className="px-3 py-3">Subcategories</th><th className="px-3 py-3">Created By / At</th><th className="px-3 py-3">Updated By / At</th><th className="px-3 py-3">Status</th><th className="px-3 py-3">Actions</th></tr>
+              <tr><th className="px-3 py-3">Image</th><th className="px-3 py-3">ID / Code</th><th className="px-3 py-3">Category Name</th><th className="px-3 py-3">Subcategories</th><th className="px-3 py-3">Status</th><th className="px-3 py-3">Actions</th></tr>
             </thead>
             <tbody>
-              {loading ? <tr><td colSpan="8" className="px-3 py-10 text-center text-[#786485]">Loading categories…</td></tr>
-                : currentItems.length === 0 ? <tr><td colSpan="8" className="px-3 py-10 text-center text-[#786485]">No categories found.</td></tr>
+              {loading ? <tr><td colSpan="6" className="px-3 py-10 text-center text-[#786485]">Loading categories…</td></tr>
+                : currentItems.length === 0 ? <tr><td colSpan="6" className="px-3 py-10 text-center text-[#786485]">No categories found.</td></tr>
                   : currentItems.map((category) => (
                     <tr key={category.id} className="border-b border-[#f1eaf4] last:border-0 hover:bg-[#fdfbfe]">
                       <td className="px-3 py-3">{category.category_image ? <img src={imageUrl(category.category_image)} alt="" className="h-12 w-14 rounded-lg object-cover" /> : <span className="flex h-12 w-14 items-center justify-center rounded-lg bg-[#f4eff7] text-[#9b87a6]"><ImagePlus size={18} /></span>}</td>
                       <td className="px-3 py-3"><div className="font-bold text-[#321344]">#{category.id}</div><div className="text-xs text-[#786485]">{category.category_code}</div></td>
                       <td className="px-3 py-3 font-semibold text-[#321344]">{category.category_name}</td>
-                      <td className="px-3 py-3">{Number(category.total_subcategories) || 0}</td>
-                      <td className="px-3 py-3"><div>{userLabel(category.created_by, category.created_by_name)}</div><div className="text-xs text-[#897695]">{formatDate(category.created_at)}</div></td>
-                      <td className="px-3 py-3"><div>{userLabel(category.updated_by, category.updated_by_name)}</div><div className="text-xs text-[#897695]">{formatDate(category.updated_at)}</div></td>
+                      <td className="px-3 py-3">
+                        {Array.isArray(category.subcategories) && category.subcategories.length
+                          ? <div className="flex max-w-[220px] flex-wrap gap-1">{category.subcategories.map((item, index) => <span key={`${item}-${index}`} className="rounded-full bg-[#f4eff7] px-2 py-1 text-xs font-semibold text-[#50066F]">{item}</span>)}</div>
+                          : <span className="text-[#897695]">—</span>}
+                      </td>
                       <td className="px-3 py-3"><button type="button" onClick={() => toggleStatus(category)} className={`rounded-full px-2.5 py-1 text-xs font-bold ${category.status === "Active" ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-700"}`}>{category.status}</button></td>
                       <td className="px-3 py-3"><div className="flex items-center gap-1">
                         <button type="button" title="View" onClick={() => navigate(`${listPath}/${category.id}/view`)} className="rounded-lg p-2 text-[#50066F] hover:bg-[#f3eaf7]"><Eye size={17} /></button>

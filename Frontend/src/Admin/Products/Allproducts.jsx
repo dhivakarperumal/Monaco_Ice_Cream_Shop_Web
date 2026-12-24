@@ -17,7 +17,7 @@ function StockBadge({ product }) {
   );
 }
 
-export default function Allproducts() {
+export default function Allproducts({ basePath = "/admin/products" }) {
   const navigate = useNavigate();
   const [products, setProducts] = useState([]);
   const [masters, setMasters] = useState({ categories: [], flavors: [] });
@@ -108,7 +108,7 @@ export default function Allproducts() {
             <p className="mt-1 text-sm text-white/70">Search, review and manage your ice cream products.</p>
           </div>
         </div>
-        <button onClick={() => navigate("/admin/products/add")} className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#D4A017] px-5 py-3 text-sm font-extrabold text-[#26033D] shadow transition hover:bg-[#FFD76A]">
+        <button onClick={() => navigate(`${basePath}/add`)} className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#D4A017] px-5 py-3 text-sm font-extrabold text-[#26033D] shadow transition hover:bg-[#FFD76A]">
           <CirclePlus size={18} /> Add product
         </button>
       </header>
@@ -171,8 +171,8 @@ export default function Allproducts() {
                         <td className="px-4 py-3"><button onClick={() => toggleStatus(product)} className={`rounded-full px-3 py-1 text-xs font-bold ${product.status === "Active" ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-600"}`}>{product.status}</button></td>
                         <td className="px-4 py-3">
                           <div className="flex items-center gap-1">
-                            <button onClick={() => navigate(`/admin/products/view/${product.id}`)} title="View product" className="rounded-lg p-2 text-[#50066F] hover:bg-[#50066F]/10"><Eye size={16} /></button>
-                            <button onClick={() => navigate(`/admin/products/add/${product.id}`)} title="Edit product" className="rounded-lg p-2 text-[#8A5A00] hover:bg-[#D4A017]/15"><Pencil size={16} /></button>
+                            <button onClick={() => navigate(`${basePath}/view/${product.id}`)} title="View product" className="rounded-lg p-2 text-[#50066F] hover:bg-[#50066F]/10"><Eye size={16} /></button>
+                            <button onClick={() => navigate(`${basePath}/add/${product.id}`)} title="Edit product" className="rounded-lg p-2 text-[#8A5A00] hover:bg-[#D4A017]/15"><Pencil size={16} /></button>
                             <button onClick={() => deleteProduct(product)} title="Delete product" className="rounded-lg p-2 text-red-600 hover:bg-red-50"><Trash2 size={16} /></button>
                           </div>
                         </td>
