@@ -33,6 +33,25 @@ async function ensureColumn(database, tableName, columnName, definition) {
   if (!rows.length) await database.query(`ALTER TABLE ${tableName} ADD COLUMN ${columnName} ${definition}`);
 }
 
+async function removeObsoleteAuditColumns(database) {
+  const obsoleteColumns = [
+    "created_by_user_id",
+    "updated_by_user_id",
+    "created_by_uuid",
+    "updated_by_uuid",
+  ];
+  for (const columnName of obsoleteColumns) {
+    const [rows] = await database.execute(
+      `SELECT 1 FROM information_schema.columns
+       WHERE table_schema = DATABASE() AND table_name = 'ice_branches' AND column_name = ?`,
+      [columnName],
+    );
+    if (rows.length) {
+      await database.query(`ALTER TABLE ice_branches DROP COLUMN ${columnName}`);
+    }
+  }
+}
+
 export async function initializeBranchSchema() {
   const database = getDatabase();
   await database.query(`
@@ -74,6 +93,9 @@ export async function initializeBranchSchema() {
       KEY idx_ice_branches_approval (approval_status)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   `);
+  await removeObsoleteAuditColumns(database);
+  await ensureColumn(database, "ice_branches", "created_by", "BIGINT UNSIGNED NULL");
+  await ensureColumn(database, "ice_branches", "updated_by", "BIGINT UNSIGNED NULL");
   await ensureColumn(database, "users", "branch_id", "BIGINT UNSIGNED NULL");
   await fs.mkdir(branchUploadDirectory, { recursive: true });
 }
@@ -126,8 +148,6 @@ function fetchBranchRow(row) {
   if (!row) return null;
   return {
     ...row,
-    created_by_user_id: row.created_by,
-    updated_by_user_id: row.updated_by,
     shop_name: row.shop_name,
     shop_code: row.branch_code,
     owner_name: row.owner_name,
@@ -237,10 +257,11 @@ export async function createBranch(body, file, user) {
 
     if (ownerUsername && password && email) {
       const passwordHash = await bcrypt.hash(password, BCRYPT_ROUNDS);
+      const branchUserUuid = crypto.randomUUID();
       await connection.execute(
-        `INSERT INTO users (username, name, email, phone, address, password_hash, role, status, branch_id)
-         VALUES (?, ?, ?, ?, ?, ?, 'admin', 'inactive', ?)`,
-        [ownerUsername, data.ownerName, email, phone, data.address, passwordHash, result.insertId],
+        `INSERT INTO users (user_uuid, username, name, email, phone, address, password_hash, role, status, branch_id)
+         VALUES (?, ?, ?, ?, ?, ?, ?, 'admin', 'inactive', ?)`,
+        [branchUserUuid, ownerUsername, data.ownerName, email, phone, data.address, passwordHash, result.insertId],
       );
     }
     await connection.commit();

@@ -43,6 +43,7 @@ function parseNotificationPreferences(raw) {
 function toProfileUser(row) {
   return {
     id: row.id,
+    user_uuid: row.user_uuid,
     user_id: row.id,
     username: row.username,
     name: row.name || row.username,
@@ -89,7 +90,7 @@ async function removeProfileImageFile(imagePath) {
 }
 
 const PROFILE_COLUMNS = `
-  id, username, name, email, phone, address, profile_image,
+  id, user_uuid, username, name, email, phone, address, profile_image,
   role, status, notification_preferences, created_at, updated_at
 `;
 
