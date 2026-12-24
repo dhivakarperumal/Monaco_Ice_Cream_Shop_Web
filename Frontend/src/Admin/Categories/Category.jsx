@@ -29,7 +29,7 @@ function formatDate(value) {
   return value ? new Date(value).toLocaleString("en-IN") : "—";
 }
 
-function CategoryForm({ categoryId, viewOnly, modal = false }) {
+function CategoryForm({ categoryId, viewOnly, modal = false, onClose }) {
   const navigate = useNavigate();
   const [form, setForm] = useState(initialForm);
   const [loading, setLoading] = useState(Boolean(categoryId));
@@ -176,9 +176,16 @@ function CategoryForm({ categoryId, viewOnly, modal = false }) {
           {!modal && <p className="mt-1 text-sm text-[#786485]">Manage category information.</p>}
         </div>
         {viewOnly ? (
-          <button type="button" onClick={() => navigate(`${listPath}/${categoryId}/edit`)} className="inline-flex items-center gap-2 rounded-xl bg-[#3B075B] px-4 py-2.5 text-sm font-bold text-[#F8E7C2] hover:bg-[#50066F]">
-            <Pencil size={16} /> Edit Category
-          </button>
+          <div className="flex items-center gap-2">
+            <button type="button" onClick={() => navigate(`${listPath}/${categoryId}/edit`)} className="inline-flex items-center gap-2 rounded-xl bg-[#3B075B] px-4 py-2.5 text-sm font-bold text-[#F8E7C2] hover:bg-[#50066F]">
+              <Pencil size={16} /> Edit Category
+            </button>
+            {modal && (
+              <button type="button" onClick={onClose || (() => navigate(listPath))} aria-label="Close category details" className="rounded-lg border border-[#eadff0]/50 p-2 text-[#F8E7C2] hover:bg-white/10">
+                <X size={19} />
+              </button>
+            )}
+          </div>
         ) : modal ? (
           <button type="button" onClick={() => navigate(listPath)} aria-label="Close category form" className="rounded-lg border border-[#eadff0]/50 p-2 text-[#F8E7C2] hover:bg-white/10">
             <X size={19} />
@@ -303,6 +310,7 @@ function Detail({ label, value, wide = false }) {
 function CategoryList() {
   const navigate = useNavigate();
   const [categories, setCategories] = useState([]);
+  const [viewId, setViewId] = useState(null);
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
   const [page, setPage] = useState(1);
@@ -370,7 +378,8 @@ function CategoryList() {
   }
 
   return (
-    <div className="space-y-5 pb-8">
+    <>
+      <div className="space-y-5 pb-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div><h1 className="text-2xl font-bold text-[#321344]">Categories</h1><p className="mt-1 text-sm text-[#786485]">Manage product categories and images.</p></div>
         <button type="button" onClick={() => navigate(`${listPath}/add`)} className="inline-flex items-center gap-2 rounded-xl bg-[#3B075B] px-4 py-2.5 text-sm font-bold text-[#F8E7C2] hover:bg-[#50066F]"><CirclePlus size={17} /> Add Category</button>
@@ -401,7 +410,7 @@ function CategoryList() {
                       </td>
                       <td className="px-3 py-3"><button type="button" onClick={() => toggleStatus(category)} className={`rounded-full px-2.5 py-1 text-xs font-bold ${category.status === "Active" ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-700"}`}>{category.status}</button></td>
                       <td className="px-3 py-3"><div className="flex items-center gap-1">
-                        <button type="button" title="View" onClick={() => navigate(`${listPath}/${category.id}/view`)} className="rounded-lg p-2 text-[#50066F] hover:bg-[#f3eaf7]"><Eye size={17} /></button>
+                        <button type="button" title="View" onClick={() => setViewId(category.id)} className="rounded-lg p-2 text-[#50066F] hover:bg-[#f3eaf7]"><Eye size={17} /></button>
                         <button type="button" title="Edit" onClick={() => navigate(`${listPath}/${category.id}/edit`)} className="rounded-lg p-2 text-[#50066F] hover:bg-[#f3eaf7]"><Pencil size={17} /></button>
                         <button type="button" title="Delete" onClick={() => deleteCategory(category)} className="rounded-lg p-2 text-red-600 hover:bg-red-50"><Trash2 size={17} /></button>
                       </div></td>
@@ -419,14 +428,23 @@ function CategoryList() {
           </div>
         </div>
       </section>
-    </div>
+      </div>
+      {viewId && <CategoryForm categoryId={viewId} viewOnly modal onClose={() => setViewId(null)} />}
+    </>
   );
 }
 
 export default function Category() {
   const { id, action } = useParams();
   if (!id && !action) return <CategoryList />;
-  if (action === "view") return <CategoryForm categoryId={id} viewOnly />;
+  if (action === "view") {
+    return (
+      <>
+        <CategoryList />
+        <CategoryForm categoryId={id} viewOnly modal onClose={() => window.history.back()} />
+      </>
+    );
+  }
   return (
     <>
       <CategoryList />

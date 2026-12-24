@@ -148,6 +148,366 @@
     color: var(--color-accent);
   }
 
+  /* Admin Sidebar — Royal Purple & Monaco Gold */
+  .admin-sidebar-shell {
+    background: linear-gradient(
+      180deg,
+      var(--color-primary) 0%,
+      color-mix(in srgb, var(--color-primary) 38%, var(--color-primary-dark)) 48%,
+      color-mix(in srgb, var(--color-primary-dark) 82%, black) 100%
+    );
+    border-color: color-mix(in srgb, var(--color-accent) 24%, transparent);
+    box-shadow: 12px 0 40px color-mix(in srgb, var(--color-primary-dark) 30%, transparent);
+  }
+
+  .admin-sidebar-glow-top {
+    background: radial-gradient(
+      circle at 18% 0%,
+      color-mix(in srgb, var(--color-accent-light) 20%, transparent),
+      color-mix(in srgb, var(--color-accent) 5%, transparent) 46%,
+      transparent 74%
+    );
+  }
+
+  .admin-sidebar-glow-bottom {
+    background: radial-gradient(
+      circle at 50% 100%,
+      color-mix(in srgb, var(--color-primary-light) 32%, transparent),
+      transparent 72%
+    );
+  }
+
+  .admin-sidebar-header {
+    background: linear-gradient(
+      140deg,
+      color-mix(in srgb, var(--color-accent-light) 11%, transparent) 0%,
+      color-mix(in srgb, var(--color-text) 3%, transparent) 42%,
+      color-mix(in srgb, var(--color-primary-dark) 48%, transparent) 100%
+    );
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, var(--color-accent-light) 18%, transparent),
+      0 10px 26px color-mix(in srgb, black 18%, transparent);
+  }
+
+  .admin-sidebar-header-divider {
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      color-mix(in srgb, var(--color-accent-light) 62%, transparent) 24%,
+      color-mix(in srgb, var(--color-accent) 42%, transparent) 68%,
+      transparent 100%
+    );
+  }
+
+  .admin-sidebar-logo-aura {
+    background: radial-gradient(
+      circle,
+      color-mix(in srgb, var(--color-accent-light) 38%, transparent) 0%,
+      color-mix(in srgb, var(--color-accent) 12%, transparent) 48%,
+      transparent 74%
+    );
+  }
+
+  .admin-sidebar-logo-ring {
+    background: linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--color-accent-light) 95%, white) 0%,
+      var(--color-accent) 46%,
+      var(--color-accent-dark) 100%
+    );
+    box-shadow:
+      0 10px 26px color-mix(in srgb, black 45%, transparent),
+      0 0 22px color-mix(in srgb, var(--color-accent) 30%, transparent),
+      inset 0 1px 1px color-mix(in srgb, white 55%, transparent);
+  }
+
+  .group:hover .admin-sidebar-logo-ring {
+    box-shadow:
+      0 12px 30px color-mix(in srgb, black 50%, transparent),
+      0 0 28px color-mix(in srgb, var(--color-accent-light) 44%, transparent),
+      inset 0 1px 1px color-mix(in srgb, white 70%, transparent);
+  }
+
+  .admin-sidebar-logo {
+    background: var(--color-primary-dark);
+  }
+
+  .admin-sidebar-brand-sheen {
+    background: radial-gradient(
+      circle at 92% 18%,
+      color-mix(in srgb, var(--color-accent-light) 16%, transparent) 0%,
+      transparent 56%
+    );
+  }
+
+  .admin-sidebar-crest-ring {
+    border-color: color-mix(in srgb, var(--color-accent-light) 12%, transparent);
+  }
+
+  .admin-sidebar-brand-title {
+    color: white;
+    font-size: 1.32rem;
+    font-weight: 900;
+    letter-spacing: -0.025em;
+    line-height: 1.05;
+    text-shadow: 0 2px 10px color-mix(in srgb, black 28%, transparent);
+  }
+
+  .admin-sidebar-brand-gold {
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--color-accent-light) 80%, white) 0%,
+      var(--color-accent-light) 46%,
+      var(--color-accent) 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 2px 8px color-mix(in srgb, var(--color-accent) 26%, transparent));
+  }
+
+  .admin-sidebar-brand-subtitle {
+    color: color-mix(in srgb, var(--color-text) 78%, transparent);
+  }
+
+  .admin-sidebar-brand-badge {
+    border-color: color-mix(in srgb, var(--color-accent-light) 32%, transparent);
+    background: linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--color-accent) 20%, transparent),
+      color-mix(in srgb, var(--color-accent-light) 8%, transparent)
+    );
+    color: var(--color-accent-light);
+    box-shadow: inset 0 1px 0 color-mix(in srgb, white 12%, transparent);
+  }
+
+  .admin-sidebar-brand-dot {
+    background: var(--color-accent-light);
+    box-shadow: 0 0 6px color-mix(in srgb, var(--color-accent-light) 90%, transparent);
+  }
+
+  .admin-sidebar-collapse {
+    background: var(--color-primary-dark);
+    border-color: color-mix(in srgb, var(--color-accent) 42%, transparent);
+    color: var(--color-accent-light);
+    box-shadow: 0 6px 18px color-mix(in srgb, black 38%, transparent);
+  }
+
+  .admin-sidebar-collapse:hover {
+    background: var(--color-secondary);
+    border-color: var(--color-accent-light);
+    box-shadow:
+      0 8px 20px color-mix(in srgb, black 42%, transparent),
+      0 0 14px color-mix(in srgb, var(--color-accent) 35%, transparent);
+  }
+
+  .admin-sidebar-section-label {
+    color: color-mix(in srgb, var(--color-text) 46%, transparent);
+  }
+
+  .admin-sidebar-section-dash {
+    background: color-mix(in srgb, var(--color-accent) 55%, transparent);
+  }
+
+  .admin-nav-link {
+    transition: background-color 220ms ease, border-color 220ms ease, color 220ms ease, transform 220ms ease, box-shadow 220ms ease;
+  }
+
+  .admin-nav-link:focus-visible,
+  .admin-sidebar-control:focus-visible {
+    outline: 2px solid var(--color-accent-light);
+    outline-offset: 2px;
+  }
+
+  .admin-nav-link-active {
+    border-color: color-mix(in srgb, var(--color-accent-light) 70%, var(--color-accent-dark));
+    background: linear-gradient(135deg, var(--color-accent-light) 0%, var(--color-accent) 100%);
+    color: var(--color-primary-dark);
+    box-shadow:
+      0 8px 22px color-mix(in srgb, var(--color-accent) 28%, transparent),
+      inset 0 1px 0 color-mix(in srgb, white 48%, transparent);
+  }
+
+  .admin-nav-link-parent-active {
+    border-color: color-mix(in srgb, var(--color-accent) 36%, transparent);
+    background: linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--color-secondary) 72%, transparent),
+      color-mix(in srgb, var(--color-primary-light) 28%, transparent)
+    );
+    color: var(--color-text);
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-text) 10%, transparent);
+  }
+
+  @media (min-width: 1024px) {
+    .admin-nav-link-parent-active-collapsed {
+      border-color: color-mix(in srgb, var(--color-accent-light) 70%, var(--color-accent-dark));
+      background: linear-gradient(135deg, var(--color-accent-light) 0%, var(--color-accent) 100%);
+      color: var(--color-primary-dark);
+      box-shadow:
+        0 8px 22px color-mix(in srgb, var(--color-accent) 28%, transparent),
+        inset 0 1px 0 color-mix(in srgb, white 48%, transparent);
+    }
+
+    .admin-nav-link-parent-active-collapsed .admin-nav-icon-parent-active {
+      background: color-mix(in srgb, var(--color-primary-dark) 10%, transparent);
+      border-color: color-mix(in srgb, var(--color-primary-dark) 18%, transparent);
+      color: var(--color-primary-dark);
+    }
+  }
+
+  .admin-nav-link-parent-open {
+    border-color: color-mix(in srgb, var(--color-text) 12%, transparent);
+    background: color-mix(in srgb, var(--color-text) 6%, transparent);
+    color: var(--color-text);
+  }
+
+  .admin-nav-link-idle {
+    border-color: transparent;
+    color: color-mix(in srgb, var(--color-text) 74%, transparent);
+  }
+
+  .admin-nav-link-idle:hover {
+    transform: translateX(0.125rem);
+    border-color: color-mix(in srgb, var(--color-text) 10%, transparent);
+    background: color-mix(in srgb, var(--color-text) 7%, transparent);
+    color: white;
+  }
+
+  .admin-nav-icon-active {
+    background: color-mix(in srgb, var(--color-primary-dark) 10%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-primary-dark) 18%, transparent);
+    color: var(--color-primary-dark);
+  }
+
+  .admin-nav-icon-parent-active {
+    background: color-mix(in srgb, var(--color-accent) 20%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-accent-light) 35%, transparent);
+    color: var(--color-accent-light);
+  }
+
+  .admin-nav-icon-idle {
+    background: color-mix(in srgb, var(--color-text) 5%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-text) 6%, transparent);
+    color: color-mix(in srgb, var(--color-text) 72%, transparent);
+  }
+
+  .admin-nav-link-idle:hover .admin-nav-icon-idle,
+  .admin-nav-link-parent-open .admin-nav-icon-idle {
+    background: color-mix(in srgb, var(--color-accent) 16%, transparent);
+    border-color: color-mix(in srgb, var(--color-accent) 28%, transparent);
+    color: var(--color-accent-light);
+  }
+
+  .admin-nav-indicator {
+    background: var(--color-primary-dark);
+    box-shadow: 0 0 8px color-mix(in srgb, var(--color-primary-dark) 42%, transparent);
+    --tw-ring-color: color-mix(in srgb, var(--color-primary-dark) 18%, transparent);
+  }
+
+  .admin-submenu-rail {
+    border-left-color: color-mix(in srgb, var(--color-accent) 24%, transparent);
+  }
+
+  .admin-submenu-link-active {
+    border-color: color-mix(in srgb, var(--color-accent-light) 65%, var(--color-accent-dark));
+    background: linear-gradient(135deg, var(--color-accent-light) 0%, var(--color-accent) 100%);
+    color: var(--color-primary-dark);
+    box-shadow:
+      0 6px 16px color-mix(in srgb, var(--color-accent) 24%, transparent),
+      inset 0 1px 0 color-mix(in srgb, white 45%, transparent);
+  }
+
+  .admin-submenu-link-idle {
+    border-color: transparent;
+    color: color-mix(in srgb, var(--color-text) 64%, transparent);
+  }
+
+  .admin-submenu-link-idle:hover {
+    border-color: color-mix(in srgb, var(--color-text) 8%, transparent);
+    background: color-mix(in srgb, var(--color-text) 6%, transparent);
+    color: white;
+  }
+
+  .admin-submenu-dot-active {
+    background: var(--color-accent-light);
+    box-shadow: 0 0 8px color-mix(in srgb, var(--color-accent-light) 85%, transparent);
+  }
+
+  .admin-sidebar-footer {
+    background: linear-gradient(
+      180deg,
+      transparent 0%,
+      color-mix(in srgb, black 22%, transparent) 100%
+    );
+  }
+
+  .admin-sidebar-footer-divider {
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      color-mix(in srgb, var(--color-accent) 42%, transparent) 24%,
+      color-mix(in srgb, var(--color-accent-light) 32%, transparent) 72%,
+      transparent 100%
+    );
+  }
+
+  .admin-sidebar-footer-card {
+    border-color: color-mix(in srgb, var(--color-accent) 26%, transparent);
+    background: linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--color-text) 8%, transparent) 0%,
+      color-mix(in srgb, var(--color-primary-dark) 52%, transparent) 100%
+    );
+    box-shadow:
+      0 10px 26px color-mix(in srgb, black 24%, transparent),
+      inset 0 1px 0 color-mix(in srgb, var(--color-accent-light) 14%, transparent);
+  }
+
+  .admin-sidebar-footer-sep {
+    border-color: color-mix(in srgb, var(--color-text) 10%, transparent);
+  }
+
+  .admin-sidebar-footer-action {
+    color: color-mix(in srgb, var(--color-text) 78%, transparent);
+  }
+
+  .admin-sidebar-footer-action:hover {
+    background: color-mix(in srgb, var(--color-accent) 14%, transparent);
+    color: var(--color-accent-light);
+  }
+
+  .admin-sidebar-footer-logout {
+    color: color-mix(in srgb, var(--color-text) 72%, transparent);
+  }
+
+  .admin-sidebar-footer-logout:hover {
+    background: color-mix(in srgb, var(--color-metric-rose-light) 16%, transparent);
+    color: color-mix(in srgb, var(--color-metric-rose-light) 65%, white);
+  }
+
+  .admin-sidebar-avatar {
+    background: linear-gradient(135deg, var(--color-accent-light), var(--color-accent));
+    color: var(--color-primary-dark);
+    box-shadow: 0 4px 12px color-mix(in srgb, black 28%, transparent);
+  }
+
+  .admin-sidebar-avatar-status {
+    border-color: var(--color-primary-dark);
+    background: var(--color-metric-emerald-light);
+    box-shadow: 0 0 6px color-mix(in srgb, var(--color-metric-emerald-light) 65%, transparent);
+  }
+
+  .admin-sidebar-role-badge {
+    border-color: color-mix(in srgb, var(--color-accent-light) 32%, transparent);
+    background: linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--color-accent) 20%, transparent),
+      color-mix(in srgb, var(--color-accent-light) 8%, transparent)
+    );
+    color: var(--color-accent-light);
+  }
+
   .superadmin-brand-title {
     margin-bottom: 0.25rem;
     overflow: hidden;

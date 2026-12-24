@@ -2,10 +2,10 @@ import { useState, useEffect } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard,
-  CarFront,
   IceCreamCone,
   ClipboardList,
   Users,
+  UserRound,
   MessageSquare,
   X,
   ChevronDown,
@@ -18,15 +18,13 @@ import {
   Archive,
   Video,
   Image,
-  CreditCard,
   BarChart3,
   Receipt,
   Wallet,
   Settings,
-  UserCheck,
   LogOut,
-  ExternalLink,
   Tags,
+  Crown,
 } from "lucide-react";
 
 import { useAuth } from "../PrivateRouter/AuthContext";
@@ -63,17 +61,15 @@ const navSections = [
           { path: "/admin/products/category", label: "Categories", icon: Tags },
         ],
       },
-      // { path: "/admin/orders/billing", label: "Booking Payments", icon: CreditCard },
       {
         label: "Staff & Employees",
         icon: Users,
         children: [
           { path: "/admin/drivers", label: "All Employees", icon: List, exact: true },
-          // { path: "/admin/drivers/assigned", label: "Driver Assigned", icon: UserCheck },
-          { path: "/admin/drivers/add", label: "Add New Driver", icon: PlusCircle },
+          { path: "/admin/drivers/add", label: "Add Staff", icon: PlusCircle },
         ],
       },
-      { path: "/admin/users/all", label: "Riders & Customers", icon: Users },
+      { path: "/admin/users/all", label: "Customers", icon: UserRound },
     ],
   },
   {
@@ -91,9 +87,9 @@ const navSections = [
         label: "Marketing & Media",
         icon: Image,
         children: [
-          { path: "/admin/banners", label: "Travel Promotions", icon: Image },
-          { path: "/admin/videos", label: "Fleet Gallery", icon: Video },
-          { path: "/admin/reviews", label: "Ride Reviews", icon: MessageSquare },
+          { path: "/admin/banners", label: "Banners & Promos", icon: Image },
+          { path: "/admin/videos", label: "Video Gallery", icon: Video },
+          { path: "/admin/reviews", label: "Customer Reviews", icon: MessageSquare },
         ],
       },
     ],
@@ -108,6 +104,23 @@ const navSections = [
 
 const allNavItems = navSections.flatMap((section) => section.items);
 
+const pathMatches = (currentPath, targetPath, exact = false) => {
+  if (!targetPath) return false;
+  if (targetPath === "/" || targetPath === "/admin" || exact) {
+    return currentPath === targetPath;
+  }
+  return currentPath === targetPath || currentPath.startsWith(targetPath + "/");
+};
+
+const findActiveGroupLabel = (pathname) => {
+  const activeItem = allNavItems.find(
+    (item) =>
+      item.children &&
+      item.children.some((child) => pathMatches(pathname, child.path, child.exact))
+  );
+  return activeItem ? activeItem.label : null;
+};
+
 /* ================= SIDEBAR ================= */
 const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
   const { user, profileName, role, logout } = useAuth();
@@ -120,6 +133,31 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
     delivery: 0,
     cancelled: 0,
   });
+
+  const [menuState, setMenuState] = useState(() => ({
+    pathname: location.pathname,
+    openMenu: findActiveGroupLabel(location.pathname),
+  }));
+
+  const activeGroupForRoute = findActiveGroupLabel(location.pathname);
+  const openMenu =
+    menuState.pathname === location.pathname
+      ? menuState.openMenu
+      : activeGroupForRoute ?? menuState.openMenu;
+
+  const setOpenMenu = (valueOrUpdater) => {
+    setMenuState((prev) => {
+      const current =
+        prev.pathname === location.pathname
+          ? prev.openMenu
+          : activeGroupForRoute ?? prev.openMenu;
+      const next =
+        typeof valueOrUpdater === "function"
+          ? valueOrUpdater(current)
+          : valueOrUpdater;
+      return { pathname: location.pathname, openMenu: next };
+    });
+  };
 
   /* ================= FETCH ORDER COUNTS ================= */
   useEffect(() => {
@@ -147,7 +185,9 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
 
         setOrderCounts(counts);
       } catch (error) {
-        console.error("Error fetching order counts:", error);
+        if (error?.response?.status !== 404) {
+          console.error("Error fetching order counts:", error);
+        }
       }
     };
 
@@ -159,31 +199,13 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
   /* ================= HELPERS & LOGIC ================= */
   const isActiveRoute = (item) => {
     const currentPath = location.pathname;
-
-    if (item.path === "/" || item.path === "/admin" || item.exact) {
-      return currentPath === item.path;
-    }
-
     if (item.children) {
-      return item.children.some(
-        (child) =>
-          currentPath === child.path || currentPath.startsWith(child.path + "/")
+      return item.children.some((child) =>
+        pathMatches(currentPath, child.path, child.exact)
       );
     }
-
-    if (item.path) {
-      return currentPath === item.path || currentPath.startsWith(item.path + "/");
-    }
-
-    return false;
+    return pathMatches(currentPath, item.path, item.exact);
   };
-
-  const [openMenu, setOpenMenu] = useState(() => {
-    const activeItem = allNavItems.find(
-      (item) => item.children && isActiveRoute(item)
-    );
-    return activeItem ? activeItem.label : null;
-  });
 
   const toggleMenu = (label) => {
     if (collapsed) {
@@ -203,29 +225,37 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
     }
   };
 
-  const getSubBadge = (label) => {
-    if (label === "New Bookings") {
+  const getSubBadge = (label, isActive) => {
+    if (label === "New Orders") {
       return {
         count: orderCounts.new,
-        tone: "bg-[#D4A017]/25 text-[#F8E7C2] border-[#D4A017]/40",
+        tone: isActive
+          ? "bg-[#26033D]/15 text-[#26033D] border-[#26033D]/25"
+          : "bg-[#D4A017]/20 text-[#FFD76A] border-[#D4A017]/35",
       };
     }
-    if (label === "All Bookings") {
+    if (label === "All Orders") {
       return {
         count: orderCounts.all,
-        tone: "bg-white/10 text-white/80 border-white/15",
+        tone: isActive
+          ? "bg-[#26033D]/15 text-[#26033D] border-[#26033D]/25"
+          : "bg-[#F8E7C2]/10 text-[#F8E7C2]/85 border-[#F8E7C2]/15",
       };
     }
-    if (label === "Upcoming Rides") {
+    if (label === "Delivery Orders") {
       return {
         count: orderCounts.delivery,
-        tone: "bg-amber-500/15 text-amber-300 border-amber-400/30",
+        tone: isActive
+          ? "bg-[#26033D]/15 text-[#26033D] border-[#26033D]/25"
+          : "bg-amber-500/15 text-amber-300 border-amber-400/30",
       };
     }
-    if (label === "Cancelled Bookings") {
+    if (label === "Cancelled Orders") {
       return {
         count: orderCounts.cancelled,
-        tone: "bg-rose-500/15 text-rose-300 border-rose-400/30",
+        tone: isActive
+          ? "bg-[#26033D]/15 text-[#26033D] border-[#26033D]/25"
+          : "bg-rose-500/15 text-rose-300 border-rose-400/30",
       };
     }
     return { count: 0, tone: "" };
@@ -234,14 +264,14 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
   const displayName = profileName || "Admin User";
   const displayRole = role
     ? `${role.charAt(0).toUpperCase()}${role.slice(1)}`
-    : "Super Admin";
+    : "Admin";
 
   return (
     <>
       {/* ========== MOBILE OVERLAY ========== */}
       <div
         onClick={onClose}
-        className={`fixed inset-0 z-40 bg-black/60 backdrop-blur-sm lg:hidden transition-opacity duration-300 ${
+        className={`fixed inset-0 z-40 bg-black/55 backdrop-blur-sm lg:hidden transition-opacity duration-300 ${
           isOpen ? "opacity-100 visible" : "opacity-0 invisible"
         }`}
       />
@@ -249,79 +279,133 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
       {/* ========== SIDEBAR ========== */}
       <aside
         className={`
-          fixed top-0 left-0 z-50 h-full
-          bg-gradient-to-b from-[#3B075B] via-[#2B0643] to-[#1B032D]
-          border-r border-white/[0.08]
-          shadow-[8px_0_32px_rgba(0,0,0,0.22)]
+          admin-sidebar-shell
+          fixed top-0 left-0 z-50 h-full border-r
           font-sans flex flex-col transition-all duration-300 ease-in-out
           ${isOpen ? "translate-x-0" : "-translate-x-full"}
           lg:translate-x-0
-          ${collapsed ? "lg:w-20 w-72" : "w-72 lg:w-80"}
+          ${collapsed ? "w-[min(20rem,88vw)] lg:w-20" : "w-[min(20rem,88vw)] lg:w-80"}
         `}
       >
-        {/* Ambient top emerald glow */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-[#D4A017]/15 via-[#D4A017]/[0.04] to-transparent" />
+        {/* Subtle ambient royal gold & plum lighting */}
+        <div className="admin-sidebar-glow-top pointer-events-none absolute inset-x-0 top-0 h-44" />
+        <div className="admin-sidebar-glow-bottom pointer-events-none absolute inset-x-0 bottom-0 h-40" />
 
         {/* ========== BRAND HEADER ========== */}
         <div
-          className={`relative flex items-center border-b border-white/[0.08] h-[72px] shrink-0 transition-all duration-300 ${
-            collapsed ? "lg:justify-center lg:px-3 px-4 justify-between" : "px-4 justify-between"
+          className={`admin-sidebar-header relative flex items-center h-24 shrink-0 overflow-hidden transition-all duration-300 ${
+            collapsed
+              ? "px-4 justify-between lg:justify-center lg:px-0"
+              : "px-5 justify-between"
           }`}
         >
+          {/* Decorative soft sheen & crest rings */}
+          <div className="admin-sidebar-brand-sheen pointer-events-none absolute inset-0" />
+          <div
+            aria-hidden="true"
+            className={`admin-sidebar-crest-ring pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full border ${
+              collapsed ? "lg:hidden" : ""
+            }`}
+          />
+          <div
+            aria-hidden="true"
+            className={`admin-sidebar-crest-ring pointer-events-none absolute -right-5 -top-5 h-24 w-24 rounded-full border ${
+              collapsed ? "lg:hidden" : ""
+            }`}
+          />
+          <Crown
+            aria-hidden="true"
+            className={`pointer-events-none absolute right-4 bottom-2.5 w-11 h-11 text-[#FFD76A]/[0.07] -rotate-12 ${
+              collapsed ? "lg:hidden" : ""
+            }`}
+          />
+
           <NavLink
             to="/admin"
             onClick={() => isOpen && onClose()}
-            className={`flex items-center gap-3 min-w-0 group ${
-              collapsed ? "lg:justify-center" : ""
+            className={`admin-sidebar-control relative z-10 flex items-center gap-3.5 min-w-0 rounded-2xl group ${
+              collapsed ? "lg:justify-center lg:gap-0" : "flex-1 pr-2"
             }`}
           >
-            <div className="relative w-11 h-11 rounded-2xl bg-[#D4A017] border border-[#D4A017] flex items-center justify-center shrink-0 shadow-[0_0_20px_rgba(212,160,23,0.22)] overflow-hidden group-hover:shadow-[0_0_24px_rgba(212,160,23,0.38)] transition-all duration-200">
-              {logoError ? (
-                <CarFront className="w-6 h-6 text-[#3B075B]" />
-              ) : (
-                <img
-                  src="/Images/logo.png"
-                  alt="MIC Monaco Ice Cream logo"
-                  className="w-full h-full object-contain"
-                  onError={() => setLogoError(true)}
-                />
-              )}
+            {/* Layered metallic gold emblem frame */}
+            <div className="relative shrink-0 flex items-center justify-center">
+              <div
+                aria-hidden="true"
+                className={`admin-sidebar-logo-aura pointer-events-none absolute -inset-2.5 rounded-full blur-md transition-opacity duration-300 opacity-85 group-hover:opacity-100 ${
+                  collapsed ? "lg:-inset-1.5" : ""
+                }`}
+              />
+              <div
+                className={`admin-sidebar-logo-ring relative p-[2px] rounded-2xl transition-all duration-300 group-hover:scale-[1.04] ${
+                  collapsed ? "w-14 h-14 lg:w-11 lg:h-11 lg:rounded-xl" : "w-14 h-14"
+                }`}
+              >
+                <div
+                  className={`admin-sidebar-logo w-full h-full flex items-center justify-center overflow-hidden ${
+                    collapsed ? "rounded-[14px] lg:rounded-[10px]" : "rounded-[14px]"
+                  }`}
+                >
+                  {logoError ? (
+                    <IceCreamCone className="w-6 h-6 text-[#FFD76A]" />
+                  ) : (
+                    <img
+                      src="/Images/logo.png"
+                      alt="MIC Monaco Ice Cream logo"
+                      className="w-full h-full object-cover"
+                      onError={() => setLogoError(true)}
+                    />
+                  )}
+                </div>
+              </div>
             </div>
 
-            {!collapsed && (
-              <div className="min-w-0">
-                <p className="text-lg font-black tracking-tight text-white leading-none truncate">
-                  MIC <span className="text-[#D4A017]">Monaco</span>
-                </p>
-                <p className="mt-1 text-[10px] font-bold uppercase tracking-[0.22em] text-[#D4A017]/75 truncate">
-                  Ice Cream Shop · Admin
-                </p>
+            <div className={`min-w-0 flex-1 ${collapsed ? "lg:hidden" : ""}`}>
+              <p className="admin-sidebar-brand-title truncate">
+                MIC <span className="admin-sidebar-brand-gold">Monaco</span>
+              </p>
+              <p className="admin-sidebar-brand-subtitle mt-0.5 text-[11px] font-medium tracking-[0.05em] truncate">
+                Italian Ice Cream Shop
+              </p>
+              <div className="mt-1.5 flex items-center">
+                <span className="admin-sidebar-brand-badge inline-flex items-center gap-1.5 rounded-full border px-2.5 py-[3px] text-[9px] font-bold uppercase tracking-[0.16em] whitespace-nowrap">
+                  <span className="relative flex h-1.5 w-1.5 shrink-0">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#FFD76A] opacity-65" />
+                    <span className="admin-sidebar-brand-dot relative inline-flex h-1.5 w-1.5 rounded-full" />
+                  </span>
+                  <span>Admin Panel</span>
+                </span>
               </div>
-            )}
+            </div>
           </NavLink>
 
           <button
+            type="button"
             onClick={onClose}
             aria-label="Close sidebar"
-            className="p-2 rounded-xl text-white/50 hover:text-white hover:bg-white/10 lg:hidden border border-white/10 transition-colors"
+            className="admin-sidebar-control relative z-10 p-2 rounded-xl text-[#F8E7C2]/65 hover:text-white hover:bg-[#F8E7C2]/10 lg:hidden border border-[#F8E7C2]/15 transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
+
+          {/* Tapered gold bottom hairline divider */}
+          <div
+            aria-hidden="true"
+            className="admin-sidebar-header-divider pointer-events-none absolute inset-x-0 bottom-0 h-px"
+          />
         </div>
 
-        {/* ========== COLLAPSE BUTTON ========== */}
+        {/* ========== COLLAPSE BUTTON (aligned on header divider) ========== */}
         <button
+          type="button"
           onClick={onToggleCollapse}
           aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
           title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
           className="
-            hidden lg:flex absolute -right-3.5 top-1/2 -translate-y-1/2 z-50
-            w-7 h-7 rounded-full
-            bg-[#50066F] border border-white/15
-            shadow-[0_4px_14px_rgba(0,0,0,0.35)]
+            admin-sidebar-collapse admin-sidebar-control
+            hidden lg:flex absolute -right-3.5 top-24 -translate-y-1/2 z-50
+            w-7 h-7 rounded-full border
             items-center justify-center
-            text-white/75 hover:text-[#D4A017] hover:border-[#D4A017]/50 hover:scale-105
-            transition-all duration-200 cursor-pointer
+            hover:scale-105 transition-all duration-200 cursor-pointer
           "
         >
           <ChevronLeft
@@ -332,18 +416,25 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
         </button>
 
         {/* ========== NAVIGATION ========== */}
-        <nav className="flex-1 px-3 py-5 space-y-5 overflow-y-auto hide-scrollbar">
+        <nav
+          aria-label="Admin navigation"
+          className="relative flex-1 px-3.5 py-5 space-y-5 overflow-y-auto hide-scrollbar"
+        >
           {navSections.map((section, sectionIdx) => (
             <div key={section.title} className="space-y-1.5">
               {/* Section Heading */}
-              {!collapsed ? (
-                <p className="px-3 pb-1 text-[10px] font-bold uppercase tracking-[0.2em] text-white/35">
+              <div
+                className={`flex items-center gap-2 px-3 pb-1 ${
+                  collapsed ? "lg:hidden" : ""
+                }`}
+              >
+                <span className="admin-sidebar-section-dash h-[1.5px] w-3 rounded-full shrink-0" />
+                <p className="admin-sidebar-section-label text-[10px] font-bold uppercase tracking-[0.2em]">
                   {section.title}
                 </p>
-              ) : (
-                sectionIdx > 0 && (
-                  <div className="mx-3 my-2 border-t border-white/[0.07]" />
-                )
+              </div>
+              {collapsed && sectionIdx > 0 && (
+                <div className="hidden lg:block mx-auto my-2.5 w-8 border-t border-[#F8E7C2]/12" />
               )}
 
               <div className="space-y-1">
@@ -352,105 +443,139 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
 
                   /* ===== DROPDOWN ITEM ===== */
                   if (item.children) {
-                    const isMenuOpen = !collapsed && openMenu === item.label;
+                    const hasActiveChild = isActiveRoute(item);
+                    const isMenuOpen = openMenu === item.label;
+                    const showGoldParent = hasActiveChild && !isMenuOpen;
+                    const parentStateClass = showGoldParent
+                      ? "admin-nav-link-active"
+                      : isMenuOpen && hasActiveChild
+                        ? collapsed
+                          ? "admin-nav-link-parent-active admin-nav-link-parent-active-collapsed"
+                          : "admin-nav-link-parent-active"
+                        : isMenuOpen
+                          ? "admin-nav-link-parent-open"
+                          : "admin-nav-link-idle";
+
+                    const parentIconClass = showGoldParent
+                      ? "admin-nav-icon-active"
+                      : hasActiveChild
+                        ? "admin-nav-icon-parent-active"
+                        : "admin-nav-icon-idle";
 
                     return (
                       <div key={item.label} className="space-y-1">
                         <button
                           type="button"
                           onClick={() => toggleMenu(item.label)}
+                          aria-expanded={isMenuOpen}
                           title={collapsed ? item.label : undefined}
                           className={`
-                            group relative w-full flex items-center rounded-xl transition-all duration-200 cursor-pointer
-                            ${collapsed ? "lg:justify-center lg:px-0 lg:py-2.5 px-3 py-2.5 gap-3" : "px-3 py-2.5 gap-3"}
-                            ${
-                              isMenuOpen
-                                ? "bg-[#50066F] text-white border border-[#D4A017]/35"
-                                : "text-white/60 hover:bg-white/[0.05] hover:text-white border border-transparent"
-                            }
+                            admin-nav-link group relative w-full flex items-center min-h-[46px] rounded-2xl border cursor-pointer
+                            ${collapsed ? "lg:justify-center lg:px-0 px-3 py-2 gap-3 lg:gap-0" : "px-3 py-2 gap-3"}
+                            ${parentStateClass}
                           `}
                         >
                           <span
-                            className={`relative flex items-center justify-center w-8 h-8 rounded-lg shrink-0 transition-colors ${
-                              isMenuOpen
-                                ? "bg-[#D4A017] text-[#3B075B]"
-                                : "bg-white/[0.04] text-white/60 group-hover:text-white group-hover:bg-white/[0.08]"
-                            }`}
+                            className={`relative flex items-center justify-center w-9 h-9 rounded-xl shrink-0 transition-all duration-200 ${parentIconClass}`}
                           >
-                            <Icon className="w-[17px] h-[17px]" />
+                            <Icon className="w-[18px] h-[18px]" />
                             {collapsed &&
-                              item.label === "Bookings" &&
+                              item.label === "Orders" &&
                               orderCounts.all > 0 && (
-                                <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-[#D4A017] ring-2 ring-[#3B075B]" />
+                                <span className="hidden lg:block absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[#FFD76A] ring-2 ring-[#26033D]" />
                               )}
                           </span>
 
-                          {!collapsed && (
-                            <>
-                              <span className="flex-1 text-left text-[13px] font-semibold tracking-wide truncate">
-                                {item.label}
-                              </span>
+                          <span
+                            className={`flex-1 text-left text-[13.5px] tracking-wide truncate ${
+                              showGoldParent || hasActiveChild
+                                ? "font-bold"
+                                : "font-semibold"
+                            } ${collapsed ? "lg:hidden" : ""}`}
+                          >
+                            {item.label}
+                          </span>
 
-                              {item.label === "Bookings" && orderCounts.all > 0 && (
-                                <span className="px-2 py-0.5 text-[10px] font-bold rounded-full bg-[#D4A017]/20 text-[#F8E7C2] border border-[#D4A017]/30">
-                                  {orderCounts.all}
-                                </span>
-                              )}
-
-                              <ChevronDown
-                                className={`w-4 h-4 text-white/45 transition-transform duration-200 ${
-                                  isMenuOpen ? "rotate-180 text-[#D4A017]" : ""
-                                }`}
-                              />
-                            </>
+                          {item.label === "Orders" && orderCounts.all > 0 && (
+                            <span
+                              className={`px-2 py-0.5 text-[10px] font-bold rounded-full border ${
+                                showGoldParent
+                                  ? "bg-[#26033D]/15 text-[#26033D] border-[#26033D]/25"
+                                  : "bg-[#D4A017]/18 text-[#FFD76A] border-[#D4A017]/35"
+                              } ${collapsed ? "lg:hidden" : ""}`}
+                            >
+                              {orderCounts.all}
+                            </span>
                           )}
+
+                          <ChevronDown
+                            className={`w-4 h-4 shrink-0 transition-transform duration-200 ${
+                              showGoldParent
+                                ? "text-[#26033D]/75"
+                                : isMenuOpen
+                                  ? "rotate-180 text-[#FFD76A]"
+                                  : "text-[#F8E7C2]/45 group-hover:text-[#F8E7C2]/80"
+                            } ${collapsed ? "lg:hidden" : ""}`}
+                          />
                         </button>
 
                         {/* ===== SUB MENU ===== */}
-                        {!collapsed && (
-                          <div
-                            className={`grid transition-all duration-300 ease-in-out ${
-                              isMenuOpen
-                                ? "grid-rows-[1fr] opacity-100"
-                                : "grid-rows-[0fr] opacity-0"
-                            }`}
-                          >
+                        <div
+                          className={`grid transition-all duration-300 ease-in-out ${
+                            collapsed ? "lg:hidden" : ""
+                          } ${
+                            isMenuOpen
+                              ? "grid-rows-[1fr] opacity-100"
+                              : "grid-rows-[0fr] opacity-0"
+                          }`}
+                        >
                             <div className="overflow-hidden">
-                              <div className="ml-6 pl-3 pt-1 pb-1 space-y-1">
+                              <div className="admin-submenu-rail ml-[29px] pl-3.5 py-1 my-0.5 border-l space-y-1">
                                 {item.children.map((sub) => {
                                   const SubIcon = sub.icon;
-                                  const subActive =
-                                    location.pathname === sub.path ||
-                                    (!sub.exact &&
-                                      sub.path !== "/admin" &&
-                                      location.pathname.startsWith(sub.path + "/"));
+                                  const subActive = pathMatches(
+                                    location.pathname,
+                                    sub.path,
+                                    sub.exact
+                                  );
                                   const { count: badgeCount, tone } = getSubBadge(
-                                    sub.label
+                                    sub.label,
+                                    subActive
                                   );
 
                                   return (
                                     <NavLink
                                       key={sub.path}
                                       to={sub.path}
+                                      end={sub.exact}
+                                      aria-current={subActive ? "page" : undefined}
                                       onClick={() => isOpen && onClose()}
                                       className={`
-                                        flex items-center gap-2.5 px-3 py-3.5 rounded-lg text-xs font-medium transition-all duration-150
+                                        admin-nav-link group/sub relative flex items-center gap-2.5 px-3 py-2 rounded-xl border text-[12.5px]
                                         ${
                                           subActive
-                                            ? "bg-[#D4A017] text-[#3B075B] border border-[#D4A017] font-semibold"
-                                            : "text-white/50 hover:text-white hover:bg-white/[0.04] border border-transparent"
+                                            ? "admin-submenu-link-active font-bold"
+                                            : "admin-submenu-link-idle font-medium"
                                         }
                                       `}
                                     >
+                                      {subActive && (
+                                        <span
+                                          aria-hidden="true"
+                                          className="admin-submenu-dot-active absolute -left-[19px] top-1/2 -translate-y-1/2 w-2 h-2 rounded-full ring-2 ring-[#26033D]"
+                                        />
+                                      )}
                                       <SubIcon
-                                        className={`w-3.5 h-3.5 shrink-0 ${
-                                          subActive ? "text-[#3B075B]" : "text-white/40"
+                                        className={`w-3.5 h-3.5 shrink-0 transition-colors ${
+                                          subActive
+                                            ? "text-[#26033D]"
+                                            : "text-[#F8E7C2]/45 group-hover/sub:text-[#FFD76A]"
                                         }`}
                                       />
                                       <span className="flex-1 truncate">{sub.label}</span>
                                       {badgeCount > 0 && (
                                         <span
-                                          className={`px-1.5 py-0.5 text-[10px] font-bold rounded-full border ${tone}`}
+                                          className={`px-1.5 py-0.5 text-[10px] font-bold rounded-full border leading-none ${tone}`}
                                         >
                                           {badgeCount}
                                         </span>
@@ -461,7 +586,6 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
                               </div>
                             </div>
                           </div>
-                        )}
                       </div>
                     );
                   }
@@ -474,39 +598,40 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
                       key={item.path}
                       to={item.path}
                       end={item.exact}
+                      aria-current={isActive ? "page" : undefined}
                       title={collapsed ? item.label : undefined}
                       onClick={() => {
                         setOpenMenu(null);
                         if (isOpen) onClose();
                       }}
                       className={`
-                        group relative flex items-center rounded-xl transition-all duration-200
-                        ${collapsed ? "lg:justify-center lg:px-0 lg:py-2.5 px-3 py-2.5 gap-3" : "px-3 py-2.5 gap-3"}
-                        ${
-                          isActive
-                            ? "bg-[#D4A017] text-[#3B075B] border border-[#D4A017] shadow-sm shadow-[#D4A017]/20"
-                            : "text-white/60 hover:bg-white/[0.05] hover:text-white border border-transparent"
-                        }
+                        admin-nav-link group relative flex items-center min-h-[46px] rounded-2xl border
+                        ${collapsed ? "lg:justify-center lg:px-0 px-3 py-2 gap-3 lg:gap-0" : "px-3 py-2 gap-3"}
+                        ${isActive ? "admin-nav-link-active" : "admin-nav-link-idle"}
                       `}
                     >
-                      {isActive && (
-                        <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 rounded-r-full bg-[#3B075B]" />
-                      )}
-
                       <span
-                        className={`flex items-center justify-center w-8 h-8 rounded-lg shrink-0 transition-colors ${
-                          isActive
-                            ? "bg-[#50066F] text-[#F8E7C2]"
-                            : "bg-white/[0.04] text-white/60 group-hover:text-white group-hover:bg-white/[0.08]"
+                        className={`flex items-center justify-center w-9 h-9 rounded-xl shrink-0 transition-all duration-200 ${
+                          isActive ? "admin-nav-icon-active" : "admin-nav-icon-idle"
                         }`}
                       >
-                        <Icon className="w-[17px] h-[17px]" />
+                        <Icon className="w-[18px] h-[18px]" />
                       </span>
 
-                      {!collapsed && (
-                        <span className="flex-1 text-[13px] font-semibold tracking-wide truncate">
-                          {item.label}
-                        </span>
+                      <span
+                        className={`flex-1 text-[13.5px] tracking-wide truncate ${
+                          isActive ? "font-bold" : "font-semibold"
+                        } ${collapsed ? "lg:hidden" : ""}`}
+                      >
+                        {item.label}
+                      </span>
+                      {isActive && (
+                        <span
+                          aria-hidden="true"
+                          className={`admin-nav-indicator w-2 h-2 rounded-full ring-4 shrink-0 ${
+                            collapsed ? "lg:hidden" : ""
+                          }`}
+                        />
                       )}
                     </NavLink>
                   );
@@ -516,74 +641,85 @@ const Sidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
           ))}
         </nav>
 
-        {/* ========== FOOTER: CUSTOMER SITE & PROFILE ========== */}
-        <div className="px-3 pb-4 pt-3 border-t border-white/[0.08] space-y-2.5 bg-black/20 shrink-0">
-          <NavLink
-            to="/"
-            title={collapsed ? "Customer Site" : undefined}
-            onClick={() => isOpen && onClose()}
-            className={`group flex items-center rounded-xl text-white/65 hover:text-white hover:bg-white/[0.06] border border-white/[0.06] hover:border-white/15 transition-all duration-200 ${
-              collapsed
-                ? "lg:justify-center lg:px-0 lg:py-2.5 px-3 py-2 gap-3"
-                : "px-3 py-2 gap-3"
-            }`}
-          >
-            <span className="flex items-center justify-center w-8 h-8 rounded-lg bg-white/[0.04] text-[#D4A017] shrink-0 group-hover:bg-[#D4A017]/20 transition-colors">
-              <Home className="w-4 h-4" />
-            </span>
-            {!collapsed && (
-              <>
-                <span className="flex-1 text-xs font-semibold tracking-wide truncate">
-                  Customer Site
-                </span>
-                <ExternalLink className="w-3.5 h-3.5 text-white/35 group-hover:text-[#D4A017] transition-colors" />
-              </>
-            )}
-          </NavLink>
-
-          {/* Profile Card */}
+        {/* ========== FOOTER: COMPACT UNIFIED PROFILE & ACTIONS BAR ========== */}
+        <div
+          className={`admin-sidebar-footer relative pb-3 pt-2.5 shrink-0 ${
+            collapsed ? "px-3.5 lg:px-2.5" : "px-3.5"
+          }`}
+        >
+          {/* Tapered gold top hairline divider */}
           <div
-            className={`flex items-center rounded-2xl bg-white/[0.04] border border-white/[0.08] transition-all ${
-              collapsed ? "lg:justify-center lg:p-2 p-2.5 gap-3" : "p-2.5 gap-3"
+            aria-hidden="true"
+            className="admin-sidebar-footer-divider pointer-events-none absolute inset-x-0 top-0 h-px"
+          />
+
+          <div
+            title={collapsed ? `${displayName} · ${displayRole}` : undefined}
+            className={`admin-sidebar-footer-card flex items-center rounded-2xl border ${
+              collapsed
+                ? "px-2.5 py-2 gap-2.5 lg:flex-col lg:p-2 lg:gap-1.5"
+                : "px-2.5 py-2 gap-2.5"
             }`}
           >
-            <div className="relative w-9 h-9 rounded-xl bg-gradient-to-br from-[#50066F] to-[#3B075B] flex items-center justify-center shrink-0 overflow-hidden ring-1 ring-[#D4A017]/30">
-              {user?.profile_image ? (
-                <img
-                  src={resolveMediaUrl(user.profile_image)}
-                  alt={displayName}
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                <span className="font-bold text-white text-sm">
-                  {displayName.charAt(0).toUpperCase()}
-                </span>
-              )}
-              <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[#D4A017] ring-2 ring-[#3B075B]" />
+            {/* Unclipped avatar wrapper so online dot never clips inside corner */}
+            <div className="relative shrink-0">
+              <div className="admin-sidebar-avatar w-9 h-9 rounded-xl flex items-center justify-center overflow-hidden ring-1 ring-[#FFD76A]/50">
+                {user?.profile_image ? (
+                  <img
+                    src={resolveMediaUrl(user.profile_image)}
+                    alt={displayName}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <span className="font-black text-xs">
+                    {displayName.charAt(0).toUpperCase()}
+                  </span>
+                )}
+              </div>
+              <span className="admin-sidebar-avatar-status absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border-2" />
             </div>
 
-            {!collapsed && (
-              <>
-                <div className="overflow-hidden flex-1 min-w-0">
-                  <p className="text-[13px] font-semibold text-white truncate">
-                    {displayName}
-                  </p>
-                  <p className="text-[10px] text-[#D4A017]/80 font-semibold uppercase tracking-wider truncate">
-                    {displayRole}
-                  </p>
-                </div>
+            <div className={`min-w-0 flex-1 ${collapsed ? "lg:hidden" : ""}`}>
+              <p className="text-[13px] font-bold text-white truncate leading-none">
+                {displayName}
+              </p>
+              <span className="admin-sidebar-role-badge mt-1 inline-flex items-center max-w-full rounded-full border px-1.5 py-[1px] text-[8.5px] font-bold uppercase tracking-[0.14em] truncate leading-tight">
+                {displayRole}
+              </span>
+            </div>
 
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  title="Sign out"
-                  aria-label="Sign out"
-                  className="p-2 rounded-lg text-white/45 hover:text-rose-400 hover:bg-rose-500/10 transition-colors cursor-pointer"
-                >
-                  <LogOut className="w-4 h-4" />
-                </button>
-              </>
-            )}
+            {/* Compact inline action buttons */}
+            <div
+              className={`admin-sidebar-footer-sep flex items-center shrink-0 gap-1 ${
+                collapsed
+                  ? "pl-2 border-l lg:pl-0 lg:pt-1.5 lg:border-l-0 lg:border-t lg:flex-col"
+                  : "pl-2 border-l"
+              }`}
+            >
+              <NavLink
+                to="/"
+                title="Customer Site"
+                aria-label="Customer Site"
+                onClick={() => isOpen && onClose()}
+                className={`admin-sidebar-footer-action admin-sidebar-control flex items-center justify-center rounded-xl transition-all duration-200 ${
+                  collapsed ? "w-8 h-8 lg:w-7 lg:h-7 lg:rounded-lg" : "w-8 h-8"
+                }`}
+              >
+                <Home className="w-4 h-4 text-[#FFD76A]" />
+              </NavLink>
+
+              <button
+                type="button"
+                onClick={handleLogout}
+                title="Sign out"
+                aria-label="Sign out"
+                className={`admin-sidebar-footer-logout admin-sidebar-control flex items-center justify-center rounded-xl transition-all duration-200 cursor-pointer ${
+                  collapsed ? "w-8 h-8 lg:w-7 lg:h-7 lg:rounded-lg" : "w-8 h-8"
+                }`}
+              >
+                <LogOut className="w-4 h-4" />
+              </button>
+            </div>
           </div>
         </div>
       </aside>
