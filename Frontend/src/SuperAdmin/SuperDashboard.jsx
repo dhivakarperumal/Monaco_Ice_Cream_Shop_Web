@@ -228,62 +228,102 @@ const DEMO_DASHBOARD_ANALYTICS = {
   ]
 };
 
+const DASHBOARD_THEME_VARS = {
+  primary: "--color-primary",
+  primaryLight: "--color-primary-light",
+  primaryDark: "--color-primary-dark",
+  secondary: "--color-secondary",
+  accent: "--color-accent",
+  accentLight: "--color-accent-light",
+  accentDark: "--color-accent-dark",
+  background: "--color-background",
+  surface: "--color-surface",
+  text: "--color-text",
+  border: "--color-border"
+};
+
+function readDashboardTheme() {
+  if (typeof window === "undefined") {
+    return Object.fromEntries(
+      Object.entries(DASHBOARD_THEME_VARS).map(([key, cssVar]) => [key, `var(${cssVar})`])
+    );
+  }
+  const styles = window.getComputedStyle(document.documentElement);
+  return Object.fromEntries(
+    Object.entries(DASHBOARD_THEME_VARS).map(([key, cssVar]) => [key, styles.getPropertyValue(cssVar).trim()])
+  );
+}
+
+function withAlpha(color, alpha) {
+  const value = String(color || "").trim();
+  const hex = value.startsWith("#") ? value.slice(1) : "";
+  if (hex.length === 3 && /^[0-9a-fA-F]{3}$/.test(hex)) {
+    const r = parseInt(hex[0] + hex[0], 16);
+    const g = parseInt(hex[1] + hex[1], 16);
+    const b = parseInt(hex[2] + hex[2], 16);
+    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+  }
+  if (hex.length === 6 && /^[0-9a-fA-F]{6}$/.test(hex)) {
+    const r = parseInt(hex.slice(0, 2), 16);
+    const g = parseInt(hex.slice(2, 4), 16);
+    const b = parseInt(hex.slice(4, 6), 16);
+    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+  }
+  const rgbMatch = value.match(/^rgb\(\s*(\d+),\s*(\d+),\s*(\d+)\s*\)$/i);
+  if (rgbMatch) {
+    return `rgba(${rgbMatch[1]}, ${rgbMatch[2]}, ${rgbMatch[3]}, ${alpha})`;
+  }
+  return `color-mix(in srgb, ${value} ${Math.round(alpha * 100)}%, transparent)`;
+}
+
 const metricTones = {
   forest: {
-    iconBg: "from-[#1AA728] to-emerald-600 shadow-emerald-500/25",
-    glow: "bg-emerald-400",
-    dot: "bg-[#1AA728]",
-    hoverBorder: "hover:border-emerald-300/80",
-    stroke: "#1AA728"
+    iconBg: "superadmin-metric-forest",
+    glow: "superadmin-metric-glow",
+    dot: "superadmin-metric-dot",
+    strokeKey: "primary"
   },
   gold: {
-    iconBg: "from-teal-500 to-emerald-600 shadow-teal-500/25",
-    glow: "bg-teal-400",
-    dot: "bg-teal-500",
-    hoverBorder: "hover:border-teal-300/80",
-    stroke: "#0d9488"
+    iconBg: "superadmin-metric-gold",
+    glow: "superadmin-metric-glow",
+    dot: "superadmin-metric-dot",
+    strokeKey: "accent"
   },
   blue: {
-    iconBg: "from-sky-500 to-blue-600 shadow-sky-500/25",
-    glow: "bg-sky-400",
-    dot: "bg-sky-500",
-    hoverBorder: "hover:border-sky-300/80",
-    stroke: "#0284c7"
+    iconBg: "superadmin-metric-blue",
+    glow: "superadmin-metric-glow",
+    dot: "superadmin-metric-dot",
+    strokeKey: "primaryLight"
   },
   rust: {
-    iconBg: "from-rose-500 to-red-600 shadow-rose-500/25",
-    glow: "bg-rose-400",
-    dot: "bg-rose-500",
-    hoverBorder: "hover:border-rose-300/80",
-    stroke: "#e11d48"
+    iconBg: "superadmin-metric-rust",
+    glow: "superadmin-metric-glow",
+    dot: "superadmin-metric-dot",
+    strokeKey: "accentDark"
   },
   slate: {
-    iconBg: "from-cyan-500 to-teal-600 shadow-cyan-500/25",
-    glow: "bg-cyan-400",
-    dot: "bg-cyan-500",
-    hoverBorder: "hover:border-cyan-300/80",
-    stroke: "#0891b2"
+    iconBg: "superadmin-metric-slate",
+    glow: "superadmin-metric-glow",
+    dot: "superadmin-metric-dot",
+    strokeKey: "secondary"
   },
   indigo: {
-    iconBg: "from-violet-500 to-indigo-600 shadow-violet-500/25",
-    glow: "bg-violet-400",
-    dot: "bg-violet-500",
-    hoverBorder: "hover:border-violet-300/80",
-    stroke: "#7c3aed"
+    iconBg: "superadmin-metric-indigo",
+    glow: "superadmin-metric-glow",
+    dot: "superadmin-metric-dot",
+    strokeKey: "primaryLight"
   },
   teal: {
-    iconBg: "from-amber-500 to-orange-500 shadow-amber-500/25",
-    glow: "bg-amber-400",
-    dot: "bg-amber-500",
-    hoverBorder: "hover:border-amber-300/80",
-    stroke: "#d97706"
+    iconBg: "superadmin-metric-teal",
+    glow: "superadmin-metric-glow",
+    dot: "superadmin-metric-dot",
+    strokeKey: "accentDark"
   },
   burgundy: {
-    iconBg: "from-[#071210] to-[#1AA728] shadow-emerald-900/25",
-    glow: "bg-[#2ADB79]",
-    dot: "bg-[#1AA728]",
-    hoverBorder: "hover:border-emerald-300/80",
-    stroke: "#1AA728"
+    iconBg: "superadmin-metric-burgundy",
+    glow: "superadmin-metric-glow",
+    dot: "superadmin-metric-dot",
+    strokeKey: "accent"
   }
 };
 
@@ -314,42 +354,43 @@ function MiniSparkline({ id, color, trendUp = true }) {
   );
 }
 
-function MetricCard({ id, label, value, fullValue, icon: Icon, change, note, loading, tone = "forest" }) {
+function MetricCard({ id, label, value, fullValue, icon: Icon, change, note, loading, tone = "forest", theme }) {
   const isPositive = change === undefined ? tone !== "rust" && tone !== "teal" : Number(change) >= 0;
   const colors = metricTones[tone] || metricTones.forest;
+  const sparkColor = theme[colors.strokeKey] || theme.primary;
 
   return (
     <article
-      className={`group relative isolate flex min-h-[154px] min-w-0 flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/80 bg-white/80 p-5 backdrop-blur-2xl shadow-[0_8px_28px_rgba(16,41,37,0.06),inset_0_1px_0_rgba(255,255,255,0.95)] transition-all duration-300 hover:-translate-y-1 hover:bg-white hover:shadow-[0_18px_36px_rgba(16,41,37,0.11)] ${colors.hoverBorder}`}
+      className="superadmin-dashboard-card group relative isolate flex min-h-[154px] min-w-0 flex-col justify-between overflow-hidden rounded-2xl border p-5 backdrop-blur-2xl transition-all duration-300 hover:-translate-y-1"
     >
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/70 via-transparent to-transparent" />
+      <div className="superadmin-dashboard-card-sheen pointer-events-none absolute inset-0" />
       <span
         aria-hidden="true"
-        className={`pointer-events-none absolute -right-6 -top-6 h-28 w-28 rounded-full opacity-20 blur-2xl transition-opacity duration-300 group-hover:opacity-35 ${colors.glow}`}
+        className={`pointer-events-none absolute -right-6 -top-6 h-28 w-28 rounded-full opacity-25 blur-2xl transition-opacity duration-300 group-hover:opacity-45 ${colors.glow}`}
       />
 
       <div className="relative flex items-center justify-between gap-2">
         <span
-          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br ${colors.iconBg} text-white shadow-md ring-4 ring-white/80 transition-transform duration-300 group-hover:scale-105`}
+          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ring-4 ring-white/80 transition-transform duration-300 group-hover:scale-105 ${colors.iconBg}`}
         >
           <Icon size={20} strokeWidth={2} />
         </span>
 
         {loading ? (
-          <div className="h-6 w-16 animate-pulse rounded-full bg-slate-200/80" />
+          <div className="superadmin-skeleton h-6 w-16 animate-pulse rounded-full" />
         ) : change !== undefined ? (
           <span
             className={`inline-flex items-center gap-0.5 rounded-full border px-2.5 py-1 text-[11px] font-bold ${
               isPositive
-                ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-700"
-                : "border-rose-500/20 bg-rose-500/10 text-rose-600"
+                ? "superadmin-metric-positive"
+                : "superadmin-metric-negative"
             }`}
           >
             {isPositive ? <ArrowUpRight size={12} /> : <ArrowDownRight size={12} />}
             {formatPercentage(change)}
           </span>
         ) : (
-          <span className="inline-flex max-w-[135px] items-center gap-1.5 truncate rounded-full border border-slate-200/80 bg-slate-50/90 px-2.5 py-1 text-[10px] font-bold text-slate-600">
+          <span className="superadmin-metric-note inline-flex max-w-[135px] items-center gap-1.5 truncate rounded-full border px-2.5 py-1 text-[10px] font-bold">
             <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${colors.dot}`} />
             <span className="truncate">{note}</span>
           </span>
@@ -359,27 +400,27 @@ function MetricCard({ id, label, value, fullValue, icon: Icon, change, note, loa
       <div className="relative mt-4 flex items-end justify-between gap-3">
         <div className="min-w-0">
           {loading ? (
-            <div className="h-8 w-24 animate-pulse rounded-lg bg-slate-200/80" />
+            <div className="superadmin-skeleton h-8 w-24 animate-pulse rounded-lg" />
           ) : (
             <p
               title={fullValue}
-              className="truncate text-2xl font-black leading-none tracking-tight text-slate-900 tabular-nums sm:text-[28px]"
+              className="superadmin-heading truncate text-2xl font-black leading-none tracking-tight tabular-nums sm:text-[28px]"
             >
               {value}
             </p>
           )}
           <div className="mt-2 flex items-center gap-1.5">
             <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${colors.dot}`} />
-            <p className="truncate text-xs font-bold text-slate-600">{label}</p>
+            <p className="superadmin-text-muted truncate text-xs font-bold">{label}</p>
           </div>
         </div>
 
-        <MiniSparkline id={id} color={colors.stroke} trendUp={isPositive} />
+        <MiniSparkline id={id} color={sparkColor} trendUp={isPositive} />
       </div>
 
-      <div className="relative mt-3 flex items-center justify-between border-t border-slate-900/[0.06] pt-2.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+      <div className="superadmin-divider superadmin-text-subtle relative mt-3 flex items-center justify-between border-t pt-2.5 text-[10px] font-semibold uppercase tracking-wider">
         <span>{change !== undefined ? "30-day trend" : "Current status"}</span>
-        <span className={change !== undefined ? (isPositive ? "text-emerald-600" : "text-rose-500") : "text-slate-500"}>
+        <span className={change !== undefined ? (isPositive ? "superadmin-trend-positive" : "superadmin-trend-negative") : "superadmin-text-muted"}>
           {change !== undefined ? (isPositive ? "Growing" : "Declining") : "Live sync"}
         </span>
       </div>
@@ -390,14 +431,14 @@ function MetricCard({ id, label, value, fullValue, icon: Icon, change, note, loa
 function Panel({ title, subtitle, action, children, className = "" }) {
   return (
     <section
-      className={`min-w-0 overflow-hidden rounded-3xl border border-slate-200/80 bg-white/95 p-5 shadow-[0_10px_30px_rgba(16,41,37,0.05)] transition-shadow duration-300 hover:shadow-[0_14px_34px_rgba(16,41,37,0.09)] sm:p-6 ${className}`}
+      className={`superadmin-dashboard-panel min-w-0 overflow-hidden rounded-3xl border p-5 transition-all duration-300 sm:p-6 ${className}`}
     >
       <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-start gap-3">
-          <span aria-hidden="true" className="mt-0.5 h-9 w-1.5 shrink-0 rounded-full bg-gradient-to-b from-[#2ADB79] to-[#1AA728]" />
+          <span aria-hidden="true" className="superadmin-panel-bar mt-0.5 h-9 w-1.5 shrink-0 rounded-full" />
           <div>
-            <h2 className="text-base font-extrabold tracking-tight text-slate-900">{title}</h2>
-            {subtitle && <p className="mt-0.5 text-xs text-slate-500">{subtitle}</p>}
+            <h2 className="superadmin-heading text-base font-extrabold tracking-tight">{title}</h2>
+            {subtitle && <p className="superadmin-text-muted mt-0.5 text-xs">{subtitle}</p>}
           </div>
         </div>
         {action}
@@ -409,69 +450,38 @@ function Panel({ title, subtitle, action, children, className = "" }) {
 
 function ChartSkeleton() {
   return (
-    <div role="status" aria-label="Loading chart" className="flex h-64 items-end gap-3 border-b border-l border-slate-100 px-5 pb-2">
+    <div role="status" aria-label="Loading chart" className="superadmin-chart-skeleton flex h-64 items-end gap-3 border-b border-l px-5 pb-2">
       {[38, 57, 44, 71, 50, 82, 63, 90, 58, 76, 49, 68].map((height, index) => (
-        <div key={index} className="flex-1 animate-pulse rounded-t-md bg-slate-100" style={{ height: `${height}%` }} />
+        <div key={index} className="superadmin-skeleton flex-1 animate-pulse rounded-t-md" style={{ height: `${height}%` }} />
       ))}
     </div>
   );
 }
 
-const chartOptions = {
-  responsive: true,
-  maintainAspectRatio: false,
-  plugins: {
-    legend: { display: false },
-    tooltip: {
-      backgroundColor: "#071210",
-      titleColor: "#2ADB79",
-      bodyColor: "#FFFFFF",
-      borderColor: "rgba(42, 219, 121, 0.3)",
-      borderWidth: 1,
-      padding: 12,
-      cornerRadius: 12,
-      displayColors: false
-    }
-  },
-  scales: {
-    x: {
-      border: { display: false },
-      grid: { display: false, drawBorder: false },
-      ticks: { color: "#475569", font: { size: 11, weight: "700" }, maxRotation: 0, autoSkip: true }
-    },
-    y: {
-      beginAtZero: true,
-      border: { display: false, dash: [4, 4] },
-      grid: { color: "#eef2f1", drawBorder: false },
-      ticks: { color: "#64748b", font: { size: 11, weight: "600" }, precision: 0 }
-    }
-  }
-};
-
 function StatusBadge({ status }) {
   const value = String(status || "pending").toLowerCase();
   const classes = {
-    approved: "border-emerald-200 bg-emerald-50 text-emerald-800",
-    pending: "border-amber-200 bg-amber-50 text-amber-800",
-    rejected: "border-rose-200 bg-rose-50 text-rose-800",
-    paid: "border-emerald-200 bg-emerald-50 text-emerald-800",
-    refunded: "border-slate-200 bg-slate-100 text-slate-700",
-    failed: "border-rose-200 bg-rose-50 text-rose-800",
-    unpaid: "border-amber-200 bg-amber-50 text-amber-800"
+    approved: "superadmin-status-approved",
+    pending: "superadmin-status-pending",
+    rejected: "superadmin-status-rejected",
+    paid: "superadmin-status-paid",
+    refunded: "superadmin-status-refunded",
+    failed: "superadmin-status-failed",
+    unpaid: "superadmin-status-unpaid"
   };
   const dotClasses = {
-    approved: "bg-emerald-500",
-    pending: "bg-amber-500",
-    rejected: "bg-rose-500",
-    paid: "bg-emerald-500",
-    refunded: "bg-slate-500",
-    failed: "bg-rose-500",
-    unpaid: "bg-amber-500"
+    approved: "superadmin-status-dot-approved",
+    pending: "superadmin-status-dot-pending",
+    rejected: "superadmin-status-dot-rejected",
+    paid: "superadmin-status-dot-paid",
+    refunded: "superadmin-status-dot-refunded",
+    failed: "superadmin-status-dot-failed",
+    unpaid: "superadmin-status-dot-unpaid"
   };
 
   return (
-    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-[11px] font-semibold capitalize ${classes[value] || "border-slate-200 bg-slate-50 text-slate-700"}`}>
-      <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${dotClasses[value] || "bg-slate-400"}`} />
+    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-[11px] font-semibold capitalize ${classes[value] || "superadmin-status-neutral"}`}>
+      <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${dotClasses[value] || "superadmin-status-dot-neutral"}`} />
       {value}
     </span>
   );
@@ -481,8 +491,8 @@ function TableLoadingRows({ columns }) {
   return Array.from({ length: 4 }, (_, index) => (
     <tr key={index} aria-hidden="true">
       {Array.from({ length: columns }, (_, columnIndex) => (
-        <td key={columnIndex} className="border-b border-slate-100 px-3 py-4">
-          <div className="h-3 w-20 animate-pulse rounded bg-slate-100" />
+        <td key={columnIndex} className="superadmin-divider border-b px-3 py-4">
+          <div className="superadmin-skeleton h-3 w-20 animate-pulse rounded" />
         </td>
       ))}
     </tr>
@@ -548,6 +558,39 @@ export default function SuperDashboard() {
     };
   }, [fetchDashboard]);
 
+  const theme = useMemo(() => readDashboardTheme(), []);
+
+  const chartOptions = useMemo(() => ({
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        backgroundColor: theme.primaryDark,
+        titleColor: theme.accentLight,
+        bodyColor: theme.text,
+        borderColor: withAlpha(theme.accent, 0.4),
+        borderWidth: 1,
+        padding: 12,
+        cornerRadius: 12,
+        displayColors: false
+      }
+    },
+    scales: {
+      x: {
+        border: { display: false },
+        grid: { display: false, drawBorder: false },
+        ticks: { color: withAlpha(theme.primaryDark, 0.8), font: { size: 11, weight: "700" }, maxRotation: 0, autoSkip: true }
+      },
+      y: {
+        beginAtZero: true,
+        border: { display: false, dash: [4, 4] },
+        grid: { color: withAlpha(theme.primary, 0.08), drawBorder: false },
+        ticks: { color: withAlpha(theme.primaryDark, 0.62), font: { size: 11, weight: "600" }, precision: 0 }
+      }
+    }
+  }), [theme]);
+
   const recentShops = Array.isArray(analytics?.recentShops) ? analytics.recentShops : EMPTY_RECENT_SHOPS;
   const monthlyRevenueItems = useMemo(
     () => (Array.isArray(analytics?.monthlyRevenue) ? analytics.monthlyRevenue : []),
@@ -569,50 +612,50 @@ export default function SuperDashboard() {
       data: monthlyRevenueItems.map((item) => Number(item.revenue) || 0),
       backgroundColor: monthlyRevenueItems.map((item) => {
         const val = Number(item.revenue) || 0;
-        return val > 0 && val === peakMonthlyRevenue ? "#1AA728" : "#0F766E";
+        return val > 0 && val === peakMonthlyRevenue ? theme.accent : theme.primary;
       }),
-      hoverBackgroundColor: "#2ADB79",
+      hoverBackgroundColor: theme.accentLight,
       borderRadius: 10,
       borderSkipped: false,
       maxBarThickness: 34,
       categoryPercentage: 0.68,
       barPercentage: 0.78
     }]
-  }), [monthlyRevenueItems, peakMonthlyRevenue]);
+  }), [monthlyRevenueItems, peakMonthlyRevenue, theme]);
 
   const registrationChartData = useMemo(() => ({
     labels: (analytics?.shopRegistrations || []).map((item) => item.label),
     datasets: [{
       label: "Fleet agencies",
       data: (analytics?.shopRegistrations || []).map((item) => item.registrations),
-      borderColor: "#1AA728",
-      backgroundColor: "rgba(26, 167, 40, 0.14)",
-      pointBackgroundColor: "#1AA728",
-      pointBorderColor: "#ffffff",
+      borderColor: theme.primaryLight,
+      backgroundColor: withAlpha(theme.primaryLight, 0.14),
+      pointBackgroundColor: theme.accent,
+      pointBorderColor: theme.text,
       pointBorderWidth: 2,
       fill: true,
       tension: 0.36,
       pointRadius: 4,
       pointHoverRadius: 6
     }]
-  }), [analytics?.shopRegistrations]);
+  }), [analytics?.shopRegistrations, theme]);
 
   const subscriptionChartData = useMemo(() => ({
     labels: (analytics?.subscriptionGrowth || []).map((item) => item.label),
     datasets: [{
       label: "Subscriptions",
       data: (analytics?.subscriptionGrowth || []).map((item) => item.subscriptions),
-      borderColor: "#0ea5e9",
-      backgroundColor: "rgba(14, 165, 233, 0.12)",
-      pointBackgroundColor: "#0ea5e9",
-      pointBorderColor: "#ffffff",
+      borderColor: theme.accentDark,
+      backgroundColor: withAlpha(theme.accent, 0.18),
+      pointBackgroundColor: theme.primary,
+      pointBorderColor: theme.accentLight,
       pointBorderWidth: 2,
       fill: true,
       tension: 0.36,
       pointRadius: 4,
       pointHoverRadius: 6
     }]
-  }), [analytics?.subscriptionGrowth]);
+  }), [analytics?.subscriptionGrowth, theme]);
 
   const activeAgencyCount = analytics?.shopStatus?.active || 0;
   const expiredAgencyCount = analytics?.shopStatus?.expired || 0;
@@ -625,12 +668,17 @@ export default function SuperDashboard() {
     labels: ["Active", "Expired"],
     datasets: [{
       data: totalApprovedAgencies > 0 ? [activeAgencyCount, expiredAgencyCount] : [1, 0],
-      backgroundColor: totalApprovedAgencies > 0 ? ["#1AA728", "#CBD5E1"] : ["#e2e8f0", "#f1f5f9"],
+      backgroundColor: totalApprovedAgencies > 0
+        ? [theme.primary, withAlpha(theme.primary, 0.2)]
+        : [withAlpha(theme.primary, 0.14), withAlpha(theme.primary, 0.06)],
+      hoverBackgroundColor: totalApprovedAgencies > 0
+        ? [theme.primaryLight, withAlpha(theme.primary, 0.32)]
+        : [withAlpha(theme.primary, 0.18), withAlpha(theme.primary, 0.08)],
       borderWidth: 2,
       borderColor: "#ffffff",
       hoverOffset: 5
     }]
-  }), [activeAgencyCount, expiredAgencyCount, totalApprovedAgencies]);
+  }), [activeAgencyCount, expiredAgencyCount, totalApprovedAgencies, theme]);
 
   const shopStatusOptions = useMemo(() => ({
     responsive: true,
@@ -640,16 +688,16 @@ export default function SuperDashboard() {
       legend: { display: false },
       tooltip: {
         enabled: totalApprovedAgencies > 0,
-        backgroundColor: "#071210",
-        titleColor: "#2ADB79",
-        bodyColor: "#FFFFFF",
-        borderColor: "rgba(42, 219, 121, 0.3)",
+        backgroundColor: theme.primaryDark,
+        titleColor: theme.accentLight,
+        bodyColor: theme.text,
+        borderColor: withAlpha(theme.accent, 0.4),
         borderWidth: 1,
         padding: 10,
         cornerRadius: 10
       }
     }
-  }), [totalApprovedAgencies]);
+  }), [totalApprovedAgencies, theme]);
 
   const summaryCards = [
     { label: "Total Branches", value: stats?.totalGoldShops, change: stats?.changes?.totalGoldShops, icon: Building2, tone: "forest" },
@@ -704,25 +752,25 @@ export default function SuperDashboard() {
       {/* HERO BANNER */}
       <section
         aria-labelledby="dashboard-welcome-title"
-        className="superadmin-dashboard-hero relative flex min-h-[215px] items-center overflow-hidden rounded-3xl border px-5 py-7 text-white shadow-[0_20px_50px_rgba(38,3,61,0.24)] ring-1 ring-inset ring-white/10 sm:min-h-[245px] sm:px-9"
+        className="superadmin-dashboard-hero relative flex min-h-[215px] items-center overflow-hidden rounded-3xl border px-5 py-7 sm:min-h-[245px] sm:px-9"
       >
         <img
           src="/Images/Adminwelcome.png"
           alt="MIC Monaco Ice Cream welcome banner"
           className="pointer-events-none absolute inset-0 h-full w-full object-cover object-right"
         />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#071210]/95 via-[#071210]/78 to-[#071210]/30" />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#071210]/80 via-transparent to-[#071210]/25" />
+        <div className="superadmin-hero-overlay-x pointer-events-none absolute inset-0" />
+        <div className="superadmin-hero-overlay-y pointer-events-none absolute inset-0" />
 
         <div className="relative z-10 flex w-full flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="max-w-2xl space-y-3">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-2 rounded-full border border-[#2ADB79]/40 bg-[#1AA728]/20 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#2ADB79] backdrop-blur-md">
-                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#2ADB79]" />
+              <span className="superadmin-dashboard-accent-soft inline-flex items-center gap-2 rounded-full border px-3 py-1 text-[10px] font-bold uppercase tracking-wider backdrop-blur-md">
+                <span className="superadmin-dashboard-accent-bg h-1.5 w-1.5 animate-pulse rounded-full" />
                 {isDemo ? "Preview Mode" : "Live Ice Cream Platform"}
               </span>
               {lastUpdated && (
-                <span className="rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[10px] font-semibold text-white/80 backdrop-blur-md">
+                <span className="superadmin-hero-chip rounded-full border px-3 py-1 text-[10px] font-semibold backdrop-blur-md">
                   Synced {lastUpdated.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}
                 </span>
               )}
@@ -734,7 +782,7 @@ export default function SuperDashboard() {
                   void fetchDashboard(true);
                 }}
                 disabled={refreshing}
-                className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-white backdrop-blur-md transition hover:border-[#2ADB79]/50 hover:bg-white/20 disabled:cursor-wait disabled:opacity-60"
+                className="superadmin-hero-secondary-button inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[10px] font-bold uppercase tracking-wider backdrop-blur-md transition disabled:cursor-wait disabled:opacity-60"
               >
                 <RefreshCw size={12} className={refreshing ? "animate-spin" : ""} />
                 Refresh
@@ -743,25 +791,25 @@ export default function SuperDashboard() {
 
             <h2
               id="dashboard-welcome-title"
-              className="text-2xl font-black leading-tight tracking-tight text-white drop-shadow-sm sm:text-4xl"
+              className="superadmin-dashboard-hero-title text-2xl font-black leading-tight tracking-tight drop-shadow-sm sm:text-4xl"
             >
-              MIC <span className="text-[#2ADB79]">Monaco</span> Management
+              MIC <span>Monaco</span> Management
             </h2>
-            <p className="max-w-xl text-xs leading-relaxed text-white/85 sm:text-sm">
+            <p className="superadmin-hero-subtitle max-w-xl text-xs leading-relaxed sm:text-sm">
               Manage ice cream branches, monitor customer activity, control material inventory, and review branch-wise net performance in real time.
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <Link
                 to="/superadmin/agencies"
-                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#1AA728] to-[#2ADB79] px-4 py-2.5 text-xs font-extrabold text-[#071210] shadow-lg shadow-black/20 transition hover:-translate-y-0.5 hover:brightness-105"
+                className="superadmin-dashboard-accent-button inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-extrabold transition hover:-translate-y-0.5"
               >
                 <Building2 size={15} />
                 Manage Branches
               </Link>
               <Link
                 to="/superadmin/revenue-reports"
-                className="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-4 py-2.5 text-xs font-bold text-white backdrop-blur-md transition hover:bg-white/20"
+                className="superadmin-hero-secondary-button inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-xs font-bold backdrop-blur-md transition"
               >
                 <CreditCard size={15} />
                 View Net Report
@@ -769,36 +817,36 @@ export default function SuperDashboard() {
             </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-2.5 rounded-2xl border border-white/15 bg-white/[0.08] p-3.5 backdrop-blur-xl lg:min-w-[330px]">
-            <div className="rounded-xl bg-black/25 p-3">
-              <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#2ADB79]">
-              <Building2 size={13} />
-              <span>Branches</span>
+          <div className="superadmin-hero-stat-group grid grid-cols-3 gap-2.5 rounded-2xl border p-3.5 backdrop-blur-xl lg:min-w-[330px]">
+            <div className="superadmin-hero-stat-card rounded-xl p-3">
+              <div className="superadmin-hero-stat-label flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider">
+                <Building2 size={13} />
+                <span>Branches</span>
               </div>
-              <p className="mt-1.5 text-lg font-black text-white tabular-nums">
+              <p className="superadmin-hero-stat-value mt-1.5 text-lg font-black tabular-nums">
                 {formatCompactCount(stats?.activeGoldShops ?? 0)}
               </p>
-              <p className="text-[10px] text-white/65">Active branches</p>
+              <p className="superadmin-hero-stat-caption text-[10px]">Active branches</p>
             </div>
-            <div className="rounded-xl bg-black/25 p-3">
-              <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-sky-300">
+            <div className="superadmin-hero-stat-card rounded-xl p-3">
+              <div className="superadmin-hero-stat-label-soft flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider">
                 <Navigation size={13} />
                 <span>Stock</span>
               </div>
-              <p className="mt-1.5 text-lg font-black text-white tabular-nums">
+              <p className="superadmin-hero-stat-value mt-1.5 text-lg font-black tabular-nums">
                 {formatCompactCount(stats?.activeSubscriptions ?? 0)}
               </p>
-              <p className="text-[10px] text-white/65">Active materials</p>
+              <p className="superadmin-hero-stat-caption text-[10px]">Active materials</p>
             </div>
-            <div className="rounded-xl bg-black/25 p-3">
-              <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-emerald-300">
+            <div className="superadmin-hero-stat-card rounded-xl p-3">
+              <div className="superadmin-hero-stat-label-accent flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider">
                 <TrendingUp size={13} />
                 <span>Health</span>
               </div>
-              <p className="mt-1.5 text-lg font-black text-white tabular-nums">
+              <p className="superadmin-hero-stat-value mt-1.5 text-lg font-black tabular-nums">
                 {activeAgencyPct}%
               </p>
-              <p className="text-[10px] text-white/65">Active ratio</p>
+              <p className="superadmin-hero-stat-caption text-[10px]">Active ratio</p>
             </div>
           </div>
         </div>
@@ -811,6 +859,7 @@ export default function SuperDashboard() {
             key={card.label}
             id={index}
             {...card}
+            theme={theme}
             value={card.value === undefined
               ? "—"
               : card.currency
@@ -827,46 +876,46 @@ export default function SuperDashboard() {
       </section>
 
       {/* QUICK ACTIONS */}
-      <section aria-labelledby="quick-access-title" className="rounded-3xl border border-slate-200/80 bg-white/95 p-5 shadow-[0_10px_30px_rgba(16,41,37,0.05)] sm:p-6">
+      <section aria-labelledby="quick-access-title" className="superadmin-dashboard-section rounded-3xl border p-5 sm:p-6">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 id="quick-access-title" className="text-xs font-extrabold uppercase tracking-[0.14em] text-slate-700">
+            <h2 id="quick-access-title" className="superadmin-heading text-xs font-extrabold uppercase tracking-[0.14em]">
               Quick Actions &amp; Shortcuts
             </h2>
-            <p className="mt-1 text-xs text-slate-500">One-click access to core fleet platform operations</p>
+            <p className="superadmin-text-muted mt-1 text-xs">One-click access to core fleet platform operations</p>
           </div>
-          <span className="rounded-full border border-emerald-200 bg-[#EAFBEE] px-3 py-1 text-[10px] font-extrabold uppercase tracking-wide text-[#102925]">
+          <span className="superadmin-dashboard-control rounded-full border px-3 py-1 text-[10px] font-extrabold uppercase tracking-wide">
             Super Admin Control
           </span>
         </div>
         <nav aria-label="Dashboard shortcuts" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {[
-            { label: "Branch Management", detail: "Review and manage branches", badge: "Branches", to: "/superadmin/agencies", icon: Building2, color: "from-[#071210] to-[#1AA728]" },
-            { label: "Customer Management", detail: "Manage customer accounts", badge: "Customers", to: "/superadmin/users", icon: Users, color: "from-sky-500 to-blue-600" },
-            { label: "Material Management", detail: "Manage stock and materials", badge: "Inventory", to: "/superadmin/materials", icon: ShieldCheck, color: "from-emerald-600 to-[#1AA728]" },
-            { label: "Branch-wise Net Report", detail: "Review branch performance", badge: "Reports", to: "/superadmin/revenue-reports", icon: CreditCard, color: "from-amber-500 to-orange-500" }
+            { label: "Branch Management", detail: "Review and manage branches", badge: "Branches", to: "/superadmin/agencies", icon: Building2, color: "superadmin-metric-forest" },
+            { label: "Customer Management", detail: "Manage customer accounts", badge: "Customers", to: "/superadmin/users", icon: Users, color: "superadmin-metric-blue" },
+            { label: "Material Management", detail: "Manage stock and materials", badge: "Inventory", to: "/superadmin/materials", icon: ShieldCheck, color: "superadmin-metric-gold" },
+            { label: "Branch-wise Net Report", detail: "Review branch performance", badge: "Reports", to: "/superadmin/revenue-reports", icon: CreditCard, color: "superadmin-metric-teal" }
           ].map(({ label, detail, badge, to, icon: Icon, color }) => (
             <Link
               key={label}
               to={to}
-              className="group relative flex min-h-[144px] flex-col justify-between rounded-2xl border border-slate-200/75 bg-gradient-to-br from-slate-50/80 to-white p-4 transition-all duration-200 hover:-translate-y-1 hover:border-[#1AA728]/50 hover:from-white hover:to-[#EAFBEE]/60 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1AA728]"
+              className="superadmin-shortcut-card group relative flex min-h-[144px] flex-col justify-between rounded-2xl border p-4 transition-all duration-200 hover:-translate-y-1"
             >
               <div className="flex items-center justify-between gap-2">
-                <span className={`flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br ${color} text-white shadow-sm transition-transform group-hover:scale-105`}>
+                <span className={`flex h-11 w-11 items-center justify-center rounded-xl transition-transform group-hover:scale-105 ${color}`}>
                   <Icon size={19} strokeWidth={1.9} />
                 </span>
-                <span className="rounded-full border border-slate-200/80 bg-white px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wider text-slate-500 group-hover:border-emerald-200 group-hover:text-[#1AA728]">
+                <span className="superadmin-shortcut-badge rounded-full border px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wider transition-colors">
                   {badge}
                 </span>
               </div>
               <div className="mt-3">
                 <div className="flex items-center justify-between gap-1">
-                  <span className="block text-xs font-extrabold leading-snug text-slate-800 group-hover:text-[#102925] sm:text-sm">
+                  <span className="superadmin-shortcut-title block text-xs font-extrabold leading-snug transition-colors sm:text-sm">
                     {label}
                   </span>
-                  <ArrowUpRight size={14} className="shrink-0 text-slate-300 transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#1AA728]" />
+                  <ArrowUpRight size={14} className="superadmin-shortcut-arrow shrink-0 transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </div>
-                <span className="mt-0.5 block text-[11px] leading-snug text-slate-500">{detail}</span>
+                <span className="superadmin-text-muted mt-0.5 block text-[11px] leading-snug">{detail}</span>
               </div>
             </Link>
           ))}
@@ -879,7 +928,7 @@ export default function SuperDashboard() {
           title="Monthly Revenue"
           subtitle="Collected subscription payments · last 12 months"
           action={
-            <span className="rounded-full border border-emerald-200 bg-[#EAFBEE] px-3 py-1 text-[11px] font-extrabold text-[#102925]">
+            <span className="superadmin-dashboard-badge-accent rounded-full border px-3 py-1 text-[11px] font-extrabold">
               {formatCompactCurrency(totalTwelveMonthRevenue)} total
             </span>
           }
@@ -887,7 +936,7 @@ export default function SuperDashboard() {
           {loading && !analytics ? (
             <ChartSkeleton />
           ) : (
-            <div className="h-64 rounded-2xl border border-slate-100 bg-gradient-to-b from-slate-50/80 to-white p-3">
+            <div className="superadmin-chart-frame h-64 rounded-2xl border p-3">
               <Bar
                 data={revenueChartData}
                 options={{
@@ -919,18 +968,18 @@ export default function SuperDashboard() {
         </Panel>
 
         <Panel
-          title="Fleet Agency Registrations"
-          subtitle="New agency registrations · last 12 months"
+          title="Branch Registrations"
+          subtitle="New branch registrations · last 12 months"
           action={
-            <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-[11px] font-bold text-slate-600">
-              {formatCount(stats?.totalGoldShops ?? 0)} agencies
+            <span className="superadmin-dashboard-badge-primary rounded-full border px-3 py-1 text-[11px] font-bold">
+              {formatCount(stats?.totalGoldShops ?? 0)} branches
             </span>
           }
         >
           {loading && !analytics ? (
             <ChartSkeleton />
           ) : (
-            <div className="h-64 rounded-2xl border border-slate-100 bg-gradient-to-b from-slate-50/80 to-white p-3">
+            <div className="superadmin-chart-frame h-64 rounded-2xl border p-3">
               <Line data={registrationChartData} options={chartOptions} />
             </div>
           )}
@@ -940,7 +989,7 @@ export default function SuperDashboard() {
           title="Subscription Growth"
           subtitle="Subscriptions created · last 12 months"
           action={
-            <span className="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-[11px] font-bold text-sky-800">
+            <span className="superadmin-dashboard-badge-soft rounded-full border px-3 py-1 text-[11px] font-bold">
               {formatCount(stats?.activeSubscriptions ?? 0)} active
             </span>
           }
@@ -948,7 +997,7 @@ export default function SuperDashboard() {
           {loading && !analytics ? (
             <ChartSkeleton />
           ) : (
-            <div className="h-64 rounded-2xl border border-slate-100 bg-gradient-to-b from-slate-50/80 to-white p-3">
+            <div className="superadmin-chart-frame h-64 rounded-2xl border p-3">
               <Line data={subscriptionChartData} options={chartOptions} />
             </div>
           )}
@@ -962,29 +1011,29 @@ export default function SuperDashboard() {
               <div className="relative mx-auto h-56 w-full max-w-[240px]">
                 <Doughnut data={shopStatusChartData} options={shopStatusOptions} />
                 <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-                  <span className="text-3xl font-black tracking-tight text-slate-900">
+                  <span className="superadmin-heading text-3xl font-black tracking-tight">
                     {formatCount(totalApprovedAgencies)}
                   </span>
-                  <span className="text-[11px] font-semibold text-slate-500">Approved agencies</span>
+                  <span className="superadmin-text-muted text-[11px] font-semibold">Approved agencies</span>
                 </div>
               </div>
               <dl className="space-y-3 text-sm">
-                <div className="flex items-center justify-between gap-3 rounded-2xl border border-emerald-100 bg-emerald-50/60 px-3.5 py-3">
-                  <dt className="flex items-center gap-2 text-xs font-bold text-emerald-900">
-                    <span className="h-2.5 w-2.5 rounded-full bg-[#1AA728]" />
+                <div className="superadmin-legend-active flex items-center justify-between gap-3 rounded-2xl border px-3.5 py-3">
+                  <dt className="superadmin-legend-active-label flex items-center gap-2 text-xs font-bold">
+                    <span className="superadmin-legend-active-dot h-2.5 w-2.5 rounded-full" />
                     Active
                   </dt>
-                  <dd className="text-sm font-black text-emerald-800">{formatCount(activeAgencyCount)}</dd>
+                  <dd className="superadmin-legend-active-value text-sm font-black">{formatCount(activeAgencyCount)}</dd>
                 </div>
-                <div className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-slate-50/80 px-3.5 py-3">
-                  <dt className="flex items-center gap-2 text-xs font-bold text-slate-700">
-                    <span className="h-2.5 w-2.5 rounded-full bg-slate-400" />
+                <div className="superadmin-legend-muted flex items-center justify-between gap-3 rounded-2xl border px-3.5 py-3">
+                  <dt className="superadmin-legend-muted-label flex items-center gap-2 text-xs font-bold">
+                    <span className="superadmin-legend-muted-dot h-2.5 w-2.5 rounded-full" />
                     Expired
                   </dt>
-                  <dd className="text-sm font-black text-slate-800">{formatCount(expiredAgencyCount)}</dd>
+                  <dd className="superadmin-legend-muted-value text-sm font-black">{formatCount(expiredAgencyCount)}</dd>
                 </div>
-                <div className="rounded-xl border border-slate-100 bg-white px-3.5 py-2.5 text-[11px] font-semibold text-slate-500">
-                  Retention rate: <span className="font-extrabold text-[#1AA728]">{activeAgencyPct}%</span>
+                <div className="superadmin-retention-box rounded-xl border px-3.5 py-2.5 text-[11px] font-semibold">
+                  Retention rate: <span className="superadmin-retention-value font-extrabold">{activeAgencyPct}%</span>
                 </div>
               </dl>
             </div>
@@ -995,29 +1044,29 @@ export default function SuperDashboard() {
       {/* TABLES */}
       <section aria-label="Recent platform activity" className="grid grid-cols-1 items-start gap-5">
         <Panel
-          title="Recent Agency Registrations"
-          subtitle="Latest fleet operator onboarding and approval decisions"
+          title="Recent Branch Registrations"
+          subtitle="Latest branch setup and approval decisions"
           action={
             <Link
               to="/superadmin/agencies"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-[#EAFBEE] px-3 py-1.5 text-xs font-bold text-[#102925] transition hover:bg-[#1AA728] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1AA728]"
+              className="superadmin-action-pill inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition"
             >
-              Manage agencies <ExternalLink size={13} />
+              Manage branches <ExternalLink size={13} />
             </Link>
           }
         >
-          <div className="overflow-x-auto rounded-2xl border border-slate-200/80 bg-white shadow-md shadow-slate-900/[0.04]">
+          <div className="superadmin-table-wrapper overflow-x-auto rounded-2xl border">
             <table aria-label="Recent agency registrations" className="w-full min-w-[1050px] border-separate border-spacing-0 text-left text-xs">
               <thead>
-                <tr className="bg-gradient-to-r from-[#071210] via-[#102925] to-[#1AA728] text-[10px] font-extrabold uppercase tracking-[0.12em] text-white">
-                  <th className="rounded-tl-xl border-b border-white/10 px-4 py-4">Agency ID</th>
-                  <th className="border-b border-white/10 px-4 py-4">Agency Name</th>
-                  <th className="border-b border-white/10 px-4 py-4">Operator</th>
-                  <th className="border-b border-white/10 px-4 py-4">Email / Mobile</th>
-                  <th className="border-b border-white/10 px-4 py-4">Plan</th>
-                  <th className="border-b border-white/10 px-4 py-4">Registered</th>
-                  <th className="border-b border-white/10 px-4 py-4">Approval</th>
-                  <th className="rounded-tr-xl border-b border-white/10 px-4 py-4">Actions</th>
+                <tr className="superadmin-table-header text-[10px] font-extrabold uppercase tracking-[0.12em]">
+                  <th className="rounded-tl-xl border-b px-4 py-4">Branch ID</th>
+                  <th className="border-b px-4 py-4">Branch Name</th>
+                  <th className="border-b px-4 py-4">Manager</th>
+                  <th className="border-b px-4 py-4">Email / Mobile</th>
+                  <th className="border-b px-4 py-4">Plan</th>
+                  <th className="border-b px-4 py-4">Registered</th>
+                  <th className="border-b px-4 py-4">Approval</th>
+                  <th className="rounded-tr-xl border-b px-4 py-4">Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -1028,33 +1077,33 @@ export default function SuperDashboard() {
                     const approvalStatus = String(shop.approval_status || "pending").toLowerCase();
                     const isActing = actingOnShop === shop.id;
                     return (
-                      <tr key={shop.id} className="group border-b border-slate-100 text-slate-700 transition-colors odd:bg-white even:bg-slate-50/45 hover:bg-emerald-50/55">
+                      <tr key={shop.id} className="superadmin-table-row group transition-colors">
                         <td className="whitespace-nowrap px-4 py-4">
-                          <span className="inline-flex rounded-lg border border-emerald-100 bg-emerald-50 px-2.5 py-1 font-mono text-[10px] font-extrabold tracking-wide text-emerald-800">
+                          <span className="superadmin-table-cell-accent inline-flex rounded-lg border px-2.5 py-1 font-mono text-[10px] font-extrabold tracking-wide">
                             {shop.shop_code || shop.id}
                           </span>
                         </td>
                         <td className="max-w-[210px] px-4 py-4">
                           <div className="flex min-w-0 items-center gap-2.5">
-                            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-emerald-100 bg-gradient-to-br from-emerald-50 to-teal-50 text-[#1AA728] shadow-sm transition group-hover:scale-105">
+                            <span className="superadmin-table-icon flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border shadow-sm transition group-hover:scale-105">
                               <CarFront size={15} strokeWidth={2} />
                             </span>
-                            <span className="truncate font-semibold text-slate-900">{shop.shop_name}</span>
+                            <span className="superadmin-heading truncate font-semibold">{shop.shop_name}</span>
                           </div>
                         </td>
-                        <td className="whitespace-nowrap px-4 py-4 font-semibold text-slate-700">{shop.owner_name || "—"}</td>
+                        <td className="superadmin-text-body whitespace-nowrap px-4 py-4 font-semibold">{shop.owner_name || "—"}</td>
                         <td className="px-4 py-4">
-                          <span className="block max-w-[190px] truncate font-semibold text-slate-800">{shop.email || "—"}</span>
-                          <span className="mt-1 block text-[10px] font-medium text-slate-500">{shop.mobile || "—"}</span>
+                          <span className="superadmin-heading block max-w-[190px] truncate font-semibold">{shop.email || "—"}</span>
+                          <span className="superadmin-text-muted mt-1 block text-[10px] font-medium">{shop.mobile || "—"}</span>
                         </td>
                         <td className="px-4 py-4">
-                          <span className="inline-flex whitespace-nowrap rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[10px] font-bold text-slate-700 shadow-sm">
+                          <span className="superadmin-table-pill inline-flex whitespace-nowrap rounded-full border px-2.5 py-1 text-[10px] font-bold shadow-sm">
                             {shop.plan_name || "No plan"}
                           </span>
                         </td>
-                        <td className="whitespace-nowrap px-4 py-4 text-slate-600">
+                        <td className="superadmin-text-muted whitespace-nowrap px-4 py-4">
                           <span className="inline-flex items-center gap-1.5">
-                            <CalendarDays size={13} className="text-slate-400" />
+                            <CalendarDays size={13} className="superadmin-icon-muted" />
                             {formatDate(shop.created_at)}
                           </span>
                         </td>
@@ -1065,7 +1114,7 @@ export default function SuperDashboard() {
                               to={`/superadmin/agencies/${shop.id}`}
                               aria-label={`View ${shop.shop_name}`}
                               title="View details"
-                              className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                              className="superadmin-table-action inline-flex h-9 w-9 items-center justify-center rounded-xl border shadow-sm transition hover:-translate-y-0.5"
                             >
                               <ExternalLink size={14} />
                             </Link>
@@ -1077,7 +1126,7 @@ export default function SuperDashboard() {
                                   disabled={isActing}
                                   aria-label={`Approve ${shop.shop_name}`}
                                   title="Approve"
-                                  className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-emerald-200 bg-white text-emerald-700 shadow-sm transition hover:-translate-y-0.5 hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 disabled:opacity-50"
+                                  className="superadmin-table-action inline-flex h-9 w-9 items-center justify-center rounded-xl border shadow-sm transition hover:-translate-y-0.5 disabled:opacity-50"
                                 >
                                   {isActing ? <LoaderCircle size={14} className="animate-spin" /> : <Check size={15} />}
                                 </button>
@@ -1087,7 +1136,7 @@ export default function SuperDashboard() {
                                   disabled={isActing}
                                   aria-label={`Reject ${shop.shop_name}`}
                                   title="Reject"
-                                  className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-rose-200 bg-white text-rose-700 shadow-sm transition hover:-translate-y-0.5 hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 disabled:opacity-50"
+                                  className="superadmin-table-action-danger inline-flex h-9 w-9 items-center justify-center rounded-xl border shadow-sm transition hover:-translate-y-0.5 disabled:opacity-50"
                                 >
                                   <X size={15} />
                                 </button>
@@ -1100,12 +1149,12 @@ export default function SuperDashboard() {
                   })
                 ) : (
                   <tr>
-                    <td colSpan={8} className="px-4 py-12 text-center text-sm text-slate-500">
-                      <span className="mx-auto mb-2 flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-50 text-[#1AA728]">
+                    <td colSpan={8} className="superadmin-text-muted px-4 py-12 text-center text-sm">
+                      <span className="superadmin-empty-icon mx-auto mb-2 flex h-11 w-11 items-center justify-center rounded-2xl">
                         <CarFront size={20} />
                       </span>
-                      <span className="font-semibold text-slate-700">No recent agency registrations</span>
-                      <span className="mt-1 block text-xs text-slate-400">New fleet operator registrations will appear here.</span>
+                      <span className="superadmin-heading font-semibold">No recent agency registrations</span>
+                      <span className="superadmin-text-subtle mt-1 block text-xs">New fleet operator registrations will appear here.</span>
                     </td>
                   </tr>
                 )}
@@ -1115,44 +1164,36 @@ export default function SuperDashboard() {
         </Panel>
 
         <Panel
-          title="Recent Payments"
-          subtitle="Latest subscription transactions across fleet agencies"
-          action={
-            <Link
-              to="/superadmin/payments"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-[#EAFBEE] px-3 py-1.5 text-xs font-bold text-[#102925] transition hover:bg-[#1AA728] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1AA728]"
-            >
-              Payment management <ExternalLink size={13} />
-            </Link>
-          }
+          title="Recent Sales"
+          subtitle="Latest branch transactions across MIC Monaco"
         >
-          <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-lg shadow-slate-900/[0.05]">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 bg-gradient-to-r from-slate-50 via-white to-emerald-50/50 px-4 py-3">
+          <div className="superadmin-table-wrapper overflow-hidden rounded-2xl border">
+            <div className="superadmin-table-toolbar flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3">
               <div className="flex items-center gap-2.5">
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-emerald-100 bg-white text-[#1AA728] shadow-sm">
+                <span className="superadmin-table-icon flex h-9 w-9 items-center justify-center rounded-xl border shadow-sm">
                   <CreditCard size={16} />
                 </span>
                 <div>
-                  <p className="text-xs font-bold text-slate-800">Subscription transaction activity</p>
-                  <p className="mt-0.5 text-[10px] text-slate-500">Latest payments across all fleet agencies</p>
+                  <p className="superadmin-heading text-xs font-bold">Branch transaction activity</p>
+                  <p className="superadmin-text-muted mt-0.5 text-[10px]">Latest sales across all MIC Monaco branches</p>
                 </div>
               </div>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-100 bg-white px-3 py-1.5 text-[10px] font-bold text-emerald-800 shadow-sm">
-                <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+              <span className="superadmin-table-cell-accent inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[10px] font-bold shadow-sm">
+                <span aria-hidden="true" className="superadmin-status-dot-approved h-1.5 w-1.5 rounded-full" />
                 {formatCount(analytics?.recentPayments?.length || 0)} recent
               </span>
             </div>
             <div className="overflow-x-auto">
               <table aria-label="Recent payments" className="w-full min-w-[760px] border-separate border-spacing-0 text-left text-xs">
                 <thead>
-                  <tr className="bg-gradient-to-r from-[#071210] via-[#102925] to-[#1AA728] text-[10px] font-extrabold uppercase tracking-[0.12em] text-white">
-                    <th className="rounded-tl-xl border-b border-white/10 px-4 py-4">Payment ID</th>
-                    <th className="border-b border-white/10 px-4 py-4">Fleet Agency</th>
-                    <th className="border-b border-white/10 px-4 py-4">Plan</th>
-                    <th className="border-b border-white/10 px-4 py-4">Amount</th>
-                    <th className="border-b border-white/10 px-4 py-4">Payment date</th>
-                    <th className="border-b border-white/10 px-4 py-4">Method</th>
-                    <th className="rounded-tr-xl border-b border-white/10 px-4 py-4">Status</th>
+                  <tr className="superadmin-table-header text-[10px] font-extrabold uppercase tracking-[0.12em]">
+                    <th className="rounded-tl-xl border-b px-4 py-4">Payment ID</th>
+                    <th className="border-b px-4 py-4">Branch</th>
+                    <th className="border-b px-4 py-4">Category</th>
+                    <th className="border-b px-4 py-4">Amount</th>
+                    <th className="border-b px-4 py-4">Payment date</th>
+                    <th className="border-b px-4 py-4">Method</th>
+                    <th className="rounded-tr-xl border-b px-4 py-4">Status</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1160,39 +1201,39 @@ export default function SuperDashboard() {
                     <TableLoadingRows columns={7} />
                   ) : analytics?.recentPayments?.length ? (
                     analytics.recentPayments.map((payment) => (
-                      <tr key={payment.id} className="group border-b border-slate-100 text-slate-700 transition-colors odd:bg-white even:bg-slate-50/45 hover:bg-emerald-50/55">
+                      <tr key={payment.id} className="superadmin-table-row group transition-colors">
                         <td className="whitespace-nowrap px-4 py-4">
-                          <span className="inline-flex rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 font-mono text-[10px] font-bold text-slate-700">
+                          <span className="superadmin-table-code inline-flex rounded-lg border px-2.5 py-1 font-mono text-[10px] font-bold">
                             {payment.paymentId}
                           </span>
                         </td>
                         <td className="whitespace-nowrap px-4 py-4">
-                          <span className="inline-flex items-center gap-2 font-extrabold text-slate-900">
-                            <span className="flex h-8 w-8 items-center justify-center rounded-xl border border-emerald-100 bg-emerald-50 text-[#1AA728]">
+                          <span className="superadmin-heading inline-flex items-center gap-2 font-extrabold">
+                            <span className="superadmin-table-icon flex h-8 w-8 items-center justify-center rounded-xl border">
                               <CarFront size={14} />
                             </span>
                             {payment.shop_name}
                           </span>
                         </td>
                         <td className="px-4 py-4">
-                          <span className="inline-flex whitespace-nowrap rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[10px] font-bold text-slate-700 shadow-sm">
+                          <span className="superadmin-table-pill inline-flex whitespace-nowrap rounded-full border px-2.5 py-1 text-[10px] font-bold shadow-sm">
                             {payment.plan_name}
                           </span>
                         </td>
                         <td className="whitespace-nowrap px-4 py-4">
-                          <span className="inline-flex rounded-lg border border-emerald-200/80 bg-gradient-to-r from-emerald-50 to-teal-50 px-3 py-1.5 font-extrabold tracking-tight text-emerald-800 shadow-sm shadow-emerald-900/[0.04]">
+                          <span className="superadmin-table-cell-accent inline-flex rounded-lg border px-3 py-1.5 font-extrabold tracking-tight shadow-sm">
                             {formatCurrency(payment.amount)}
                           </span>
                         </td>
-                        <td className="whitespace-nowrap px-4 py-4 text-slate-600">
+                        <td className="superadmin-text-muted whitespace-nowrap px-4 py-4">
                           <span className="inline-flex items-center gap-1.5">
-                            <CalendarDays size={13} className="text-slate-400" />
+                            <CalendarDays size={13} className="superadmin-icon-muted" />
                             {formatDate(payment.payment_date)}
                           </span>
                         </td>
                         <td className="px-4 py-4">
-                          <span className="inline-flex items-center gap-2 rounded-lg border border-slate-100 bg-slate-50/80 px-2.5 py-1.5 font-semibold text-slate-600">
-                            <CreditCard size={13} className="text-slate-400" />
+                          <span className="superadmin-table-method inline-flex items-center gap-2 rounded-lg border px-2.5 py-1.5 font-semibold">
+                            <CreditCard size={13} className="superadmin-icon-muted" />
                             {payment.payment_method || "—"}
                           </span>
                         </td>
@@ -1201,12 +1242,12 @@ export default function SuperDashboard() {
                     ))
                   ) : (
                     <tr>
-                      <td colSpan={7} className="px-4 py-12 text-center text-sm text-slate-500">
-                        <span className="mx-auto mb-2 flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700">
+                      <td colSpan={7} className="superadmin-text-muted px-4 py-12 text-center text-sm">
+                        <span className="superadmin-empty-icon mx-auto mb-2 flex h-11 w-11 items-center justify-center rounded-2xl">
                           <CreditCard size={20} />
                         </span>
-                        <span className="font-semibold text-slate-700">No recent payment records</span>
-                        <span className="mt-1 block text-xs text-slate-400">New transactions will appear here.</span>
+                        <span className="superadmin-heading font-semibold">No recent payment records</span>
+                        <span className="superadmin-text-subtle mt-1 block text-xs">New transactions will appear here.</span>
                       </td>
                     </tr>
                   )}

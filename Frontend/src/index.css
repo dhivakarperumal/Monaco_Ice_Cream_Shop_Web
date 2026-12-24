@@ -259,6 +259,584 @@
     border-color: var(--color-accent);
     box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-accent) 20%, transparent);
   }
+
+  .superadmin-dashboard-hero {
+    border-color: color-mix(in srgb, var(--color-accent) 40%, transparent);
+    background: var(--color-primary-dark);
+    box-shadow: 0 22px 52px color-mix(in srgb, var(--color-primary-dark) 28%, transparent);
+  }
+
+  .superadmin-hero-overlay-x {
+    background: linear-gradient(
+      to right,
+      color-mix(in srgb, var(--color-primary-dark) 95%, transparent),
+      color-mix(in srgb, var(--color-primary) 80%, transparent) 52%,
+      color-mix(in srgb, var(--color-primary-dark) 30%, transparent)
+    );
+  }
+
+  .superadmin-hero-overlay-y {
+    background: linear-gradient(
+      to top,
+      color-mix(in srgb, var(--color-primary-dark) 82%, transparent),
+      transparent 55%,
+      color-mix(in srgb, var(--color-primary-dark) 28%, transparent)
+    );
+  }
+
+  .superadmin-dashboard-hero-title {
+    color: var(--color-text);
+  }
+
+  .superadmin-dashboard-hero-title span,
+  .superadmin-dashboard-accent {
+    color: var(--color-accent-light);
+  }
+
+  .superadmin-hero-subtitle {
+    color: color-mix(in srgb, var(--color-text) 86%, transparent);
+  }
+
+  .superadmin-hero-chip {
+    border-color: color-mix(in srgb, var(--color-text) 22%, transparent);
+    background: color-mix(in srgb, var(--color-primary-dark) 38%, transparent);
+    color: color-mix(in srgb, var(--color-text) 92%, white);
+  }
+
+  .superadmin-hero-secondary-button {
+    border-color: color-mix(in srgb, var(--color-text) 28%, transparent);
+    background: color-mix(in srgb, var(--color-surface) 38%, transparent);
+    color: var(--color-text);
+  }
+
+  .superadmin-hero-secondary-button:hover {
+    border-color: color-mix(in srgb, var(--color-accent-light) 65%, transparent);
+    background: color-mix(in srgb, var(--color-primary-light) 48%, transparent);
+    color: var(--color-accent-light);
+  }
+
+  .superadmin-hero-stat-group {
+    border-color: color-mix(in srgb, var(--color-accent) 28%, transparent);
+    background: color-mix(in srgb, var(--color-primary-dark) 42%, transparent);
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-text) 12%, transparent);
+  }
+
+  .superadmin-hero-stat-card {
+    border: 1px solid color-mix(in srgb, var(--color-accent) 18%, transparent);
+    background: color-mix(in srgb, var(--color-primary-dark) 56%, transparent);
+  }
+
+  .superadmin-hero-stat-label {
+    color: var(--color-accent-light);
+  }
+
+  .superadmin-hero-stat-label-soft {
+    color: var(--color-text);
+  }
+
+  .superadmin-hero-stat-label-accent {
+    color: var(--color-accent);
+  }
+
+  .superadmin-hero-stat-value {
+    color: var(--color-text);
+  }
+
+  .superadmin-hero-stat-caption {
+    color: color-mix(in srgb, var(--color-text) 68%, transparent);
+  }
+
+  .superadmin-dashboard-accent-border {
+    border-color: color-mix(in srgb, var(--color-accent) 40%, transparent);
+  }
+
+  .superadmin-dashboard-accent-soft {
+    border-color: color-mix(in srgb, var(--color-accent) 45%, transparent);
+    background: color-mix(in srgb, var(--color-accent) 20%, transparent);
+    color: var(--color-accent-light);
+  }
+
+  .superadmin-dashboard-accent-bg {
+    background: var(--color-accent-light);
+    box-shadow: 0 0 8px color-mix(in srgb, var(--color-accent-light) 80%, transparent);
+  }
+
+  .superadmin-dashboard-accent-button {
+    background: linear-gradient(135deg, var(--color-accent-light), var(--color-accent));
+    color: var(--color-primary-dark);
+    box-shadow: 0 10px 24px color-mix(in srgb, var(--color-primary-dark) 35%, transparent);
+  }
+
+  .superadmin-dashboard-accent-button:hover {
+    filter: brightness(1.05);
+  }
+
+  .superadmin-dashboard-section {
+    border-color: color-mix(in srgb, var(--color-primary) 13%, transparent);
+    background: color-mix(in srgb, white 96%, var(--color-text));
+    box-shadow: 0 10px 30px color-mix(in srgb, var(--color-primary-dark) 6%, transparent);
+  }
+
+  .superadmin-dashboard-panel {
+    border-color: color-mix(in srgb, var(--color-primary) 13%, transparent);
+    background: color-mix(in srgb, white 96%, var(--color-text));
+    box-shadow: 0 10px 30px color-mix(in srgb, var(--color-primary-dark) 6%, transparent);
+  }
+
+  .superadmin-dashboard-panel:hover {
+    border-color: color-mix(in srgb, var(--color-accent) 34%, transparent);
+    box-shadow: 0 16px 36px color-mix(in srgb, var(--color-primary-dark) 10%, transparent);
+  }
+
+  .superadmin-panel-bar {
+    background: linear-gradient(to bottom, var(--color-accent-light), var(--color-accent), var(--color-primary));
+  }
+
+  .superadmin-heading {
+    color: var(--color-primary-dark);
+  }
+
+  .superadmin-text-body {
+    color: color-mix(in srgb, var(--color-primary-dark) 82%, white);
+  }
+
+  .superadmin-text-muted {
+    color: color-mix(in srgb, var(--color-primary-dark) 62%, white);
+  }
+
+  .superadmin-text-subtle {
+    color: color-mix(in srgb, var(--color-primary-dark) 48%, white);
+  }
+
+  .superadmin-icon-muted {
+    color: color-mix(in srgb, var(--color-primary) 55%, white);
+  }
+
+  .superadmin-divider {
+    border-color: color-mix(in srgb, var(--color-primary) 10%, transparent);
+  }
+
+  .superadmin-skeleton {
+    background: color-mix(in srgb, var(--color-primary) 10%, white);
+  }
+
+  .superadmin-dashboard-control {
+    border-color: color-mix(in srgb, var(--color-accent) 38%, transparent);
+    background: color-mix(in srgb, var(--color-accent) 12%, white);
+    color: var(--color-primary-dark);
+  }
+
+  .superadmin-dashboard-card {
+    border-color: color-mix(in srgb, var(--color-primary) 13%, transparent);
+    background: color-mix(in srgb, white 94%, var(--color-text));
+    box-shadow:
+      0 8px 28px color-mix(in srgb, var(--color-primary-dark) 6%, transparent),
+      inset 0 1px 0 color-mix(in srgb, white 95%, transparent);
+  }
+
+  .superadmin-dashboard-card:hover {
+    border-color: color-mix(in srgb, var(--color-accent) 60%, transparent);
+    background: white;
+    box-shadow: 0 18px 36px color-mix(in srgb, var(--color-primary-dark) 12%, transparent);
+  }
+
+  .superadmin-dashboard-card-sheen {
+    background: linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--color-text) 28%, transparent),
+      transparent 55%
+    );
+  }
+
+  .superadmin-shortcut-card {
+    border-color: color-mix(in srgb, var(--color-primary) 12%, transparent);
+    background: linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--color-primary) 4%, white),
+      white 65%,
+      color-mix(in srgb, var(--color-accent-light) 14%, white)
+    );
+  }
+
+  .superadmin-shortcut-card:hover {
+    border-color: color-mix(in srgb, var(--color-accent) 60%, transparent);
+    box-shadow: 0 14px 30px color-mix(in srgb, var(--color-primary-dark) 11%, transparent);
+  }
+
+  .superadmin-shortcut-card:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  .superadmin-shortcut-badge {
+    border-color: color-mix(in srgb, var(--color-primary) 14%, transparent);
+    background: white;
+    color: color-mix(in srgb, var(--color-primary-dark) 65%, white);
+  }
+
+  .superadmin-shortcut-card:hover .superadmin-shortcut-badge {
+    border-color: color-mix(in srgb, var(--color-accent) 50%, transparent);
+    background: color-mix(in srgb, var(--color-accent) 12%, white);
+    color: var(--color-accent-dark);
+  }
+
+  .superadmin-shortcut-title {
+    color: var(--color-primary-dark);
+  }
+
+  .superadmin-shortcut-card:hover .superadmin-shortcut-title {
+    color: var(--color-primary);
+  }
+
+  .superadmin-shortcut-arrow {
+    color: color-mix(in srgb, var(--color-primary) 35%, white);
+  }
+
+  .superadmin-shortcut-card:hover .superadmin-shortcut-arrow {
+    color: var(--color-accent-dark);
+  }
+
+  .superadmin-dashboard-link {
+    color: var(--color-primary);
+  }
+
+  .superadmin-dashboard-link:hover {
+    color: var(--color-accent-dark);
+  }
+
+  .superadmin-dashboard-badge-accent {
+    border-color: color-mix(in srgb, var(--color-accent) 42%, transparent);
+    background: color-mix(in srgb, var(--color-accent-light) 24%, white);
+    color: var(--color-primary-dark);
+  }
+
+  .superadmin-dashboard-badge-primary {
+    border-color: color-mix(in srgb, var(--color-primary) 18%, transparent);
+    background: color-mix(in srgb, var(--color-primary) 7%, white);
+    color: var(--color-primary);
+  }
+
+  .superadmin-dashboard-badge-soft {
+    border-color: color-mix(in srgb, var(--color-accent-dark) 28%, transparent);
+    background: color-mix(in srgb, var(--color-text) 55%, white);
+    color: var(--color-accent-dark);
+  }
+
+  .superadmin-chart-frame {
+    border-color: color-mix(in srgb, var(--color-primary) 10%, transparent);
+    background: linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--color-primary) 3.5%, white),
+      white
+    );
+  }
+
+  .superadmin-chart-skeleton {
+    border-color: color-mix(in srgb, var(--color-primary) 12%, transparent);
+  }
+
+  .superadmin-legend-active {
+    border-color: color-mix(in srgb, var(--color-primary) 18%, transparent);
+    background: color-mix(in srgb, var(--color-primary) 7%, white);
+  }
+
+  .superadmin-legend-active-dot {
+    background: var(--color-primary);
+  }
+
+  .superadmin-legend-active-label,
+  .superadmin-legend-active-value {
+    color: var(--color-primary-dark);
+  }
+
+  .superadmin-legend-muted {
+    border-color: color-mix(in srgb, var(--color-primary) 12%, transparent);
+    background: color-mix(in srgb, var(--color-primary) 3.5%, white);
+  }
+
+  .superadmin-legend-muted-dot {
+    background: color-mix(in srgb, var(--color-primary) 32%, white);
+  }
+
+  .superadmin-legend-muted-label {
+    color: color-mix(in srgb, var(--color-primary-dark) 68%, white);
+  }
+
+  .superadmin-legend-muted-value {
+    color: var(--color-primary-dark);
+  }
+
+  .superadmin-retention-box {
+    border-color: color-mix(in srgb, var(--color-accent) 28%, transparent);
+    background: color-mix(in srgb, var(--color-text) 30%, white);
+    color: color-mix(in srgb, var(--color-primary-dark) 72%, white);
+  }
+
+  .superadmin-retention-value {
+    color: var(--color-accent-dark);
+  }
+
+  .superadmin-action-pill {
+    border-color: color-mix(in srgb, var(--color-accent) 45%, transparent);
+    background: color-mix(in srgb, var(--color-accent-light) 22%, white);
+    color: var(--color-primary-dark);
+  }
+
+  .superadmin-action-pill:hover {
+    border-color: var(--color-primary);
+    background: var(--color-primary);
+    color: var(--color-accent-light);
+  }
+
+  .superadmin-action-pill:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--color-accent);
+  }
+
+  .superadmin-metric-forest {
+    background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark));
+    color: var(--color-accent-light);
+    box-shadow: 0 8px 18px color-mix(in srgb, var(--color-primary-dark) 24%, transparent);
+  }
+
+  .superadmin-metric-gold {
+    background: linear-gradient(135deg, var(--color-accent-light), var(--color-accent));
+    color: var(--color-primary-dark);
+    box-shadow: 0 8px 18px color-mix(in srgb, var(--color-accent) 28%, transparent);
+  }
+
+  .superadmin-metric-blue {
+    background: linear-gradient(135deg, var(--color-primary-light), var(--color-primary));
+    color: var(--color-text);
+    box-shadow: 0 8px 18px color-mix(in srgb, var(--color-primary) 24%, transparent);
+  }
+
+  .superadmin-metric-rust {
+    background: linear-gradient(135deg, var(--color-accent-dark), var(--color-primary-dark));
+    color: var(--color-accent-light);
+    box-shadow: 0 8px 18px color-mix(in srgb, var(--color-accent-dark) 24%, transparent);
+  }
+
+  .superadmin-metric-slate {
+    background: linear-gradient(135deg, var(--color-secondary), var(--color-primary-dark));
+    color: var(--color-accent-light);
+    box-shadow: 0 8px 18px color-mix(in srgb, var(--color-secondary) 24%, transparent);
+  }
+
+  .superadmin-metric-indigo {
+    background: linear-gradient(135deg, var(--color-primary-light), var(--color-secondary));
+    color: var(--color-accent-light);
+    box-shadow: 0 8px 18px color-mix(in srgb, var(--color-primary-light) 24%, transparent);
+  }
+
+  .superadmin-metric-teal {
+    background: linear-gradient(135deg, var(--color-accent), var(--color-accent-dark));
+    color: var(--color-primary-dark);
+    box-shadow: 0 8px 18px color-mix(in srgb, var(--color-accent-dark) 24%, transparent);
+  }
+
+  .superadmin-metric-burgundy {
+    background: linear-gradient(135deg, var(--color-primary-dark), var(--color-primary), var(--color-accent-dark));
+    color: var(--color-accent-light);
+    box-shadow: 0 8px 18px color-mix(in srgb, var(--color-primary-dark) 28%, transparent);
+  }
+
+  .superadmin-metric-glow {
+    background: color-mix(in srgb, var(--color-accent) 34%, transparent);
+  }
+
+  .superadmin-metric-dot {
+    background: var(--color-accent);
+  }
+
+  .superadmin-metric-note {
+    border-color: color-mix(in srgb, var(--color-primary) 14%, transparent);
+    background: color-mix(in srgb, var(--color-primary) 5%, white);
+    color: color-mix(in srgb, var(--color-primary-dark) 78%, white);
+  }
+
+  .superadmin-metric-positive {
+    border-color: color-mix(in srgb, var(--color-accent) 42%, transparent);
+    background: color-mix(in srgb, var(--color-accent-light) 24%, white);
+    color: var(--color-accent-dark);
+  }
+
+  .superadmin-metric-negative {
+    border-color: color-mix(in srgb, var(--color-primary) 26%, transparent);
+    background: color-mix(in srgb, var(--color-primary) 8%, white);
+    color: var(--color-primary-dark);
+  }
+
+  .superadmin-trend-positive {
+    color: var(--color-accent-dark);
+  }
+
+  .superadmin-trend-negative {
+    color: var(--color-primary);
+  }
+
+  .superadmin-table-wrapper {
+    border-color: color-mix(in srgb, var(--color-primary) 13%, transparent);
+    background: white;
+    box-shadow: 0 8px 26px color-mix(in srgb, var(--color-primary-dark) 6%, transparent);
+  }
+
+  .superadmin-table-toolbar {
+    border-color: color-mix(in srgb, var(--color-primary) 10%, transparent);
+    background: linear-gradient(
+      to right,
+      color-mix(in srgb, var(--color-primary) 4%, white),
+      white 50%,
+      color-mix(in srgb, var(--color-accent-light) 22%, white)
+    );
+  }
+
+  .superadmin-table-header {
+    background: linear-gradient(to right, var(--color-primary-dark), var(--color-primary), var(--color-secondary));
+    color: var(--color-accent-light);
+  }
+
+  .superadmin-table-header th {
+    border-bottom-color: color-mix(in srgb, var(--color-accent) 22%, transparent);
+  }
+
+  .superadmin-table-row {
+    color: color-mix(in srgb, var(--color-primary-dark) 82%, white);
+  }
+
+  .superadmin-table-row:nth-child(odd) {
+    background: white;
+  }
+
+  .superadmin-table-row:nth-child(even) {
+    background: color-mix(in srgb, var(--color-primary) 2.5%, white);
+  }
+
+  .superadmin-table-row td {
+    border-bottom: 1px solid color-mix(in srgb, var(--color-primary) 7%, transparent);
+  }
+
+  .superadmin-table-row:hover {
+    background: color-mix(in srgb, var(--color-accent) 9%, white);
+  }
+
+  .superadmin-table-cell-accent {
+    border-color: color-mix(in srgb, var(--color-accent) 38%, transparent);
+    background: color-mix(in srgb, var(--color-accent-light) 20%, white);
+    color: var(--color-primary-dark);
+  }
+
+  .superadmin-table-code {
+    border-color: color-mix(in srgb, var(--color-primary) 15%, transparent);
+    background: color-mix(in srgb, var(--color-primary) 5%, white);
+    color: var(--color-primary-dark);
+  }
+
+  .superadmin-table-pill {
+    border-color: color-mix(in srgb, var(--color-primary) 14%, transparent);
+    background: white;
+    color: color-mix(in srgb, var(--color-primary-dark) 80%, white);
+  }
+
+  .superadmin-table-method {
+    border-color: color-mix(in srgb, var(--color-primary) 10%, transparent);
+    background: color-mix(in srgb, var(--color-primary) 4%, white);
+    color: color-mix(in srgb, var(--color-primary-dark) 75%, white);
+  }
+
+  .superadmin-table-icon {
+    border-color: color-mix(in srgb, var(--color-accent) 35%, transparent);
+    background: color-mix(in srgb, var(--color-accent-light) 18%, white);
+    color: var(--color-primary);
+  }
+
+  .superadmin-table-action {
+    border-color: color-mix(in srgb, var(--color-accent) 34%, transparent);
+    background: white;
+    color: var(--color-primary);
+  }
+
+  .superadmin-table-action:hover {
+    border-color: var(--color-accent);
+    background: color-mix(in srgb, var(--color-accent-light) 22%, white);
+    color: var(--color-primary-dark);
+  }
+
+  .superadmin-table-action:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--color-accent);
+  }
+
+  .superadmin-table-action-danger {
+    border-color: color-mix(in srgb, var(--color-primary) 28%, transparent);
+    background: white;
+    color: var(--color-primary-dark);
+  }
+
+  .superadmin-table-action-danger:hover {
+    border-color: var(--color-primary);
+    background: color-mix(in srgb, var(--color-primary) 10%, white);
+    color: var(--color-primary-dark);
+  }
+
+  .superadmin-table-action-danger:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--color-primary-light);
+  }
+
+  .superadmin-empty-icon {
+    border: 1px solid color-mix(in srgb, var(--color-accent) 32%, transparent);
+    background: color-mix(in srgb, var(--color-accent-light) 20%, white);
+    color: var(--color-primary);
+  }
+
+  .superadmin-status-approved,
+  .superadmin-status-paid {
+    border-color: color-mix(in srgb, var(--color-accent) 45%, transparent);
+    background: color-mix(in srgb, var(--color-accent-light) 24%, white);
+    color: var(--color-primary-dark);
+  }
+
+  .superadmin-status-pending,
+  .superadmin-status-unpaid {
+    border-color: color-mix(in srgb, var(--color-accent-dark) 36%, transparent);
+    background: color-mix(in srgb, var(--color-text) 55%, white);
+    color: var(--color-accent-dark);
+  }
+
+  .superadmin-status-rejected,
+  .superadmin-status-failed {
+    border-color: color-mix(in srgb, var(--color-primary) 34%, transparent);
+    background: color-mix(in srgb, var(--color-primary) 10%, white);
+    color: var(--color-primary-dark);
+  }
+
+  .superadmin-status-refunded,
+  .superadmin-status-neutral {
+    border-color: color-mix(in srgb, var(--color-primary) 18%, transparent);
+    background: color-mix(in srgb, var(--color-primary) 4.5%, white);
+    color: color-mix(in srgb, var(--color-primary-dark) 72%, white);
+  }
+
+  .superadmin-status-dot-approved,
+  .superadmin-status-dot-paid {
+    background: var(--color-accent);
+  }
+
+  .superadmin-status-dot-pending,
+  .superadmin-status-dot-unpaid {
+    background: var(--color-accent-dark);
+  }
+
+  .superadmin-status-dot-rejected,
+  .superadmin-status-dot-failed {
+    background: var(--color-primary);
+  }
+
+  .superadmin-status-dot-refunded,
+  .superadmin-status-dot-neutral {
+    background: color-mix(in srgb, var(--color-primary) 42%, white);
+  }
 }
 
 
