@@ -13,7 +13,9 @@ import { fetchCurrentAddressDetails } from "../../utils/geolocation";
 
 const EMPTY_LOCATION = {
   city: "",
+  district: "",
   state: "",
+  country: "",
   pincode: "",
   latitude: "",
   longitude: "",
@@ -33,16 +35,40 @@ const LocationSettings = () => {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [fetchingLocation, setFetchingLocation] = useState(false);
+  const [branchName, setBranchName] = useState("");
 
   useEffect(() => {
     let active = true;
-    api
-      .get("/receipt-settings")
-      .then(({ data }) => {
+    Promise.all([
+      api.get("/receipt-settings"),
+      api.get("/users/me"),
+    ])
+      .then(async ([receiptResponse, meResponse]) => {
         if (active) {
+          const data = receiptResponse.data;
           setSettings(data);
           setAddress(data.address || "");
           setShopLocation({ ...EMPTY_LOCATION, ...(data.shopLocation || {}) });
+          if (meResponse.data?.shop_name) setBranchName(meResponse.data.shop_name);
+          const branchId = meResponse.data?.branch_id;
+          if (branchId) {
+            try {
+              const { data: branch } = await api.get(`/branches/${branchId}`);
+              if (active) setBranchName(branch.shopName || branch.shop_name || "");
+            } catch (error) {
+              console.error("Failed to load shop branch:", error);
+            }
+          }
+          if (!branchName) {
+            try {
+              const { data: branches } = await api.get("/branches");
+              const list = Array.isArray(branches) ? branches : branches?.branches || [];
+              const branch = list.find((item) => item.status === "active" || item.status === "Active") || list[0];
+              if (active && branch) setBranchName(branch.shopName || branch.shop_name || "");
+            } catch (error) {
+              console.error("Failed to load branch list:", error);
+            }
+          }
         }
       })
       .catch((error) => {
@@ -75,7 +101,9 @@ const LocationSettings = () => {
       setAddress(addressDetails);
       setShopLocation({
         city: details.city || "",
+        district: details.district || "",
         state: details.state || "",
+        country: details.country || "",
         pincode: details.pinCode || "",
         latitude,
         longitude,
@@ -242,7 +270,7 @@ const LocationSettings = () => {
                   <span className={labelClass}>Shop Name</span>
                   <input
                     readOnly
-                    value={settings.businessName || ""}
+                    value={branchName || settings.businessName || ""}
                     className={readOnlyInputClass}
                   />
                 </label>
@@ -292,6 +320,40 @@ const LocationSettings = () => {
                       }))
                     }
                     placeholder="Enter state"
+                    className={inputClass}
+                  />
+                </label>
+
+                <label className="block">
+                  <span className={labelClass}>District</span>
+                  <input
+                    type="text"
+                    maxLength={100}
+                    value={shopLocation.district}
+                    onChange={(event) =>
+                      setShopLocation((current) => ({
+                        ...current,
+                        district: event.target.value,
+                      }))
+                    }
+                    placeholder="Enter district"
+                    className={inputClass}
+                  />
+                </label>
+
+                <label className="block">
+                  <span className={labelClass}>Country</span>
+                  <input
+                    type="text"
+                    maxLength={100}
+                    value={shopLocation.country}
+                    onChange={(event) =>
+                      setShopLocation((current) => ({
+                        ...current,
+                        country: event.target.value,
+                      }))
+                    }
+                    placeholder="Enter country"
                     className={inputClass}
                   />
                 </label>

@@ -41,7 +41,7 @@ function parseNotificationPreferences(raw) {
 }
 
 function toProfileUser(row) {
-  return {
+  const profile = {
     id: row.id,
     user_id: row.id,
     username: row.username,
@@ -52,10 +52,14 @@ function toProfileUser(row) {
     profile_image: row.profile_image || "",
     role: row.role,
     status: row.status,
+    branch_id: row.branch_id == null ? null : Number(row.branch_id),
     created_at: row.created_at,
     updated_at: row.updated_at,
     notification_preferences: parseNotificationPreferences(row.notification_preferences),
   };
+  if (row.shop_name) profile.shop_name = row.shop_name;
+  if (row.branch_code) profile.branch_code = row.branch_code;
+  return profile;
 }
 
 async function ensureColumn(database, tableName, columnName, definition) {
@@ -89,8 +93,9 @@ async function removeProfileImageFile(imagePath) {
 }
 
 const PROFILE_COLUMNS = `
-  id, user_id, username, name, email, phone, address, profile_image,
-  role, status, notification_preferences, created_at, updated_at
+  u.id, u.user_id, u.username, u.name, u.email, u.phone, u.address, u.profile_image, u.branch_id,
+  u.role, u.status, u.notification_preferences, u.created_at, u.updated_at,
+  b.shop_name, b.branch_code
 `;
 
 export async function initializeUserSchema() {
@@ -104,7 +109,10 @@ export async function initializeUserSchema() {
 
 export async function getUserProfile(userId) {
   const [rows] = await getDatabase().execute(
-    `SELECT ${PROFILE_COLUMNS} FROM users WHERE id = ? LIMIT 1`,
+    `SELECT ${PROFILE_COLUMNS}
+     FROM users u
+     LEFT JOIN ice_branches b ON b.id = u.branch_id
+     WHERE u.id = ? LIMIT 1`,
     [userId],
   );
   if (!rows.length) throw userError(404, "User account not found.");

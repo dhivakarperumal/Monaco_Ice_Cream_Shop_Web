@@ -43,17 +43,53 @@ export default function DeliverySettings() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [gettingLocation, setGettingLocation] = useState(false);
+  const [branchName, setBranchName] = useState("");
 
   useEffect(() => {
     let active = true;
-    api
-      .get("/receipt-settings")
-      .then(({ data }) => {
+    Promise.all([
+      api.get("/receipt-settings"),
+      api.get("/users/me"),
+    ])
+      .then(async ([receiptResponse, meResponse]) => {
+        const data = receiptResponse.data;
         if (!active) return;
         setReceiptSettings(data);
+        const branchId = meResponse.data?.branch_id;
+        let resolvedBranchName =
+          meResponse.data?.shop_name ||
+          data.businessName ||
+          data.storeName ||
+          "";
+        if (branchId) {
+          try {
+            const { data: branch } = await api.get(`/branches/${branchId}`);
+            resolvedBranchName =
+              branch.shopName ||
+              branch.shop_name ||
+              meResponse.data?.shop_name ||
+              resolvedBranchName;
+          } catch (error) {
+            console.error("Failed to load shop branch:", error);
+          }
+        }
+        if (!resolvedBranchName) {
+          try {
+            const { data: branches } = await api.get("/branches");
+            const list = Array.isArray(branches) ? branches : branches?.branches || [];
+            const branch = list.find((item) => item.status === "active" || item.status === "Active") || list[0];
+            if (branch) {
+              resolvedBranchName = branch.shopName || branch.shop_name || "";
+            }
+          } catch (error) {
+            console.error("Failed to load branch list:", error);
+          }
+        }
+        if (!active) return;
+        setBranchName(resolvedBranchName);
         setForm({
           ...EMPTY_DELIVERY,
-          storeName: data.businessName || data.storeName || "",
+          storeName: resolvedBranchName,
           address: data.address || "",
           city: data.shopLocation?.city || data.city || "",
           district: data.shopLocation?.district || data.district || "",
@@ -353,12 +389,10 @@ export default function DeliverySettings() {
                 <label className="block">
                   <span className={labelClass}>Shop Name</span>
                   <input
-                    value={form.storeName}
-                    onChange={(event) =>
-                      updateField("storeName", event.target.value)
-                    }
-                    placeholder="MIC Monaco Ice Cream Shop"
-                    className={`${inputClass} mt-1.5`}
+                    readOnly
+                    value={branchName || form.storeName}
+                    placeholder="Shop name from Ice Branch"
+                    className={`${inputClass} mt-1.5 cursor-not-allowed bg-[#3B075B]/[0.04]`}
                   />
                 </label>
 
