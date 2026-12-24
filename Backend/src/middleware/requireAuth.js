@@ -18,9 +18,13 @@ export function requireAuth(request, _response, next) {
     if (!Number.isSafeInteger(id) || id < 1) {
       return next(createAuthError(401, "Your sign-in session is invalid."));
     }
+    const userId = typeof payload.user_id === "string" ? payload.user_id.trim() : "";
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(userId)) {
+      return next(createAuthError(401, "Your sign-in session is invalid."));
+    }
     request.user = {
       id,
-      user_id: id,
+      user_id: userId,
       role: String(payload.role || "").toLowerCase(),
     };
     return next();

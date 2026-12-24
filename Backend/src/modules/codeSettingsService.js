@@ -36,9 +36,9 @@ function normalizeScope(rawScope) {
 }
 
 function readUserId(user) {
-  const userId = Number(user?.user_id ?? user?.id);
-  if (!Number.isSafeInteger(userId) || userId < 1) {
-    throw codeSettingsError(401, "Authenticated user ID is invalid.");
+  const userId = typeof user?.user_id === "string" ? user.user_id.trim() : "";
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(userId)) {
+    throw codeSettingsError(401, "Authenticated user UUID is invalid.");
   }
   return userId;
 }
@@ -103,7 +103,7 @@ function toResponse(row, scope, fallbackPrefix) {
 
 async function fetchUserIdentity(userId) {
   const [rows] = await getDatabase().execute(
-    "SELECT id, username, name FROM users WHERE id = ? LIMIT 1",
+    "SELECT id, user_id, username, name FROM users WHERE user_id = ? LIMIT 1",
     [userId],
   );
   return rows[0] || null;
@@ -148,7 +148,7 @@ export async function getCodeSettings(rawScope, user) {
     await database.execute(
       `INSERT IGNORE INTO code_settings (scope, owner_user_id, shop_prefix, code_separator, codes_json)
        VALUES (?, ?, ?, '-', ?)`,
-      [scope, userId, defaultPrefix, JSON.stringify(defaults)],
+      [scope, identity?.id || null, defaultPrefix, JSON.stringify(defaults)],
     );
     const [createdRows] = await database.execute(
       `SELECT scope, shop_prefix, code_separator, codes_json, updated_at
@@ -220,7 +220,7 @@ export async function updateCodeSettings(rawScope, body, user) {
        shop_prefix = VALUES(shop_prefix),
        code_separator = VALUES(code_separator),
        codes_json = VALUES(codes_json)`,
-    [scope, userId, shopPrefix, separator, JSON.stringify(nextCodes)],
+    [scope, identity?.id || null, shopPrefix, separator, JSON.stringify(nextCodes)],
   );
 
   const [rows] = await database.execute(

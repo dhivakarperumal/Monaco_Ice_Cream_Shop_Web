@@ -18,7 +18,7 @@ function normalizePhone(value) {
 function toPublicUser(user) {
   return {
     id: user.id,
-    user_id: user.id,
+    user_id: user.user_id,
     username: user.username,
     name: user.name || user.username,
     email: user.email,
@@ -183,7 +183,7 @@ export async function authenticateUser(body) {
   }
 
   const token = jwt.sign(
-    { role: user.role },
+    { role: user.role, user_id: user.user_id },
     getJwtSecret(),
     {
       subject: String(user.id),

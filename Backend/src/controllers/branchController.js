@@ -18,9 +18,9 @@ function readBranchId(request) {
 }
 
 function readAuditUserId(request) {
-  const userId = Number(request.user?.user_id ?? request.user?.id);
-  if (!Number.isSafeInteger(userId) || userId < 1) {
-    throw Object.assign(new Error("Authenticated user ID is invalid."), { statusCode: 401 });
+  const userId = typeof request.user?.user_id === "string" ? request.user.user_id.trim() : "";
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(userId)) {
+    throw Object.assign(new Error("Authenticated user UUID is invalid."), { statusCode: 401 });
   }
   return userId;
 }

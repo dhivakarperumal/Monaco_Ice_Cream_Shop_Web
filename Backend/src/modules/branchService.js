@@ -54,6 +54,19 @@ async function removeObsoleteAuditColumns(database) {
 
 async function migrateAuditColumnsToUserId(database) {
   const auditColumns = ["created_by", "updated_by", "approved_by", "rejected_by"];
+  const [auditConstraints] = await database.execute(
+    `SELECT DISTINCT CONSTRAINT_NAME
+     FROM information_schema.KEY_COLUMN_USAGE
+     WHERE TABLE_SCHEMA = DATABASE()
+       AND TABLE_NAME = 'ice_branches'
+       AND REFERENCED_TABLE_NAME = 'users'
+       AND COLUMN_NAME IN ('created_by', 'updated_by', 'approved_by', 'rejected_by')`,
+  );
+  for (const constraint of auditConstraints) {
+    await database.query(
+      `ALTER TABLE ice_branches DROP FOREIGN KEY ${constraint.CONSTRAINT_NAME}`,
+    );
+  }
   for (const columnName of auditColumns) {
     const [rows] = await database.execute(
       `SELECT data_type FROM information_schema.columns
@@ -61,21 +74,72 @@ async function migrateAuditColumnsToUserId(database) {
       [columnName],
     );
     if (!rows.length) continue;
-    if (rows[0].data_type === "char") {
+    if (["bigint", "int", "smallint", "mediumint", "tinyint"].includes(rows[0].data_type)) {
       await database.query(`
         UPDATE ice_branches b
-        JOIN users u ON u.user_id = b.${columnName}
-        SET b.${columnName} = u.id
+        JOIN users u ON u.id = b.${columnName}
+        SET b.${columnName} = u.user_id
       `);
-      await database.query(`ALTER TABLE ice_branches MODIFY COLUMN ${columnName} BIGINT UNSIGNED NULL`);
-    } else if (rows[0].data_type === "varchar") {
-      await database.query(`
-        UPDATE ice_branches b
-        JOIN users u ON u.user_id = b.${columnName}
-        SET b.${columnName} = u.id
-      `);
-      await database.query(`ALTER TABLE ice_branches MODIFY COLUMN ${columnName} BIGINT UNSIGNED NULL`);
     }
+  }
+
+  await database.query("ALTER TABLE ice_branches MODIFY COLUMN created_by CHAR(36) NULL");
+  await database.query("ALTER TABLE ice_branches MODIFY COLUMN updated_by CHAR(36) NULL");
+  await database.query("ALTER TABLE ice_branches MODIFY COLUMN approved_by CHAR(36) NULL");
+  await database.query("ALTER TABLE ice_branches MODIFY COLUMN rejected_by CHAR(36) NULL");
+
+  const [fallbackUsers] = await database.execute(
+    "SELECT user_id FROM users WHERE role = 'superadmin' ORDER BY id LIMIT 1",
+  );
+  const [anyUsers] = fallbackUsers.length
+    ? [fallbackUsers]
+    : await database.execute("SELECT user_id FROM users ORDER BY id LIMIT 1");
+  if (anyUsers.length) {
+    await database.execute(
+      "UPDATE ice_branches SET created_by = ? WHERE created_by IS NULL OR created_by = ''",
+      [anyUsers[0].user_id],
+    );
+    await database.execute(
+      `UPDATE ice_branches b
+       LEFT JOIN users u ON u.user_id = b.created_by
+       SET b.created_by = ?
+       WHERE b.created_by IS NULL OR b.created_by = '' OR u.user_id IS NULL`,
+      [anyUsers[0].user_id],
+    );
+  }
+  await database.query("ALTER TABLE ice_branches MODIFY COLUMN created_by CHAR(36) NOT NULL");
+  await database.query(`
+    UPDATE ice_branches b
+    LEFT JOIN users u ON u.user_id = b.updated_by
+    SET b.updated_by = NULL
+    WHERE b.updated_by IS NOT NULL AND b.updated_by <> '' AND u.user_id IS NULL
+  `);
+  await database.query(`
+    UPDATE ice_branches b
+    LEFT JOIN users u ON u.user_id = b.approved_by
+    SET b.approved_by = NULL
+    WHERE b.approved_by IS NOT NULL AND b.approved_by <> '' AND u.user_id IS NULL
+  `);
+  await database.query(`
+    UPDATE ice_branches b
+    LEFT JOIN users u ON u.user_id = b.rejected_by
+    SET b.rejected_by = NULL
+    WHERE b.rejected_by IS NOT NULL AND b.rejected_by <> '' AND u.user_id IS NULL
+  `);
+}
+
+async function ensureAuditForeignKey(database, columnName, constraintName) {
+  const [constraints] = await database.execute(
+    `SELECT 1 FROM information_schema.table_constraints
+     WHERE table_schema = DATABASE() AND table_name = 'ice_branches'
+       AND constraint_name = ? AND constraint_type = 'FOREIGN KEY'`,
+    [constraintName],
+  );
+  if (!constraints.length) {
+    await database.query(
+      `ALTER TABLE ice_branches ADD CONSTRAINT ${constraintName}
+       FOREIGN KEY (${columnName}) REFERENCES users(user_id)`,
+    );
   }
 }
 
@@ -102,14 +166,14 @@ export async function initializeBranchSchema() {
       status VARCHAR(20) NOT NULL DEFAULT 'inactive',
       approval_status VARCHAR(20) NOT NULL DEFAULT 'pending',
       approved_at TIMESTAMP NULL,
-      approved_by BIGINT UNSIGNED NULL,
+      approved_by CHAR(36) NULL,
       rejected_at TIMESTAMP NULL,
-      rejected_by BIGINT UNSIGNED NULL,
+      rejected_by CHAR(36) NULL,
       notes TEXT NULL,
       profile_image VARCHAR(512) NULL,
       documents JSON NULL,
-      created_by BIGINT UNSIGNED NULL,
-      updated_by BIGINT UNSIGNED NULL,
+      created_by CHAR(36) NOT NULL,
+      updated_by CHAR(36) NULL,
       created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
       updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
       PRIMARY KEY (id),
@@ -121,11 +185,13 @@ export async function initializeBranchSchema() {
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   `);
   await removeObsoleteAuditColumns(database);
-  await ensureColumn(database, "ice_branches", "created_by", "BIGINT UNSIGNED NULL");
-  await ensureColumn(database, "ice_branches", "updated_by", "BIGINT UNSIGNED NULL");
-  await ensureColumn(database, "ice_branches", "approved_by", "BIGINT UNSIGNED NULL");
-  await ensureColumn(database, "ice_branches", "rejected_by", "BIGINT UNSIGNED NULL");
+  await ensureColumn(database, "ice_branches", "created_by", "CHAR(36) NULL");
+  await ensureColumn(database, "ice_branches", "updated_by", "CHAR(36) NULL");
+  await ensureColumn(database, "ice_branches", "approved_by", "CHAR(36) NULL");
+  await ensureColumn(database, "ice_branches", "rejected_by", "CHAR(36) NULL");
   await migrateAuditColumnsToUserId(database);
+  await ensureAuditForeignKey(database, "created_by", "fk_ice_branches_created_by");
+  await ensureAuditForeignKey(database, "updated_by", "fk_ice_branches_updated_by");
   await ensureColumn(database, "users", "branch_id", "BIGINT UNSIGNED NULL");
   await fs.mkdir(branchUploadDirectory, { recursive: true });
 }
@@ -216,8 +282,8 @@ export async function listBranches(query = {}) {
   const [rows] = await database.execute(
     `SELECT b.*, cu.username AS created_by_name, uu.username AS updated_by_name
      FROM ice_branches b
-     LEFT JOIN users cu ON cu.id = b.created_by
-     LEFT JOIN users uu ON uu.id = b.updated_by
+     LEFT JOIN users cu ON cu.user_id = b.created_by
+     LEFT JOIN users uu ON uu.user_id = b.updated_by
      ${where}
      ORDER BY b.id DESC
      LIMIT ${pageSize} OFFSET ${offset}`,
@@ -243,8 +309,8 @@ export async function getBranch(branchId) {
   const [rows] = await getDatabase().execute(
     `SELECT b.*, cu.username AS created_by_name, uu.username AS updated_by_name
      FROM ice_branches b
-     LEFT JOIN users cu ON cu.id = b.created_by
-     LEFT JOIN users uu ON uu.id = b.updated_by
+     LEFT JOIN users cu ON cu.user_id = b.created_by
+     LEFT JOIN users uu ON uu.user_id = b.updated_by
      WHERE b.id = ? LIMIT 1`,
     [branchId],
   );
@@ -252,9 +318,9 @@ export async function getBranch(branchId) {
 }
 
 export async function createBranch(body, file, user) {
-  const userId = Number(user?.user_id ?? user?.id);
-  if (!Number.isSafeInteger(userId) || userId < 1) {
-    throw branchError(401, "Authenticated user ID is invalid.");
+  const userId = typeof user?.user_id === "string" ? user.user_id.trim() : "";
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(userId)) {
+    throw branchError(401, "Authenticated user UUID is invalid.");
   }
   const data = parsePayload(body);
   const phone = normalizePhone(data.mobile);
@@ -287,7 +353,7 @@ export async function createBranch(body, file, user) {
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'inactive', 'pending', ?, ?, ?, ?)`,
       [branchCode, data.shopName, data.ownerName, ownerUsername, phone, email, data.aadhaarNumber,
        data.gstNumber, data.address, data.city, data.district, data.state, data.pincode,
-       Number(data.maxBranches) || 1, Number(data.maxStaff) || 1, data.notes, profileImage, userId, userId],
+        Number(data.maxBranches) || 1, Number(data.maxStaff) || 1, data.notes, profileImage, userId, null],
     );
 
     if (ownerUsername && password && email) {

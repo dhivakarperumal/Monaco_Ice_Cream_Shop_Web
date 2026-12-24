@@ -22,9 +22,13 @@ export function requireAdmin(request, _response, next) {
     if (!Number.isSafeInteger(userId) || userId < 1) {
       return next(createAuthError(401, "Your sign-in session is invalid."));
     }
+    const uuid = typeof payload.user_id === "string" ? payload.user_id.trim() : "";
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(uuid)) {
+      return next(createAuthError(401, "Your sign-in session is invalid."));
+    }
     request.user = {
       id: userId,
-      user_id: userId,
+      user_id: uuid,
       role,
     };
     return next();
