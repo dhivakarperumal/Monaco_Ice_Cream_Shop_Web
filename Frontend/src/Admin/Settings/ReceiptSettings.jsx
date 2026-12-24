@@ -11,6 +11,7 @@ import {
 } from "react-icons/fi";
 import api from "../../api";
 import { resolveMediaUrl } from "../../utils/media";
+import { QRCodeSVG } from "qrcode.react";
 
 const inputClass =
   "mt-1.5 w-full rounded-xl border border-[#3B075B]/15 bg-[#FCF9FF] px-3.5 py-2.5 text-sm font-medium text-[#26033D] outline-none transition placeholder:text-[#9684A3] hover:border-[#3B075B]/30 focus:border-[#D4A017] focus:bg-white focus:ring-4 focus:ring-[#D4A017]/15";
@@ -136,6 +137,8 @@ const ReceiptSettings = () => {
   const sampleGst = form?.showGstBreakdown ? Math.round(sampleSubtotal * 0.18) : 0;
   const sampleDeposit = form?.showDepositLine ? 100 : 0;
   const sampleTotal = sampleSubtotal + sampleGst + sampleDeposit;
+  const upiEnabled = Boolean(form?.paymentMethods?.upiPayments);
+  const upiId = String(form?.paymentMethods?.upiId || "").trim();
 
   return (
     <div className="mx-auto max-w-[1360px] space-y-6 pb-10 animate-in fade-in slide-in-from-bottom-4 duration-500">
@@ -495,6 +498,18 @@ const ReceiptSettings = () => {
                     ₹{sampleTotal.toLocaleString("en-IN")}
                   </span>
                 </div>
+
+                {upiEnabled && upiId && (
+                  <div className="border-t border-[#3B075B]/12 py-4 text-center">
+                    <QRCodeSVG
+                      value={`upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(form.businessName || "MIC Monaco Ice Cream Shop")}&am=${sampleTotal}`}
+                      size={88}
+                      level="M"
+                      className="mx-auto rounded-lg bg-white p-1"
+                    />
+                    <p className="mt-2 text-[10.5px] font-bold text-[#50066F]">UPI: {upiId}</p>
+                  </div>
+                )}
 
                 <div className="border-t border-[#3B075B]/12 pt-3 text-center text-[11px] italic text-[#6B5B78]">
                   {form.footerNote || "Thank you for choosing MIC Monaco!"}
