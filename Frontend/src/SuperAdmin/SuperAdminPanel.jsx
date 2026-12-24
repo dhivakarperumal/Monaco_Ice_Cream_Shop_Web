@@ -57,7 +57,7 @@ const SuperAdminLayout = () => {
 
                 {/* Footer */}
                 <footer className="glass-footer shrink-0 border-t border-slate-200 bg-white px-4 py-4 text-center text-xs font-medium text-slate-500">
-                    © {new Date().getFullYear()} DriveNow Car &amp; Taxi Booking. All rights reserved.
+                    © {new Date().getFullYear()} MIC Monaco Ice Cream Shop. All rights reserved.
                 </footer>
 
             </div>

@@ -1,35 +1,59 @@
-import { useEffect, useState } from "react";
-import { FiArrowLeft, FiHash, FiRotateCcw, FiSave } from "react-icons/fi";
+import { useCallback, useEffect, useState } from "react";
+import {
+  ArrowLeft,
+  Building2,
+  CreditCard,
+  Hash,
+  Layers,
+  LoaderCircle,
+  RefreshCw,
+  RotateCcw,
+  Save,
+  ShieldCheck,
+  Sparkles,
+  Users,
+} from "lucide-react";
 import { Link } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import api from "../../api";
 
 const ADMIN_CODE_TYPES = [
-  { key: "vehicle", label: "Vehicle", hint: "Fleet catalog units" },
-  { key: "booking", label: "Booking", hint: "Ride & rental reservations" },
-  { key: "customer", label: "Customer", hint: "Registered riders" },
-  { key: "category", label: "Category", hint: "Vehicle segments" },
-  { key: "driver", label: "Driver", hint: "Chauffeurs & staff" },
-  { key: "expense", label: "Expense / Billing", hint: "Operating costs & invoices" },
-  { key: "banner", label: "Banner", hint: "Promotional banners" },
-  { key: "video", label: "Video", hint: "Fleet and promotional videos" },
-  { key: "review", label: "Review", hint: "Customer feedback" },
+  { key: "vehicle", label: "Vehicle", hint: "Catalog units", icon: Layers, tone: "superadmin-metric-forest" },
+  { key: "booking", label: "Booking", hint: "Reservations", icon: CreditCard, tone: "superadmin-metric-burgundy" },
+  { key: "customer", label: "Customer", hint: "Registered customers", icon: Users, tone: "superadmin-metric-slate" },
+  { key: "category", label: "Category", hint: "Catalog segments", icon: Layers, tone: "superadmin-metric-indigo" },
+  { key: "driver", label: "Staff", hint: "Staff members", icon: Users, tone: "superadmin-metric-gold" },
+  { key: "expense", label: "Expense / Billing", hint: "Operating costs & invoices", icon: CreditCard, tone: "superadmin-metric-teal" },
+  { key: "banner", label: "Banner", hint: "Promotional banners", icon: Sparkles, tone: "superadmin-metric-blue" },
+  { key: "video", label: "Video", hint: "Promotional videos", icon: Sparkles, tone: "superadmin-metric-rust" },
+  { key: "review", label: "Review", hint: "Customer feedback", icon: ShieldCheck, tone: "superadmin-metric-forest" },
 ];
 
 const SUPERADMIN_CODE_TYPES = [
-  { key: "branch", label: "Branch", hint: "MIC Monaco shop branches" },
-  { key: "customer", label: "Customer", hint: "Registered customers" },
-  { key: "material", label: "Material", hint: "Ice cream materials and stock" },
-  { key: "sale", label: "Sale", hint: "Branch sales and billing records" },
+  { key: "branch", label: "Ice Cream Branch", hint: "Branch locations & outlets", icon: Building2, tone: "superadmin-metric-forest" },
+  { key: "customer", label: "Customer Account", hint: "Registered MIC Monaco customers", icon: Users, tone: "superadmin-metric-slate" },
+  { key: "material", label: "Material / Stock Item", hint: "Raw ingredients & inventory", icon: ShieldCheck, tone: "superadmin-metric-indigo" },
+  { key: "sale", label: "Sale / Transaction", hint: "Branch orders & payment records", icon: CreditCard, tone: "superadmin-metric-burgundy" },
 ];
+
+function formatPreview(shopPrefix, separator, config) {
+  const safePrefix = (shopPrefix || "MM").trim().toUpperCase() || "MM";
+  const safeCode = (config?.prefix || "XX").trim().toUpperCase() || "XX";
+  const safeDigits = Math.min(8, Math.max(1, Number(config?.digits) || 3));
+  return [safePrefix, safeCode, "1".padStart(safeDigits, "0")].join(separator || "-");
+}
 
 function getSettingsPayload(settings, codeTypes) {
   return {
-    ...settings,
+    shopPrefix: String(settings.shopPrefix || "").trim().toUpperCase(),
+    separator: settings.separator || "-",
     codes: Object.fromEntries(
       codeTypes.map(({ key }) => [
         key,
-        { ...settings.codes[key], digits: Number(settings.codes[key].digits) },
+        {
+          prefix: String(settings.codes?.[key]?.prefix || "").trim().toUpperCase(),
+          digits: Number(settings.codes?.[key]?.digits) || 3,
+        },
       ]),
     ),
   };
@@ -40,36 +64,59 @@ const CodeSettings = ({ backTo = "/admin/settings", scope = "admin" }) => {
   const [settings, setSettings] = useState(null);
   const [savedSettings, setSavedSettings] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
   const [saving, setSaving] = useState(false);
   const [loadedScope, setLoadedScope] = useState(null);
 
+  const loadSettings = useCallback(async (signal) => {
+    const { data } = await api.get("/code-settings", {
+      params: { scope },
+      ...(signal ? { signal } : {}),
+    });
+    return data;
+  }, [scope]);
+
   useEffect(() => {
-    let active = true;
-    api
-      .get("/code-settings", { params: { scope } })
-      .then(({ data }) => {
-        if (active) {
-          setSettings(data);
-          setSavedSettings(data);
-          setLoadedScope(scope);
-        }
+    const controller = new AbortController();
+    loadSettings(controller.signal)
+      .then((data) => {
+        setSettings(data);
+        setSavedSettings(data);
+        setLoadedScope(scope);
+        setLoadError("");
       })
       .catch((error) => {
+        if (controller.signal.aborted) return;
         console.error("Failed to load code settings:", error);
-        toast.error(error.response?.data?.message || "Could not load code settings.");
-        if (active) {
-          setSettings(null);
-          setSavedSettings(null);
-          setLoadedScope(scope);
-        }
+        const message = error.response?.data?.message || "Could not load code settings.";
+        setSettings(null);
+        setSavedSettings(null);
+        setLoadedScope(scope);
+        setLoadError(message);
       })
       .finally(() => {
-        if (active) setLoading(false);
+        if (!controller.signal.aborted) setLoading(false);
       });
-    return () => {
-      active = false;
-    };
-  }, [scope]);
+    return () => controller.abort();
+  }, [loadSettings, scope]);
+
+  const retryLoad = async () => {
+    setLoading(true);
+    setLoadError("");
+    try {
+      const data = await loadSettings();
+      setSettings(data);
+      setSavedSettings(data);
+      setLoadedScope(scope);
+    } catch (error) {
+      console.error("Failed to load code settings:", error);
+      const message = error.response?.data?.message || "Could not load code settings.";
+      setLoadError(message);
+      toast.error(message);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const updateSetting = (field, value) => {
     setSettings((current) => ({ ...current, [field]: value }));
@@ -80,7 +127,7 @@ const CodeSettings = ({ backTo = "/admin/settings", scope = "admin" }) => {
       ...current,
       codes: {
         ...current.codes,
-        [key]: { ...current.codes[key], [field]: value },
+        [key]: { ...current.codes?.[key], [field]: value },
       },
     }));
   };
@@ -115,127 +162,196 @@ const CodeSettings = ({ backTo = "/admin/settings", scope = "admin" }) => {
     }
   };
 
-  return (
-    <div className="mx-auto max-w-6xl space-y-6 pb-10 animate-in fade-in slide-in-from-bottom-4 duration-500">
-      {/* Header Banner */}
-      <div className="rounded-2xl border border-[#E2E8E5] bg-gradient-to-r from-[#002F28] via-[#004D40] to-[#0F766E] p-6 text-white shadow-sm">
-        <Link
-          to={backTo}
-          className="inline-flex items-center gap-2 text-xs font-bold text-emerald-100/80 transition hover:text-white"
-        >
-          <FiArrowLeft /> Back to Settings
-        </Link>
-        <p className="mt-3 text-[11px] font-bold uppercase tracking-[0.2em] text-[#F5C45E]">
-          Record Identifiers
-        </p>
-        <h1 className="mt-1 text-2xl font-extrabold tracking-tight">Code Generation</h1>
-        <p className="mt-1 text-sm text-emerald-100/85">
-          {scope === "superadmin"
-            ? "Customize identifiers for branches, customers, materials, and sales."
-            : "Customize the business prefix, record type codes, separators, and sequence padding for new records."}
-        </p>
-      </div>
+  const firstType = codeTypes[0];
+  const samplePreview = settings
+    ? formatPreview(settings.shopPrefix, settings.separator, settings.codes?.[firstType?.key])
+    : "MM-BR-001";
 
-      {/* Main Card */}
-      <form
-        onSubmit={saveSettings}
-        className="space-y-6 rounded-2xl border border-[#E2E8E5] bg-white p-6 shadow-xs"
-      >
+  return (
+    <main className="mx-auto w-full max-w-[1400px] space-y-6 pb-10">
+      {/* HERO BANNER */}
+      <section className="superadmin-profile-hero relative isolate overflow-hidden rounded-[28px] border p-6 sm:p-8">
+        <div aria-hidden="true" className="superadmin-profile-hero-ring absolute -right-20 -top-32 -z-10 h-80 w-80 rounded-full border-[34px]" />
+        <div aria-hidden="true" className="superadmin-profile-hero-glow-gold absolute -bottom-28 right-1/3 -z-10 h-56 w-56 rounded-full blur-3xl" />
+        <div aria-hidden="true" className="superadmin-profile-hero-glow-primary absolute -left-20 -top-24 -z-10 h-64 w-64 rounded-full blur-3xl" />
+
+        <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+          <div className="max-w-2xl space-y-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <Link
+                to={backTo}
+                className="superadmin-hero-secondary-button inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[10px] font-bold uppercase tracking-wider backdrop-blur-md transition"
+              >
+                <ArrowLeft size={12} />
+                Back to Settings
+              </Link>
+              <span className="superadmin-profile-role-badge rounded-full border px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.16em]">
+                Record Identifiers
+              </span>
+              {settings && (
+                <span className={hasChanges ? "superadmin-code-status-dirty inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-bold" : "superadmin-profile-status-badge inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-bold"}>
+                  <span aria-hidden="true" className={hasChanges ? "superadmin-code-dot-dirty h-1.5 w-1.5 rounded-full" : "superadmin-profile-status-dot h-1.5 w-1.5 animate-pulse rounded-full"} />
+                  {hasChanges ? "Unsaved changes" : "Synced"}
+                </span>
+              )}
+            </div>
+
+            <h2 className="superadmin-profile-hero-name text-2xl font-black tracking-tight sm:text-4xl">
+              Code <span className="superadmin-dashboard-accent">Generation</span>
+            </h2>
+            <p className="superadmin-profile-hero-email text-xs leading-relaxed sm:text-sm">
+              {scope === "superadmin"
+                ? "Customize brand prefixes, separators, type codes, and sequence lengths for MIC Monaco branches, customers, materials, and sales."
+                : "Customize the business prefix, record type codes, separators, and sequence padding for newly generated records."}
+            </p>
+          </div>
+
+          <div className="superadmin-settings-hero-pill flex min-w-[230px] items-center gap-3.5 rounded-2xl border px-4 py-3.5 backdrop-blur-md">
+            <span className="superadmin-profile-code-icon flex h-12 w-12 shrink-0 items-center justify-center rounded-xl">
+              <Hash size={22} />
+            </span>
+            <div>
+              <p className="superadmin-profile-hero-meta text-[10px] font-bold uppercase tracking-[0.14em]">
+                Sample Format
+              </p>
+              <p className="superadmin-profile-hero-name mt-0.5 font-mono text-lg font-black tracking-wide">
+                {samplePreview}
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* FORM CARD */}
+      <form onSubmit={saveSettings} className="space-y-6">
         {loading || loadedScope !== scope ? (
-          <div className="flex flex-col items-center justify-center gap-4 py-20">
-            <div className="h-10 w-10 animate-spin rounded-full border-4 border-[#004D40]/20 border-t-[#004D40]" />
-            <p className="text-xs font-bold uppercase tracking-widest text-slate-400">
+          <div role="status" aria-label="Loading code settings" className="superadmin-dashboard-panel space-y-5 rounded-3xl border p-6">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="superadmin-skeleton h-16 animate-pulse rounded-2xl" />
+              <div className="superadmin-skeleton h-16 animate-pulse rounded-2xl" />
+            </div>
+            <div className="superadmin-skeleton h-64 animate-pulse rounded-2xl" />
+            <p className="superadmin-text-muted flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-widest">
+              <LoaderCircle size={15} className="animate-spin" />
               Loading Code Settings...
             </p>
           </div>
         ) : settings ? (
           <>
-            {/* Prefix & Separator */}
-            <section className="grid gap-5 sm:grid-cols-2">
-              <div>
-                <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-600">
-                  Business / Brand Prefix
-                </label>
-                <input
-                  value={settings.shopPrefix || ""}
-                  readOnly
-                  maxLength={10}
-                  required
-                  title="Taken automatically from your logged-in username and agency/shop name"
-                  className="w-full cursor-not-allowed rounded-xl border border-slate-200 bg-slate-100 px-4 py-2.5 font-mono text-sm font-bold uppercase text-slate-700 outline-none"
-                />
-                <p className="mt-1.5 text-xs text-slate-400">
-                  Automatically taken from the first letter of your username and agency/shop name.
-                </p>
+            {/* Prefix & Separator Panel */}
+            <section className="superadmin-dashboard-panel rounded-3xl border p-5 sm:p-6">
+              <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
+                <div className="flex items-start gap-3">
+                  <span aria-hidden="true" className="superadmin-panel-bar mt-0.5 h-9 w-1.5 shrink-0 rounded-full" />
+                  <div>
+                    <h3 className="superadmin-heading text-base font-extrabold tracking-tight">Global Format Rules</h3>
+                    <p className="superadmin-text-muted mt-0.5 text-xs">Applies across every generated identifier in this scope</p>
+                  </div>
+                </div>
+                <span className="superadmin-dashboard-badge-accent rounded-full border px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider">
+                  {codeTypes.length} Record Types
+                </span>
               </div>
 
-              <div>
-                <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-600">
-                  Code Separator
+              <div className="grid gap-5 sm:grid-cols-2">
+                <label className="superadmin-profile-label block text-[10px] font-extrabold uppercase tracking-[0.12em]">
+                  Brand Prefix
+                  <input
+                    value={settings.shopPrefix || ""}
+                    onChange={(event) =>
+                      updateSetting(
+                        "shopPrefix",
+                        event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10),
+                      )
+                    }
+                    maxLength={10}
+                    required
+                    placeholder="MM"
+                    className="superadmin-profile-input mt-2 w-full rounded-xl border px-4 py-3 font-mono text-sm font-black uppercase tracking-wider outline-none transition"
+                  />
+                  <span className="superadmin-text-subtle mt-1.5 block text-[11px] font-medium normal-case tracking-normal">
+                    Short brand code shown at the start of every record ID (1–10 letters or digits).
+                  </span>
                 </label>
-                <select
-                  value={settings.separator || "-"}
-                  onChange={(event) => updateSetting("separator", event.target.value)}
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm font-bold text-slate-800 outline-none transition focus:border-[#004D40] focus:bg-white"
-                >
-                  <option value="-">Hyphen (-)</option>
-                  <option value="_">Underscore (_)</option>
-                  <option value="/">Slash (/)</option>
-                </select>
-                <p className="mt-1.5 text-xs text-slate-400">
-                  Character placed between prefix, type code, and sequence number.
-                </p>
+
+                <label className="superadmin-profile-label block text-[10px] font-extrabold uppercase tracking-[0.12em]">
+                  Code Separator
+                  <select
+                    value={settings.separator || "-"}
+                    onChange={(event) => updateSetting("separator", event.target.value)}
+                    className="superadmin-profile-input mt-2 w-full rounded-xl border px-4 py-3 text-sm font-bold outline-none transition"
+                  >
+                    <option value="-">Hyphen ( - )</option>
+                    <option value="_">Underscore ( _ )</option>
+                    <option value="/">Slash ( / )</option>
+                  </select>
+                  <span className="superadmin-text-subtle mt-1.5 block text-[11px] font-medium normal-case tracking-normal">
+                    Character placed between brand prefix, type code, and sequence number.
+                  </span>
+                </label>
               </div>
             </section>
 
-            {/* Record Types Table */}
-            <section className="overflow-hidden rounded-2xl border border-[#E2E8E5]">
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[580px] border-collapse text-left text-sm">
+            {/* Record Types Table Panel */}
+            <section className="superadmin-dashboard-panel rounded-3xl border p-5 sm:p-6">
+              <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
+                <div className="flex items-start gap-3">
+                  <span aria-hidden="true" className="superadmin-panel-bar mt-0.5 h-9 w-1.5 shrink-0 rounded-full" />
+                  <div>
+                    <h3 className="superadmin-heading text-base font-extrabold tracking-tight">Record Type Codes</h3>
+                    <p className="superadmin-text-muted mt-0.5 text-xs">Edit each type prefix and sequence digit length with live previews</p>
+                  </div>
+                </div>
+                <span className="superadmin-dashboard-badge-primary rounded-full border px-3 py-1 text-[10px] font-bold uppercase tracking-wider">
+                  Live Preview
+                </span>
+              </div>
+
+              <div className="superadmin-table-wrapper overflow-x-auto rounded-2xl border">
+                <table className="w-full min-w-[660px] border-separate border-spacing-0 text-left text-sm">
                   <thead>
-                    <tr className="bg-gradient-to-r from-[#002F28] to-[#004D40]">
-                      <th className="px-5 py-3.5 text-[11px] font-bold uppercase tracking-wider text-[#F5C45E]">
-                        Record Type
-                      </th>
-                      <th className="px-4 py-3.5 text-[11px] font-bold uppercase tracking-wider text-[#F5C45E]">
-                        Type Code
-                      </th>
-                      <th className="px-4 py-3.5 text-[11px] font-bold uppercase tracking-wider text-[#F5C45E]">
-                        Number Length
-                      </th>
-                      <th className="px-5 py-3.5 text-[11px] font-bold uppercase tracking-wider text-[#F5C45E]">
-                        Live Example
-                      </th>
+                    <tr className="superadmin-table-header text-[10px] font-extrabold uppercase tracking-[0.12em]">
+                      <th className="rounded-tl-xl border-b px-5 py-4">Record Type</th>
+                      <th className="border-b px-4 py-4">Type Code</th>
+                      <th className="border-b px-4 py-4">Number Length</th>
+                      <th className="rounded-tr-xl border-b px-5 py-4">Live Example</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {codeTypes.map(({ key, label, hint }) => {
+                  <tbody>
+                    {codeTypes.map(({ key, label, hint, icon: Icon, tone }) => {
                       const config = settings.codes?.[key] || { prefix: "XX", digits: 3 };
-                      const preview = [
-                        settings.shopPrefix || "CB",
-                        config.prefix || "XX",
-                        "1".padStart(Math.min(8, Math.max(1, Number(config.digits) || 3)), "0"),
-                      ].join(settings.separator || "-");
+                      const preview = formatPreview(settings.shopPrefix, settings.separator, config);
 
                       return (
-                        <tr key={key} className="hover:bg-[#F8FAF9]">
-                          <td className="px-5 py-3.5">
-                            <p className="font-bold text-slate-800">{label}</p>
-                            <p className="text-[11px] text-slate-400">{hint}</p>
+                        <tr key={key} className="superadmin-table-row transition-colors">
+                          <td className="px-5 py-4">
+                            <div className="flex items-center gap-3">
+                              <span className={`${tone} flex h-10 w-10 shrink-0 items-center justify-center rounded-xl`}>
+                                <Icon size={18} />
+                              </span>
+                              <div>
+                                <p className="superadmin-heading font-extrabold">{label}</p>
+                                <p className="superadmin-text-muted text-[11px]">{hint}</p>
+                              </div>
+                            </div>
                           </td>
-                          <td className="px-4 py-3.5">
+                          <td className="px-4 py-4">
                             <input
                               aria-label={`${label} type code`}
                               value={config.prefix}
                               onChange={(event) =>
-                                updateCode(key, "prefix", event.target.value.toUpperCase())
+                                updateCode(
+                                  key,
+                                  "prefix",
+                                  event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12),
+                                )
                               }
                               maxLength={12}
                               required
-                              className="w-28 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 font-mono text-sm font-bold uppercase text-slate-800 outline-none transition focus:border-[#004D40] focus:bg-white"
+                              className="superadmin-profile-input w-28 rounded-xl border px-3 py-2 font-mono text-sm font-black uppercase outline-none transition"
                             />
                           </td>
-                          <td className="px-4 py-3.5">
+                          <td className="px-4 py-4">
                             <input
                               aria-label={`${label} number length`}
                               type="number"
@@ -244,12 +360,12 @@ const CodeSettings = ({ backTo = "/admin/settings", scope = "admin" }) => {
                               value={config.digits}
                               onChange={(event) => updateCode(key, "digits", event.target.value)}
                               required
-                              className="w-24 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-bold text-slate-800 outline-none transition focus:border-[#004D40] focus:bg-white"
+                              className="superadmin-profile-input w-24 rounded-xl border px-3 py-2 text-sm font-bold tabular-nums outline-none transition"
                             />
                           </td>
-                          <td className="px-5 py-3.5">
-                            <span className="inline-flex items-center gap-2 rounded-xl border border-[#004D40]/15 bg-[#F8FAF9] px-3 py-1.5 font-mono text-xs font-extrabold text-[#004D40]">
-                              <FiHash className="shrink-0 text-[#0F766E]" />
+                          <td className="px-5 py-4">
+                            <span className="superadmin-table-cell-accent inline-flex items-center gap-2 rounded-xl border px-3 py-1.5 font-mono text-xs font-extrabold tracking-wide shadow-sm">
+                              <Hash size={13} />
                               {preview}
                             </span>
                           </td>
@@ -259,45 +375,56 @@ const CodeSettings = ({ backTo = "/admin/settings", scope = "admin" }) => {
                   </tbody>
                 </table>
               </div>
-            </section>
 
-            {/* Footer Actions */}
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-5">
-              <p className="text-xs text-slate-400">
-                {scope === "superadmin"
-                  ? "Existing branch, customer, material, and sale codes keep their original IDs; future changes apply to new records."
-                  : "Changes apply to newly generated codes. Existing records keep their original IDs."}
-              </p>
+              {/* Footer Actions */}
+              <div className="superadmin-divider mt-6 flex flex-wrap items-center justify-between gap-4 border-t pt-5">
+                <p className="superadmin-text-muted max-w-xl text-xs leading-5">
+                  {scope === "superadmin"
+                    ? "Existing branch, customer, material, and sale records keep their original IDs. Updated rules apply to newly generated records."
+                    : "Changes apply to newly generated codes. Existing records keep their original IDs."}
+                </p>
 
-              <div className="flex items-center gap-2.5">
-                {hasChanges && (
+                <div className="flex items-center gap-2.5">
+                  {hasChanges && (
+                    <button
+                      type="button"
+                      onClick={handleReset}
+                      className="superadmin-action-pill inline-flex items-center gap-1.5 rounded-xl border px-4 py-2.5 text-xs font-bold transition"
+                    >
+                      <RotateCcw size={14} />
+                      Reset
+                    </button>
+                  )}
                   <button
-                    type="button"
-                    onClick={handleReset}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-4 py-2.5 text-xs font-bold text-slate-600 transition hover:bg-slate-50"
+                    type="submit"
+                    disabled={saving || !hasChanges}
+                    className="superadmin-profile-primary-btn inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-xs font-extrabold transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
                   >
-                    <FiRotateCcw size={14} />
-                    Reset
+                    {saving ? <LoaderCircle size={14} className="animate-spin" /> : <Save size={14} />}
+                    {saving ? "Saving..." : "Save Code Settings"}
                   </button>
-                )}
-                <button
-                  type="submit"
-                  disabled={saving || !hasChanges}
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#004D40] px-5 py-2.5 text-xs font-extrabold text-white shadow-sm transition hover:bg-[#002F28] disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  <FiSave size={14} />
-                  {saving ? "Saving..." : "Save Code Settings"}
-                </button>
+                </div>
               </div>
-            </div>
+            </section>
           </>
         ) : (
-          <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700">
-            Code settings could not be loaded. Please check your connection and try again.
-          </div>
+          <section role="alert" className="superadmin-profile-error-card rounded-3xl border p-8 text-center">
+            <h3 className="superadmin-heading text-lg font-extrabold">Code settings could not be loaded</h3>
+            <p className="superadmin-profile-error-text mt-1 text-sm">
+              {loadError || "Please check your connection and try again."}
+            </p>
+            <button
+              type="button"
+              onClick={() => void retryLoad()}
+              className="superadmin-profile-primary-btn mt-5 inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-xs font-extrabold transition hover:-translate-y-0.5"
+            >
+              <RefreshCw size={14} />
+              Try again
+            </button>
+          </section>
         )}
       </form>
-    </div>
+    </main>
   );
 };
 

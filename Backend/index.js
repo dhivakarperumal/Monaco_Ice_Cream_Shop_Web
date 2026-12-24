@@ -5,10 +5,12 @@ import { connectDatabase } from "./src/config/db.js";
 import { errorHandler } from "./src/middleware/errorHandler.js";
 import { initializeAuthSchema } from "./src/modules/authService.js";
 import { initializeCategorySchema } from "./src/modules/categoryService.js";
+import { initializeCodeSettingsSchema } from "./src/modules/codeSettingsService.js";
 import { initializeProductSchema } from "./src/modules/productService.js";
 import { initializeUserSchema } from "./src/modules/userService.js";
 import authRouter from "./src/routers/authRouter.js";
 import categoryRouter from "./src/routers/categoryRouter.js";
+import codeSettingsRouter from "./src/routers/codeSettingsRouter.js";
 import productRouter from "./src/routers/productRouter.js";
 import uploadRouter from "./src/routers/uploadRouter.js";
 import userRouter from "./src/routers/userRouter.js";
@@ -26,6 +28,7 @@ app.use("/uploads", express.static(path.join(currentDirectory, "uploads")));
 app.use("/api/auth", authRouter);
 app.use("/api/users", userRouter);
 app.use("/api/uploads", uploadRouter);
+app.use("/api/code-settings", codeSettingsRouter);
 app.use("/api/categories", categoryRouter);
 app.use("/api/products", productRouter);
 
@@ -46,6 +49,7 @@ if (!process.env.JWT_SECRET || Buffer.byteLength(process.env.JWT_SECRET) < 32) {
 await connectDatabase();
 await initializeAuthSchema();
 await initializeUserSchema();
+await initializeCodeSettingsSchema();
 await initializeProductSchema();
 await initializeCategorySchema();
 

@@ -52,9 +52,9 @@ const getHeaderProductImage = (product) => {
 };
 
 const pageTitles = {
-  "/superadmin/agencies": "Fleet Agencies Management",
-  "/superadmin/goldshop": "Fleet Agencies Management",
-  "/superadmin/users": "Fleet Operators Management",
+  "/superadmin/agencies": "Ice Cream Shop Branches",
+  "/superadmin/goldshop": "Ice Cream Shop Branches",
+  "/superadmin/users": "Customer Management",
   "/superadmin/subscription-plans": "Subscription Plan Management",
   "/superadmin/payments": "Payment Management",
   "/superadmin/payments/trial-agencies": "Plans Ending Soon",
@@ -149,7 +149,7 @@ const SuperHeader = ({ onMenuClick }) => {
     const currentPath = location.pathname.replace(/\/+$/, "") || "/";
     if (pageTitles[currentPath]) return pageTitles[currentPath];
     if (currentPath.startsWith("/superadmin/users/")) return "Operator Details";
-    if (currentPath.startsWith("/superadmin/agencies/") || currentPath.startsWith("/superadmin/goldshop/")) return "Fleet Agency Details";
+    if (currentPath.startsWith("/superadmin/agencies/") || currentPath.startsWith("/superadmin/goldshop/")) return "Branch Details";
     if (currentPath.startsWith("/admin/enquiries/edit/")) return pageTitles["/admin/enquiries/edit"];
     if (/^\/admin\/products\/[^/]+$/.test(currentPath)
       && !["all", "add", "stock", "category"].includes(currentPath.split("/").at(-1))) {
@@ -614,7 +614,7 @@ const SuperHeader = ({ onMenuClick }) => {
                       <div className="px-4 py-6 text-center">
                         <Search className="w-6 h-6 text-slate-200 mx-auto mb-2" />
                         <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">No results found</p>
-                        <p className="text-[9px] text-slate-300 mt-1">Try vehicle name, agency, or booking ID</p>
+                        <p className="text-[9px] text-slate-300 mt-1">Try branch name, customer, or booking ID</p>
                       </div>
                     )}
                   </div>

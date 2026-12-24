@@ -51,6 +51,9 @@ const SuperSidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
   const isActiveRoute = (item) => {
     if (!item.path) return false;
     if (item.search) return location.pathname === item.path && location.search === item.search;
+    if (item.path === "/superadmin/settings" && location.pathname === "/superadmin/code-settings") {
+      return true;
+    }
     if (item.path === "/superadmin/profile" && location.pathname === item.path) {
       return !location.search || location.search === "?tab=personal";
     }

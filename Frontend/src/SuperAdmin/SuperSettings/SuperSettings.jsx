@@ -453,7 +453,7 @@ export default function SuperSettings() {
               </span>
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-3">
+            <div className="grid gap-3 sm:grid-cols-2">
               {upcomingModules.map(({ title, description, icon: Icon, tone, to }) => (
                 <article
                   key={title}

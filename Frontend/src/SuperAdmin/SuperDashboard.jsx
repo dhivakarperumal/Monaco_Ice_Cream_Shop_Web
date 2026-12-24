@@ -17,7 +17,6 @@ import {
   ArrowUpRight,
   Building2,
   CalendarDays,
-  CarFront,
   Check,
   Clock3,
   CreditCard,
@@ -27,6 +26,7 @@ import {
   Navigation,
   RefreshCw,
   ShieldCheck,
+  Store,
   TrendingUp,
   Users,
   X,
@@ -141,43 +141,43 @@ const DEMO_DASHBOARD_ANALYTICS = {
   recentShops: [
     {
       id: 101,
-      shop_code: "DN-AG-101",
-      shop_name: "MetroRide Fleet Solutions",
+      shop_code: "MM-BR-001",
+      shop_name: "MIC Monaco Marina Parlor",
       owner_name: "Arjun Menon",
-      email: "ops@metroride.in",
+      email: "marina@micmonaco.in",
       mobile: "9840123456",
-      plan_name: "Enterprise Fleet",
+      plan_name: "Enterprise Parlor",
       created_at: "2026-12-15T10:30:00Z",
       approval_status: "approved"
     },
     {
       id: 102,
-      shop_code: "DN-AG-102",
-      shop_name: "CityCab Express Mobility",
+      shop_code: "MM-BR-002",
+      shop_name: "MIC Monaco Anna Nagar Outlet",
       owner_name: "Priya Nair",
-      email: "admin@citycabexpress.in",
+      email: "annanagar@micmonaco.in",
       mobile: "9845678901",
-      plan_name: "Growth Taxi Pro",
+      plan_name: "Growth Scoop Pro",
       created_at: "2026-12-14T14:15:00Z",
       approval_status: "pending"
     },
     {
       id: 103,
-      shop_code: "DN-AG-103",
-      shop_name: "SouthWing Chauffeurs",
+      shop_code: "MM-BR-003",
+      shop_name: "MIC Monaco RS Puram Lounge",
       owner_name: "Karthik Raja",
-      email: "fleet@southwing.in",
+      email: "rspuram@micmonaco.in",
       mobile: "9789012345",
-      plan_name: "Enterprise Fleet",
+      plan_name: "Enterprise Parlor",
       created_at: "2026-12-12T09:45:00Z",
       approval_status: "approved"
     },
     {
       id: 104,
-      shop_code: "DN-AG-104",
-      shop_name: "Apex Highway Rentals",
+      shop_code: "MM-BR-004",
+      shop_name: "MIC Monaco Madurai Scoop Bar",
       owner_name: "Vikram Das",
-      email: "hello@apexrentals.in",
+      email: "madurai@micmonaco.in",
       mobile: "9811223344",
       plan_name: "Starter Trial",
       created_at: "2026-12-10T16:20:00Z",
@@ -187,9 +187,9 @@ const DEMO_DASHBOARD_ANALYTICS = {
   recentPayments: [
     {
       id: 501,
-      paymentId: "PAY-DN-8841",
-      shop_name: "MetroRide Fleet Solutions",
-      plan_name: "Enterprise Fleet",
+      paymentId: "PAY-MM-8841",
+      shop_name: "MIC Monaco Marina Parlor",
+      plan_name: "Enterprise Parlor",
       amount: 24999,
       payment_date: "2026-12-15T11:05:00Z",
       payment_method: "UPI",
@@ -197,9 +197,9 @@ const DEMO_DASHBOARD_ANALYTICS = {
     },
     {
       id: 502,
-      paymentId: "PAY-DN-8840",
-      shop_name: "SouthWing Chauffeurs",
-      plan_name: "Enterprise Fleet",
+      paymentId: "PAY-MM-8840",
+      shop_name: "MIC Monaco RS Puram Lounge",
+      plan_name: "Enterprise Parlor",
       amount: 24999,
       payment_date: "2026-12-12T10:15:00Z",
       payment_method: "Bank Transfer",
@@ -207,9 +207,9 @@ const DEMO_DASHBOARD_ANALYTICS = {
     },
     {
       id: 503,
-      paymentId: "PAY-DN-8839",
-      shop_name: "CityCab Express Mobility",
-      plan_name: "Growth Taxi Pro",
+      paymentId: "PAY-MM-8839",
+      shop_name: "MIC Monaco Anna Nagar Outlet",
+      plan_name: "Growth Scoop Pro",
       amount: 12999,
       payment_date: "2026-12-11T15:40:00Z",
       payment_method: "UPI",
@@ -217,9 +217,9 @@ const DEMO_DASHBOARD_ANALYTICS = {
     },
     {
       id: 504,
-      paymentId: "PAY-DN-8838",
-      shop_name: "Coastal Cabs & Tours",
-      plan_name: "Growth Taxi Pro",
+      paymentId: "PAY-MM-8838",
+      shop_name: "MIC Monaco Indiranagar Parlor",
+      plan_name: "Growth Scoop Pro",
       amount: 12999,
       payment_date: "2026-12-09T09:20:00Z",
       payment_method: "Card",
@@ -545,7 +545,7 @@ export default function SuperDashboard() {
       setAnalytics(DEMO_DASHBOARD_ANALYTICS);
       setIsDemo(true);
       setLastUpdated(new Date());
-      if (isManual) toast.success("Showing fleet preview data");
+      if (isManual) toast.success("Showing branch preview data");
     } finally {
       if (currentRequest === requestId.current) {
         setLoading(false);
@@ -640,7 +640,7 @@ export default function SuperDashboard() {
   const registrationChartData = useMemo(() => ({
     labels: (analytics?.shopRegistrations || []).map((item) => item.label),
     datasets: [{
-      label: "Fleet agencies",
+      label: "Ice cream branches",
       data: (analytics?.shopRegistrations || []).map((item) => item.registrations),
       borderColor: theme.primaryLight,
       backgroundColor: withAlpha(theme.primaryLight, 0.14),
@@ -750,12 +750,12 @@ export default function SuperDashboard() {
     setActingOnShop(shop.id);
     try {
       await api.post(`/super-admin/gold-shops/${shop.id}/${action}`);
-      toast.success(`Agency ${action === "approve" ? "approved" : "rejected"}.`);
+      toast.success(`Branch ${action === "approve" ? "approved" : "rejected"}.`);
       setRefreshing(true);
       await fetchDashboard(false);
     } catch (error) {
-      console.error(`Failed to ${action} fleet agency:`, error);
-      toast.error(error.response?.data?.message || `Unable to ${action} this agency.`);
+      console.error(`Failed to ${action} branch:`, error);
+      toast.error(error.response?.data?.message || `Unable to ${action} this branch.`);
     } finally {
       setActingOnShop(null);
     }
@@ -896,7 +896,7 @@ export default function SuperDashboard() {
             <h2 id="quick-access-title" className="superadmin-heading text-xs font-extrabold uppercase tracking-[0.14em]">
               Quick Actions &amp; Shortcuts
             </h2>
-            <p className="superadmin-text-muted mt-1 text-xs">One-click access to core fleet platform operations</p>
+            <p className="superadmin-text-muted mt-1 text-xs">One-click access to core ice cream shop operations</p>
           </div>
           <span className="superadmin-dashboard-control rounded-full border px-3 py-1 text-[10px] font-extrabold uppercase tracking-wide">
             Super Admin Control
@@ -1017,7 +1017,7 @@ export default function SuperDashboard() {
           )}
         </Panel>
 
-        <Panel title="Active vs Expired Agencies" subtitle="Latest subscription status for approved agencies">
+        <Panel title="Active vs Expired Branches" subtitle="Latest subscription status for approved ice cream shop branches">
           {loading && !analytics ? (
             <ChartSkeleton />
           ) : (
@@ -1028,7 +1028,7 @@ export default function SuperDashboard() {
                   <span className="superadmin-heading text-3xl font-black tracking-tight">
                     {formatCount(totalApprovedAgencies)}
                   </span>
-                  <span className="superadmin-text-muted text-[11px] font-semibold">Approved agencies</span>
+                  <span className="superadmin-text-muted text-[11px] font-semibold">Approved branches</span>
                 </div>
               </div>
               <dl className="space-y-3 text-sm">
@@ -1070,7 +1070,7 @@ export default function SuperDashboard() {
           }
         >
           <div className="superadmin-table-wrapper overflow-x-auto rounded-2xl border">
-            <table aria-label="Recent agency registrations" className="w-full min-w-[1050px] border-separate border-spacing-0 text-left text-xs">
+            <table aria-label="Recent branch registrations" className="w-full min-w-[1050px] border-separate border-spacing-0 text-left text-xs">
               <thead>
                 <tr className="superadmin-table-header text-[10px] font-extrabold uppercase tracking-[0.12em]">
                   <th className="rounded-tl-xl border-b px-4 py-4">Branch ID</th>
@@ -1100,7 +1100,7 @@ export default function SuperDashboard() {
                         <td className="max-w-[210px] px-4 py-4">
                           <div className="flex min-w-0 items-center gap-2.5">
                             <span className="superadmin-table-icon flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border shadow-sm transition group-hover:scale-105">
-                              <CarFront size={15} strokeWidth={2} />
+                              <Store size={15} strokeWidth={2} />
                             </span>
                             <span className="superadmin-heading truncate font-semibold">{shop.shop_name}</span>
                           </div>
@@ -1165,10 +1165,10 @@ export default function SuperDashboard() {
                   <tr>
                     <td colSpan={8} className="superadmin-text-muted px-4 py-12 text-center text-sm">
                       <span className="superadmin-empty-icon mx-auto mb-2 flex h-11 w-11 items-center justify-center rounded-2xl">
-                        <CarFront size={20} />
+                        <Store size={20} />
                       </span>
-                      <span className="superadmin-heading font-semibold">No recent agency registrations</span>
-                      <span className="superadmin-text-subtle mt-1 block text-xs">New fleet operator registrations will appear here.</span>
+                      <span className="superadmin-heading font-semibold">No recent branch registrations</span>
+                      <span className="superadmin-text-subtle mt-1 block text-xs">New ice cream shop branch registrations will appear here.</span>
                     </td>
                   </tr>
                 )}
@@ -1224,7 +1224,7 @@ export default function SuperDashboard() {
                         <td className="whitespace-nowrap px-4 py-4">
                           <span className="superadmin-heading inline-flex items-center gap-2 font-extrabold">
                             <span className="superadmin-table-icon flex h-8 w-8 items-center justify-center rounded-xl border">
-                              <CarFront size={14} />
+                              <Store size={14} />
                             </span>
                             {payment.shop_name}
                           </span>

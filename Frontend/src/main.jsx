@@ -30,6 +30,8 @@ const SuperDashboard = React.lazy(() => import("./SuperAdmin/SuperDashboard.jsx"
 const SuperProfile = React.lazy(() => import("./SuperAdmin/SuperSettings/SuperProfile.jsx"));
 const SuperSettings = React.lazy(() => import("./SuperAdmin/SuperSettings/SuperSettings.jsx"));
 const CodeSettings = React.lazy(() => import("./Admin/Settings/CodeSettings.jsx"));
+const AllIceCreamShop = React.lazy(() => import("./SuperAdmin/IceCreamShopmanegement/AllIceCreamShop.jsx"));
+const IceCreamShopDetails = React.lazy(() => import("./SuperAdmin/IceCreamShopmanegement/IceCreamShopDetails.jsx"));
 
 const ErrorPage = React.lazy(() => import("./Admin/Pages/ErrorPage.jsx"));
 
@@ -79,6 +81,8 @@ const router = createHashRouter([
       { path: "profile", element: <SuperProfile /> },
       { path: "settings", element: <SuperSettings /> },
       { path: "code-settings", element: <CodeSettings backTo="/superadmin/settings" scope="superadmin" /> },
+      { path: "agencies", element: <AllIceCreamShop /> },
+      { path: "agencies/:id", element: <IceCreamShopDetails /> },
     ],
   },
 ]);
