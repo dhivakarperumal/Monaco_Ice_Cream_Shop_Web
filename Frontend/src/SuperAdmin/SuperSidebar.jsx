@@ -94,7 +94,7 @@ const SuperSidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
         <div className={`relative flex h-24 shrink-0 items-center border-b border-white/[0.08] bg-white/[0.02] ${collapsed ? "lg:justify-center px-5 lg:px-3" : "px-5"}`}>
           <div className="superadmin-sidebar-glow pointer-events-none absolute inset-x-0 top-0 h-24" />
           <div className={`relative flex min-w-0 items-center ${collapsed ? "lg:justify-center gap-3 lg:gap-0" : "gap-3"}`}>
-            <div className="superadmin-sidebar-logo flex h-13 w-13 shrink-0 items-center justify-center overflow-hidden rounded-2xl border transition-transform duration-200 hover:scale-[1.03]">
+            <div className="superadmin-sidebar-logo flex h-13 w-13 shrink-0 items-center justify-center overflow-hidden rounded-2xl border-2 border-white/90 transition-transform duration-200 hover:scale-[1.03]">
               <img
                 src="/Images/logo.png"
                 alt="MIC Monaco Ice Cream"

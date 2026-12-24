@@ -181,6 +181,84 @@
     background: var(--color-accent);
     box-shadow: 0 0 8px color-mix(in srgb, var(--color-accent) 85%, transparent);
   }
+
+  .superadmin-header-accent-text {
+    color: var(--color-accent-dark);
+  }
+
+  .superadmin-header-theme-button {
+    background: linear-gradient(135deg, var(--color-primary-dark), var(--color-primary));
+    color: var(--color-accent-light);
+    box-shadow: 0 6px 18px color-mix(in srgb, var(--color-primary-dark) 20%, transparent);
+  }
+
+  .superadmin-header-theme-button:hover {
+    box-shadow: 0 8px 22px color-mix(in srgb, var(--color-primary-dark) 28%, transparent);
+  }
+
+  .superadmin-header-theme-icon {
+    color: var(--color-primary);
+  }
+
+  .superadmin-header-theme-soft {
+    border-color: color-mix(in srgb, var(--color-accent) 28%, transparent);
+    background: color-mix(in srgb, var(--color-accent) 12%, white);
+    color: var(--color-primary-dark);
+  }
+
+  .superadmin-header-theme-soft:hover {
+    border-color: color-mix(in srgb, var(--color-accent) 45%, transparent);
+    background: color-mix(in srgb, var(--color-accent) 20%, white);
+    color: var(--color-primary-dark);
+  }
+
+  .superadmin-header-theme-neutral {
+    border-color: color-mix(in srgb, var(--color-primary) 14%, transparent);
+    background: color-mix(in srgb, var(--color-surface) 8%, white);
+    color: var(--color-primary-dark);
+  }
+
+  .superadmin-header-theme-neutral:hover {
+    border-color: color-mix(in srgb, var(--color-accent) 45%, transparent);
+    background: color-mix(in srgb, var(--color-accent) 12%, white);
+  }
+
+  .superadmin-header-theme-counter {
+    color: var(--color-primary-dark);
+    --tw-ring-color: var(--color-accent);
+  }
+
+  .superadmin-header-theme-link {
+    color: color-mix(in srgb, var(--color-primary) 78%, #334155);
+  }
+
+  .superadmin-header-theme-link:hover {
+    color: var(--color-primary-dark);
+  }
+
+  .superadmin-header-theme-hover:hover {
+    background: color-mix(in srgb, var(--color-accent) 10%, transparent);
+  }
+
+  .superadmin-header-theme-avatar {
+    background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark));
+    color: var(--color-accent-light);
+    box-shadow: 0 4px 12px color-mix(in srgb, var(--color-primary-dark) 20%, transparent);
+  }
+
+  .superadmin-header-theme-primary {
+    background: var(--color-primary);
+    color: var(--color-accent-light);
+  }
+
+  .superadmin-header-theme-primary:hover {
+    background: var(--color-primary-light);
+  }
+
+  .superadmin-header-theme-input:focus {
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-accent) 20%, transparent);
+  }
 }
 
 
