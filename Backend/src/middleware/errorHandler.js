@@ -3,6 +3,13 @@ export function errorHandler(error, _req, res, next) {
     return next(error);
   }
 
+  if (error.name === "MulterError") {
+    const message = error.code === "LIMIT_FILE_SIZE"
+      ? "Each uploaded image must be 5 MB or smaller."
+      : "The uploaded image does not meet the upload limits.";
+    return res.status(400).json({ message });
+  }
+
   const statusCode = Number.isInteger(error.statusCode)
     ? error.statusCode
     : Number.isInteger(error.status)

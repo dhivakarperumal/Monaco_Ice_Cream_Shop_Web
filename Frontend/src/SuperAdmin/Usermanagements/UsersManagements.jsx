@@ -638,7 +638,7 @@ const Usersmanagements = () => {
                             </span>
                             <button
                                 type="button"
-                                onClick={() => navigate("/superadmin/agencies", { state: { openAddShop: true } })}
+                                onClick={() => navigate("/superadmin/branches", { state: { openAddShop: true } })}
                                 className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#1AA728] to-[#2ADB79] px-4 py-2.5 text-sm font-extrabold text-[#071210] shadow-lg shadow-black/20 transition hover:-translate-y-0.5 hover:brightness-105"
                             >
                                 <FiPlus size={16} /> Add Fleet Agency
@@ -761,7 +761,7 @@ const Usersmanagements = () => {
                             </div>
                             <button
                                 type="button"
-                                onClick={() => navigate("/superadmin/agencies", { state: { openAddShop: true } })}
+                                onClick={() => navigate("/superadmin/branches", { state: { openAddShop: true } })}
                                 className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#102925] to-[#1AA728] px-4 py-2.5 text-sm font-bold text-white shadow-md shadow-emerald-900/15 transition hover:-translate-y-0.5 hover:shadow-lg"
                             >
                                 <FiPlus /> Add Agency

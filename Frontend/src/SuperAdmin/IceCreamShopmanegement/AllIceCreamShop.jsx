@@ -1,12 +1,10 @@
 import CustomSelect from "../../Components/CustomSelect.jsx";
 import { useEffect, useMemo, useState } from "react";
 import {
-  CarFront,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Clock3,
-  CreditCard,
   Eye,
   LoaderCircle,
   LayoutGrid,
@@ -17,37 +15,38 @@ import {
   Search,
   ShieldAlert,
   SlidersHorizontal,
+  Store,
   Trash2,
   X
 } from "lucide-react";
 import { toast } from "react-hot-toast";
 import { useLocation, useNavigate } from "react-router-dom";
 import api from "../../api.js";
-import AddGoldShop from "./AddGoldShop";
+import AddIceCreamShop from "./AddIceCreamShop.jsx";
 import { formatCurrency } from "../../utils/currency.js";
 
 const DEMO_PLANS = [
-  { id: 1, plan_name: "Starter Fleet", plan_type: "live", status: "active", monthly_price: 2999, quarterly_price: 8499, half_yearly_price: 15999, yearly_price: 29999, days_price: 499, duration_days: 7, free_trial_days: 0 },
-  { id: 2, plan_name: "Pro Mobility", plan_type: "live", status: "active", monthly_price: 5999, quarterly_price: 16499, half_yearly_price: 31499, yearly_price: 59999, days_price: 799, duration_days: 7, free_trial_days: 7 },
-  { id: 3, plan_name: "Enterprise Chauffeur", plan_type: "lifetime", status: "active", lifetime_price: 149999 },
-  { id: 4, plan_name: "7-Day Fleet Trial", plan_type: "trial", status: "active", trial_days: 7, trial_amount: 0 }
+  { id: 1, plan_name: "Starter Parlor", plan_type: "live", status: "active", monthly_price: 2999, quarterly_price: 8499, half_yearly_price: 15999, yearly_price: 29999, days_price: 499, duration_days: 7, free_trial_days: 0 },
+  { id: 2, plan_name: "Pro Scoop Lounge", plan_type: "live", status: "active", monthly_price: 5999, quarterly_price: 16499, half_yearly_price: 31499, yearly_price: 59999, days_price: 799, duration_days: 7, free_trial_days: 7 },
+  { id: 3, plan_name: "Enterprise Franchise", plan_type: "lifetime", status: "active", lifetime_price: 149999 },
+  { id: 4, plan_name: "7-Day Parlor Trial", plan_type: "trial", status: "active", trial_days: 7, trial_amount: 0 }
 ];
 
-const DEMO_FLEET_AGENCIES = [
+const DEMO_BRANCHES = [
   {
     id: 101,
-    shop_uuid: "drv-ag-101-chennai",
-    shop_code: "AG-DRV-101",
-    shop_name: "MetroRide Mobility Pvt Ltd",
+    shop_uuid: "mm-br-001-chennai",
+    shop_code: "MM-BR-001",
+    shop_name: "MIC Monaco Marina Parlor",
     owner_name: "Arjun Karthik",
-    owner_username: "arjun.metroride",
+    owner_username: "arjun.marina",
     mobile: "9840123456",
-    email: "ops@metroride.in",
+    email: "marina@micmonaco.in",
     city: "Chennai",
     district: "Chennai",
     state: "Tamil Nadu",
     pincode: "600001",
-    address: "42 Anna Salai, Guindy Industrial Estate",
+    address: "42 Anna Salai, Marina Promenade",
     gst_number: "33AABCU9603R1ZM",
     max_branches: 4,
     max_staff: 28,
@@ -55,7 +54,7 @@ const DEMO_FLEET_AGENCIES = [
     approval_status: "approved",
     approved_at: "2026-01-15T10:00:00.000Z",
     plan_id: 2,
-    plan_name: "Pro Mobility",
+    plan_name: "Pro Scoop Lounge",
     account_plan_type: "live",
     current_subscription_id: 201,
     subscription_id: 201,
@@ -68,19 +67,19 @@ const DEMO_FLEET_AGENCIES = [
     current_payment_status: "paid",
     subscription_is_current: 1,
     is_lifetime: 0,
-    notes: "Primary airport & corporate fleet partner in Chennai.",
+    notes: "Flagship MIC Monaco ice cream shop branch in Chennai.",
     created_at: "2026-01-15T09:15:00.000Z",
     updated_at: "2026-12-01T11:20:00.000Z"
   },
   {
     id: 102,
-    shop_uuid: "drv-ag-102-bengaluru",
-    shop_code: "AG-DRV-102",
-    shop_name: "ApexCab Express Fleet",
+    shop_uuid: "mm-br-002-bengaluru",
+    shop_code: "MM-BR-002",
+    shop_name: "MIC Monaco Indiranagar Lounge",
     owner_name: "Divya Narayanan",
-    owner_username: "divya.apexcab",
+    owner_username: "divya.indiranagar",
     mobile: "9884511223",
-    email: "fleet@apexcab.co.in",
+    email: "indiranagar@micmonaco.in",
     city: "Bengaluru",
     district: "Bengaluru Urban",
     state: "Karnataka",
@@ -93,7 +92,7 @@ const DEMO_FLEET_AGENCIES = [
     approval_status: "pending",
     approved_at: null,
     plan_id: 1,
-    plan_name: "Starter Fleet",
+    plan_name: "Starter Parlor",
     account_plan_type: "live",
     current_subscription_id: 202,
     subscription_id: 202,
@@ -106,24 +105,24 @@ const DEMO_FLEET_AGENCIES = [
     current_payment_status: "pending",
     subscription_is_current: 0,
     is_lifetime: 0,
-    notes: "Awaiting Super Admin approval and UPI payment verification.",
+    notes: "Awaiting Super Admin branch approval.",
     created_at: "2026-12-10T11:30:00.000Z",
     updated_at: "2026-12-10T11:30:00.000Z"
   },
   {
     id: 103,
-    shop_uuid: "drv-ag-103-coimbatore",
-    shop_code: "AG-DRV-103",
-    shop_name: "GreenWheel Rentals",
+    shop_uuid: "mm-br-003-coimbatore",
+    shop_code: "MM-BR-003",
+    shop_name: "MIC Monaco RS Puram Scoop Bar",
     owner_name: "Suresh Babu",
-    owner_username: "suresh.greenwheel",
+    owner_username: "suresh.rspuram",
     mobile: "9790112244",
-    email: "hello@greenwheel.in",
+    email: "rspuram@micmonaco.in",
     city: "Coimbatore",
     district: "Coimbatore",
     state: "Tamil Nadu",
     pincode: "641018",
-    address: "110 Avinashi Road, Peelamedu",
+    address: "110 Avinashi Road, RS Puram",
     gst_number: "33AAACG7890L1Z5",
     max_branches: 3,
     max_staff: 22,
@@ -131,7 +130,7 @@ const DEMO_FLEET_AGENCIES = [
     approval_status: "approved",
     approved_at: "2025-11-01T09:00:00.000Z",
     plan_id: 3,
-    plan_name: "Enterprise Chauffeur",
+    plan_name: "Enterprise Franchise",
     account_plan_type: "lifetime",
     current_subscription_id: 203,
     subscription_id: 203,
@@ -144,24 +143,24 @@ const DEMO_FLEET_AGENCIES = [
     current_payment_status: "paid",
     subscription_is_current: 1,
     is_lifetime: 1,
-    notes: "EV & executive chauffeur fleet across western Tamil Nadu.",
+    notes: "Signature gelato & dessert lounge serving western Tamil Nadu.",
     created_at: "2025-11-01T08:00:00.000Z",
     updated_at: "2026-10-18T15:10:00.000Z"
   },
   {
     id: 104,
-    shop_uuid: "drv-ag-104-madurai",
-    shop_code: "AG-DRV-104",
-    shop_name: "SwiftTaxi Corporate Hubs",
+    shop_uuid: "mm-br-004-madurai",
+    shop_code: "MM-BR-004",
+    shop_name: "MIC Monaco Anna Nagar Outlet",
     owner_name: "Meenakshi Sundaram",
-    owner_username: "meenakshi.swifttaxi",
+    owner_username: "meenakshi.annanagar",
     mobile: "9443210987",
-    email: "admin@swifttaxi.in",
+    email: "annanagar@micmonaco.in",
     city: "Madurai",
     district: "Madurai",
     state: "Tamil Nadu",
     pincode: "625001",
-    address: "24 Bypass Road, Ellis Nagar",
+    address: "24 Bypass Road, Anna Nagar",
     gst_number: "33AAACS1122F1Z9",
     max_branches: 1,
     max_staff: 9,
@@ -169,7 +168,7 @@ const DEMO_FLEET_AGENCIES = [
     approval_status: "approved",
     approved_at: "2026-06-01T11:00:00.000Z",
     plan_id: 1,
-    plan_name: "Starter Fleet",
+    plan_name: "Starter Parlor",
     account_plan_type: "expired",
     current_subscription_id: 204,
     subscription_id: 204,
@@ -182,7 +181,7 @@ const DEMO_FLEET_AGENCIES = [
     current_payment_status: "paid",
     subscription_is_current: 0,
     is_lifetime: 0,
-    notes: "Quarterly plan expired; eligible for renewal.",
+    notes: "Branch currently marked inactive.",
     created_at: "2026-06-01T10:20:00.000Z",
     updated_at: "2026-09-01T00:00:00.000Z"
   }
@@ -203,16 +202,16 @@ const today = () => {
 };
 
 const STATUS_STYLES = {
-  approved: "bg-emerald-50 text-emerald-800 ring-emerald-200",
-  active: "bg-emerald-50 text-emerald-800 ring-emerald-200",
-  inactive: "bg-stone-100 text-stone-700 ring-stone-200",
-  pending: "bg-amber-50 text-amber-800 ring-amber-200",
-  rejected: "bg-rose-50 text-rose-800 ring-rose-200",
-  suspended: "bg-rose-50 text-rose-800 ring-rose-200",
-  expired: "bg-orange-50 text-orange-800 ring-orange-200",
-  paid: "bg-emerald-50 text-emerald-800 ring-emerald-200",
-  unpaid: "bg-rose-50 text-rose-800 ring-rose-200",
-  failed: "bg-rose-50 text-rose-800 ring-rose-200"
+  approved: "superadmin-badge-success",
+  active: "superadmin-badge-success",
+  inactive: "superadmin-badge-muted",
+  pending: "superadmin-badge-warning",
+  rejected: "superadmin-badge-danger",
+  suspended: "superadmin-badge-danger",
+  expired: "superadmin-badge-orange",
+  paid: "superadmin-badge-success",
+  unpaid: "superadmin-badge-danger",
+  failed: "superadmin-badge-danger"
 };
 
 const formatDate = (value) => {
@@ -244,7 +243,7 @@ const calculateTrialEndDate = (startDate, trialDays) => {
 };
 
 const getInitials = (value) =>
-  String(value || "Agency")
+  String(value || "Branch")
     .trim()
     .split(/\s+/)
     .slice(0, 2)
@@ -283,49 +282,49 @@ function StatusBadge({ value }) {
 function StatCard({ label, value, note, icon: Icon, theme }) {
   const themes = {
     emerald: {
-      card: "border-emerald-200/80 bg-gradient-to-br from-white via-emerald-50/40 to-emerald-50/90",
-      icon: "bg-gradient-to-br from-[#071210] to-[#1AA728] text-white shadow-emerald-900/20",
-      note: "text-emerald-700",
-      dot: "bg-[#1AA728]",
-      glow: "bg-emerald-300/35",
-      bar: "from-[#1AA728] to-[#2ADB79]"
+      card: "superadmin-stat-card-purple",
+      icon: "superadmin-metric-forest",
+      note: "superadmin-stat-note-purple",
+      dot: "superadmin-metric-dot-forest",
+      glow: "superadmin-metric-glow-forest",
+      bar: "superadmin-stat-bar-purple"
     },
     amber: {
-      card: "border-amber-200/80 bg-gradient-to-br from-white via-amber-50/35 to-amber-50/85",
-      icon: "bg-gradient-to-br from-amber-500 to-amber-600 text-white shadow-amber-900/20",
-      note: "text-amber-700",
-      dot: "bg-amber-500",
-      glow: "bg-amber-300/35",
-      bar: "from-amber-400 to-amber-500"
+      card: "superadmin-stat-card-amber",
+      icon: "superadmin-metric-blue",
+      note: "superadmin-stat-note-amber",
+      dot: "superadmin-metric-dot-blue",
+      glow: "superadmin-metric-glow-blue",
+      bar: "superadmin-stat-bar-amber"
     },
     sky: {
-      card: "border-sky-200/80 bg-gradient-to-br from-white via-sky-50/35 to-sky-50/85",
-      icon: "bg-gradient-to-br from-sky-600 to-sky-700 text-white shadow-sky-900/20",
-      note: "text-sky-700",
-      dot: "bg-sky-500",
-      glow: "bg-sky-300/35",
-      bar: "from-sky-400 to-sky-600"
+      card: "superadmin-stat-card-emerald",
+      icon: "superadmin-metric-gold",
+      note: "superadmin-stat-note-emerald",
+      dot: "superadmin-metric-dot-gold",
+      glow: "superadmin-metric-glow-gold",
+      bar: "superadmin-stat-bar-emerald"
     },
     rose: {
-      card: "border-rose-200/80 bg-gradient-to-br from-white via-rose-50/35 to-rose-50/85",
-      icon: "bg-gradient-to-br from-rose-600 to-rose-700 text-white shadow-rose-900/20",
-      note: "text-rose-700",
-      dot: "bg-rose-500",
-      glow: "bg-rose-300/35",
-      bar: "from-rose-400 to-rose-600"
+      card: "superadmin-stat-card-rose",
+      icon: "superadmin-metric-rust",
+      note: "superadmin-stat-note-rose",
+      dot: "superadmin-metric-dot-rust",
+      glow: "superadmin-metric-glow-rust",
+      bar: "superadmin-stat-bar-rose"
     }
   };
   const colors = themes[theme];
 
   return (
-    <article className={`group relative isolate flex min-h-36 flex-col justify-between overflow-hidden rounded-2xl border p-5 shadow-[0_10px_28px_rgba(15,23,42,0.05)] transition duration-200 hover:-translate-y-1 hover:shadow-xl ${colors.card}`}>
+    <article className={`group relative isolate flex min-h-36 flex-col justify-between overflow-hidden rounded-2xl border p-5 shadow-[0_10px_28px_color-mix(in_srgb,var(--color-primary-dark)_6%,transparent)] transition duration-200 hover:-translate-y-1 hover:shadow-xl ${colors.card}`}>
       <span aria-hidden="true" className={`absolute -right-8 -top-10 h-28 w-28 rounded-full blur-2xl transition duration-300 group-hover:scale-125 ${colors.glow}`} />
       <div className="relative flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <p className="truncate text-[11px] font-extrabold uppercase tracking-[0.12em] text-slate-500">{label}</p>
-          <p className="mt-2 text-3xl font-black leading-none tracking-tight text-slate-900">{Number(value || 0).toLocaleString("en-IN")}</p>
+          <p className="superadmin-text-subtle truncate text-[11px] font-extrabold uppercase tracking-[0.12em]">{label}</p>
+          <p className="superadmin-heading mt-2 text-3xl font-black leading-none tracking-tight tabular-nums">{Number(value || 0).toLocaleString("en-IN")}</p>
         </div>
-        <span className={`relative flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl shadow-lg ${colors.icon}`}>
+        <span className={`relative flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${colors.icon}`}>
           <Icon size={22} strokeWidth={2} />
         </span>
       </div>
@@ -334,11 +333,11 @@ function StatCard({ label, value, note, icon: Icon, theme }) {
           <span className={`h-2 w-2 shrink-0 rounded-full ${colors.dot}`} />
           {note}
         </p>
-        <span className="flex items-end gap-0.5 opacity-60" aria-hidden="true">
-          <span className={`h-2 w-1 rounded-full bg-gradient-to-t ${colors.bar}`} />
-          <span className={`h-3.5 w-1 rounded-full bg-gradient-to-t ${colors.bar}`} />
-          <span className={`h-2.5 w-1 rounded-full bg-gradient-to-t ${colors.bar}`} />
-          <span className={`h-4 w-1 rounded-full bg-gradient-to-t ${colors.bar}`} />
+        <span className="flex items-end gap-0.5 opacity-65" aria-hidden="true">
+          <span className={`h-2 w-1 rounded-full ${colors.bar}`} />
+          <span className={`h-3.5 w-1 rounded-full ${colors.bar}`} />
+          <span className={`h-2.5 w-1 rounded-full ${colors.bar}`} />
+          <span className={`h-4 w-1 rounded-full ${colors.bar}`} />
         </span>
       </div>
     </article>
@@ -347,11 +346,11 @@ function StatCard({ label, value, note, icon: Icon, theme }) {
 
 function Modal({ title, onClose, children, footer, wide = false }) {
   return (
-    <div className="fixed inset-0 z-[115] flex h-screen items-center justify-center overflow-hidden bg-slate-950/60 backdrop-blur-sm [height:100dvh]">
-      <section role="dialog" aria-modal="true" aria-label={title} className={`flex h-[90vh] min-h-0 w-full ${wide ? "max-w-5xl" : "max-w-2xl"} flex-col overflow-hidden rounded-none bg-[#FAFCFE] shadow-2xl sm:rounded-3xl [height:90dvh]`}>
-        <header className="flex shrink-0 items-center justify-between gap-4 border-b border-emerald-100 bg-[#071210] px-5 py-4 text-white">
-          <h2 className="text-lg font-bold">{title}</h2>
-          <button type="button" onClick={onClose} aria-label="Close dialog" className="rounded-full p-2 text-white/70 hover:bg-white/10 hover:text-white">
+    <div className="superadmin-modal-backdrop fixed inset-0 z-[115] flex h-screen items-center justify-center overflow-hidden backdrop-blur-sm [height:100dvh]">
+      <section role="dialog" aria-modal="true" aria-label={title} className={`superadmin-modal-shell flex h-[90vh] min-h-0 w-full ${wide ? "max-w-5xl" : "max-w-2xl"} flex-col overflow-hidden rounded-none sm:rounded-3xl [height:90dvh]`}>
+        <header className="superadmin-modal-header flex shrink-0 items-center justify-between gap-4 px-5 py-4">
+          <h2 className="text-lg font-bold text-white">{title}</h2>
+          <button type="button" onClick={onClose} aria-label="Close dialog" className="superadmin-modal-close rounded-full p-2 transition">
             <X size={19} />
           </button>
         </header>
@@ -359,7 +358,7 @@ function Modal({ title, onClose, children, footer, wide = false }) {
           <div className="w-full">{children}</div>
         </div>
         {footer && (
-          <footer className="flex shrink-0 justify-end gap-2 border-t border-slate-100 bg-[#FAFCFE] px-4 py-4 sm:px-5">
+          <footer className="superadmin-modal-footer flex shrink-0 justify-end gap-2 px-4 py-4 sm:px-5">
             {footer}
           </footer>
         )}
@@ -369,42 +368,42 @@ function Modal({ title, onClose, children, footer, wide = false }) {
 }
 
 const shopInformationFields = (shop) => [
-  ["Agency code", shop.shop_code],
-  ["Operator / Owner", shop.owner_name],
+  ["Branch code", shop.shop_code],
+  ["Branch manager", shop.owner_name],
   ["Mobile", shop.mobile],
   ["Email", shop.email],
   ["GST number", shop.gst_number],
   ["Address", shop.address],
   ["City / District / State", [shop.city, shop.district, shop.state].filter(Boolean).join(", ")],
   ["Pincode", shop.pincode],
-  ["Maximum hubs / branches", shop.max_branches],
-  ["Maximum drivers / staff", shop.max_staff],
+  ["Maximum outlets / counters", shop.max_branches],
+  ["Maximum staff", shop.max_staff],
   ["Created by", shop.created_by_name],
   ["Updated by", shop.updated_by_name],
   ["Created at", formatDate(shop.created_at)],
   ["Updated at", formatDate(shop.updated_at)]
 ];
 
-function ShopDetails({ shop, loading, onConfirmPayment }) {
+function ShopDetails({ shop, loading }) {
   if (loading) {
-    return <div className="flex min-h-48 items-center justify-center text-stone-500"><LoaderCircle className="mr-2 h-5 w-5 animate-spin" />Loading agency details…</div>;
+    return <div className="flex min-h-48 items-center justify-center text-stone-500"><LoaderCircle className="mr-2 h-5 w-5 animate-spin" />Loading branch details…</div>;
   }
-  if (!shop) return <p className="p-6 text-sm text-stone-600">Agency details could not be loaded.</p>;
+  if (!shop) return <p className="p-6 text-sm text-stone-600">Branch details could not be loaded.</p>;
 
   const detailFields = shopInformationFields(shop);
 
   return (
     <div className="w-full space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4">
+      <div className="superadmin-shop-accent-box flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-4">
         <div>
-          <h3 className="text-lg font-bold text-stone-900">{shop.shop_name}</h3>
-          <p className="mt-1 text-xs text-stone-600">Agency code: {shop.shop_code}</p>
+          <h3 className="superadmin-heading text-lg font-bold">{shop.shop_name}</h3>
+          <p className="superadmin-text-muted mt-1 text-xs">Branch code: {shop.shop_code}</p>
         </div>
         <StatusBadge value={approvalStatus(shop)} />
       </div>
 
       <section>
-        <h3 className="mb-3 font-bold text-stone-800">Agency information</h3>
+        <h3 className="mb-3 font-bold text-stone-800">Ice cream shop branch information</h3>
         <dl className="grid gap-3 sm:grid-cols-2">
           {detailFields.map(([label, value]) => (
             <div key={label} className="rounded-xl border border-stone-200 bg-white p-3">
@@ -419,67 +418,6 @@ function ShopDetails({ shop, loading, onConfirmPayment }) {
         </dl>
       </section>
 
-      <section>
-        <h3 className="mb-3 font-bold text-stone-800">Current subscription</h3>
-        {shop.current_subscription_id ? (
-          <div className="grid gap-3 rounded-xl border border-stone-200 bg-white p-4 sm:grid-cols-3">
-            <div><p className="text-xs text-stone-500">Plan</p><p className="mt-1 font-semibold">{shop.plan_name}</p></div>
-            <div><p className="text-xs text-stone-500">Account type</p><p className="mt-1 font-semibold capitalize">{accountPlanTypeLabel(shop)}</p></div>
-            <div><p className="text-xs text-stone-500">Duration / amount</p><p className="mt-1 font-semibold capitalize">{shop.duration === "days" ? `${shop.duration_days || "Custom"} days` : shop.duration} · {formatAmount(shop.subscription_amount)}</p></div>
-            <div><p className="text-xs text-stone-500">Period</p><p className="mt-1 font-semibold">{formatDate(shop.account_start_date)} – {subscriptionExpiryLabel(shop)}</p></div>
-            <div><p className="text-xs text-stone-500">Subscription status</p><div className="mt-1"><StatusBadge value={effectiveSubscriptionStatus(shop)} /></div></div>
-            <div><p className="text-xs text-stone-500">Payment status</p><div className="mt-1"><StatusBadge value={shop.payment_status} /></div></div>
-          </div>
-        ) : <p className="rounded-xl border border-stone-200 bg-white p-4 text-sm text-stone-500">No subscription history.</p>}
-      </section>
-
-      <section>
-        <h3 className="mb-3 font-bold text-stone-800">Subscription renewal history</h3>
-        <div className="overflow-x-auto rounded-xl border border-stone-200 bg-white">
-          <table className="w-full min-w-[650px] text-left text-sm">
-            <thead className="bg-stone-50 text-xs uppercase text-stone-500"><tr><th className="p-3">Plan</th><th className="p-3">Duration</th><th className="p-3">Amount</th><th className="p-3">Period</th><th className="p-3">Payment</th><th className="p-3">Status</th></tr></thead>
-            <tbody className="divide-y divide-stone-100">
-              {(shop.subscriptions || []).map((item) => (
-                <tr key={item.id}>
-                  <td className="p-3 font-semibold">{item.plan_name}</td>
-                  <td className="p-3 capitalize">{item.duration === "days" ? `${item.duration_days || "Custom"} days` : item.duration}</td>
-                  <td className="p-3">{formatAmount(item.amount)}</td>
-                  <td className="p-3">{formatDate(item.start_date)} – {subscriptionExpiryLabel(item)}</td>
-                  <td className="p-3"><StatusBadge value={item.payment_status} /></td>
-                  <td className="p-3"><StatusBadge value={item.subscription_status} /></td>
-                </tr>
-              ))}
-              {!shop.subscriptions?.length && <tr><td className="p-4 text-stone-500" colSpan="6">No renewals recorded.</td></tr>}
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <section>
-        <h3 className="mb-3 font-bold text-stone-800">Payment history</h3>
-        <div className="overflow-x-auto rounded-xl border border-stone-200 bg-white">
-          <table className="w-full min-w-[620px] text-left text-sm">
-            <thead className="bg-stone-50 text-xs uppercase text-stone-500"><tr><th className="p-3">Transaction</th><th className="p-3">Amount</th><th className="p-3">Method</th><th className="p-3">Status</th><th className="p-3">Date</th><th className="p-3">Action</th></tr></thead>
-            <tbody className="divide-y divide-stone-100">
-              {(shop.payments || []).map((payment) => (
-                <tr key={payment.id}>
-                  <td className="p-3">{payment.transaction_id || "Awaiting confirmation"}</td>
-                  <td className="p-3">{formatAmount(payment.amount)}</td>
-                  <td className="p-3">{payment.payment_method || "—"}</td>
-                  <td className="p-3"><StatusBadge value={payment.payment_status} /></td>
-                  <td className="p-3">{formatDate(payment.payment_date || payment.created_at)}</td>
-                  <td className="p-3">
-                    {Number(payment.subscription_id) === Number(shop.current_subscription_id) && payment.payment_status !== "paid"
-                      ? <button type="button" onClick={() => onConfirmPayment(payment)} className="whitespace-nowrap rounded-lg bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-800 hover:bg-emerald-100">Confirm received</button>
-                      : "—"}
-                  </td>
-                </tr>
-              ))}
-              {!shop.payments?.length && <tr><td className="p-4 text-stone-500" colSpan="6">No payments recorded.</td></tr>}
-            </tbody>
-          </table>
-        </div>
-      </section>
 
       <section>
         <h3 className="mb-3 font-bold text-stone-800">Activity history</h3>
@@ -568,8 +506,12 @@ export default function AllGoldsShop() {
       })
       .catch((error) => {
         if (!controller.signal.aborted) {
-          console.error("Failed to load subscription plans:", error);
-          toast.error(error.response?.data?.message || "Could not load subscription plans.");
+          console.warn("Subscription plans unavailable, using preview plans:", error?.response?.status || error?.message);
+          setPlans((current) => (current.length ? current : DEMO_PLANS));
+          setSubscriptionForm((current) => ({
+            ...current,
+            planId: current.planId || String(DEMO_PLANS[0].id),
+          }));
         }
       });
     return () => controller.abort();
@@ -589,7 +531,7 @@ export default function AllGoldsShop() {
     })
       .then(({ data }) => {
         if (!Array.isArray(data?.shops) || !data?.pagination || !data?.summary) {
-          throw new TypeError("Fleet agency list response is invalid");
+          throw new TypeError("Ice cream shop branch list response is invalid");
         }
         setIsPreviewMode(false);
         setShops(data.shops);
@@ -599,9 +541,9 @@ export default function AllGoldsShop() {
       })
       .catch((error) => {
         if (!controller.signal.aborted) {
-          console.error("Failed to load fleet agencies:", error);
+          console.error("Failed to load ice cream shop branches:", error);
           const query = debouncedSearch.trim().toLowerCase();
-          const filtered = DEMO_FLEET_AGENCIES.filter((agency) => {
+          const filtered = DEMO_BRANCHES.filter((agency) => {
             const matchesSearch = !query || [agency.shop_name, agency.shop_code, agency.owner_name, agency.mobile]
               .some((field) => String(field || "").toLowerCase().includes(query));
             const matchesStatus = statusFilter === "all" || agency.status === statusFilter;
@@ -636,16 +578,16 @@ export default function AllGoldsShop() {
     })
       .then(({ data }) => {
         if (!Array.isArray(data?.shops) || !data?.pagination) {
-          throw new TypeError("Fleet agency chooser response is invalid");
+          throw new TypeError("Ice cream shop branch chooser response is invalid");
         }
         setBuyPlanShops(data.shops);
         setBuyPlanPagination(data.pagination);
       })
       .catch((error) => {
         if (!controller.signal.aborted) {
-          console.error("Failed to load fleet agencies for plan purchase:", error);
+          console.error("Failed to load ice cream shop branches for plan purchase:", error);
           const query = buyPlanSearch.trim().toLowerCase();
-          const fallback = DEMO_FLEET_AGENCIES.filter((agency) => !query || [agency.shop_name, agency.shop_code, agency.owner_name, agency.mobile].some((field) => String(field || "").toLowerCase().includes(query)));
+          const fallback = DEMO_BRANCHES.filter((agency) => !query || [agency.shop_name, agency.shop_code, agency.owner_name, agency.mobile].some((field) => String(field || "").toLowerCase().includes(query)));
           setBuyPlanShops(fallback);
           setBuyPlanPagination({ page: 1, totalPages: 1, total: fallback.length });
           setBuyPlanError("");
@@ -664,8 +606,8 @@ export default function AllGoldsShop() {
       .then(({ data }) => setSelectedShop(data.shop))
       .catch((error) => {
         if (!controller.signal.aborted) {
-          console.error("Failed to load fleet agency details:", error);
-          toast.error(error.response?.data?.message || "Could not load agency details.");
+          console.error("Failed to load ice cream shop branch details:", error);
+          toast.error(error.response?.data?.message || "Could not load branch details.");
         }
       })
       .finally(() => {
@@ -691,7 +633,7 @@ export default function AllGoldsShop() {
 
   const saveShop = async (payload, addAnother = false) => {
     if (isPreviewMode) {
-      toast("Preview mode active — sign in with Super Admin backend to persist agency changes.", { icon: "ℹ️" });
+      toast("Preview mode active — connect live backend to persist branch changes.", { icon: "ℹ️" });
       setModal(null);
       return;
     }
@@ -708,7 +650,7 @@ export default function AllGoldsShop() {
       const response = modal === "edit"
         ? await api.put(`/super-admin/gold-shops/${selectedShop.id}`, formData)
         : await api.post("/super-admin/gold-shops", formData);
-      toast.success(response.data?.message || (modal === "edit" ? "Agency updated." : "Fleet agency created."));
+      toast.success(response.data?.message || (modal === "edit" ? "Ice cream shop branch updated." : "Ice cream shop branch created."));
       if (addAnother) {
         setFormKey((key) => key + 1);
       } else {
@@ -716,57 +658,15 @@ export default function AllGoldsShop() {
       }
       refreshList();
     } catch (error) {
-      console.error("Failed to save fleet agency.", { status: error.response?.status });
-      toast.error(error.response?.data?.message || "Could not save this fleet agency.");
+      console.error("Failed to save ice cream shop branch.", { status: error.response?.status });
+      toast.error(error.response?.data?.message || "Could not save this ice cream shop branch.");
     } finally {
       setSubmitting(false);
     }
   };
 
   const openDetails = (shop) => {
-    if (isPreviewMode) {
-      setSelectedShop({
-        ...shop,
-        subscriptions: shop.subscriptions || [
-          {
-            id: shop.current_subscription_id || 201,
-            plan_name: shop.plan_name,
-            duration: shop.duration,
-            amount: shop.subscription_amount,
-            start_date: shop.account_start_date,
-            end_date: shop.account_end_date,
-            is_lifetime: shop.is_lifetime,
-            subscription_status: shop.subscription_status,
-            payment_status: shop.payment_status
-          }
-        ],
-        payments: shop.payments || [
-          {
-            id: (shop.current_subscription_id || 201) + 100,
-            subscription_id: shop.current_subscription_id || 201,
-            amount: shop.subscription_amount,
-            payment_method: "upi",
-            transaction_id: `TXN-DRV-${shop.id}`,
-            payment_status: shop.payment_status,
-            payment_date: shop.created_at
-          }
-        ],
-        documents: shop.documents || [],
-        activity: shop.activity || [
-          {
-            id: 1,
-            action: "agency.registered",
-            actor_name: "Super Admin",
-            created_at: shop.created_at,
-            details: { plan: shop.plan_name }
-          }
-        ]
-      });
-      setDetailLoading(false);
-      setModal("details");
-      return;
-    }
-    navigate(`/superadmin/agencies/${shop.id}`);
+    navigate(`/superadmin/branches/${shop.id}`);
   };
 
   const openPaymentConfirmation = () => {
@@ -797,7 +697,7 @@ export default function AllGoldsShop() {
       const shop = data?.shop;
       if (!data || !shop || !Array.isArray(shop.payments)
         || !Object.prototype.hasOwnProperty.call(data, "payment")) {
-        throw new TypeError("Fleet agency payment details response is invalid");
+        throw new TypeError("Branch payment details response is invalid");
       }
       const payment = data.payment;
       setPaymentVerification({ shop, payment });
@@ -807,8 +707,8 @@ export default function AllGoldsShop() {
         verificationRemarks: ""
       });
     } catch (error) {
-      console.error("Failed to load fleet agency payment details:", error);
-      toast.error(error.response?.data?.message || "Could not load this agency's payment details.");
+      console.error("Failed to load branch payment details:", error);
+      toast.error(error.response?.data?.message || "Could not load this branch's payment details.");
     } finally {
       setPaymentDetailsLoadingShopId(null);
     }
@@ -846,7 +746,7 @@ export default function AllGoldsShop() {
 
   const openEdit = (shop) => {
     if (isPreviewMode) {
-      toast("Preview mode active — sign in with Super Admin backend to edit live agency records.", { icon: "ℹ️" });
+      toast("Preview mode active — connect live backend to edit branch records.", { icon: "ℹ️" });
       return;
     }
     setSelectedShop(shop);
@@ -880,11 +780,11 @@ export default function AllGoldsShop() {
     }
     try {
       const { data } = await api.patch(`/super-admin/gold-shops/${shop.id}/status`, { status: nextStatus });
-      toast.success(data.message || `Agency ${action}d.`);
+      toast.success(data.message || `Branch ${action}d.`);
       refreshList();
     } catch (error) {
-      console.error(`Failed to ${action} fleet agency:`, error);
-      toast.error(error.response?.data?.message || `Could not ${action} this agency.`);
+      console.error(`Failed to ${action} ice cream shop branch:`, error);
+      toast.error(error.response?.data?.message || `Could not ${action} this branch.`);
     }
   };
 
@@ -896,11 +796,11 @@ export default function AllGoldsShop() {
     setApprovalDetailLoadingShopId(shop.id);
     try {
       const { data } = await api.get(`/super-admin/gold-shops/${shop.id}`);
-      if (!data?.shop) throw new TypeError("Fleet agency details response is invalid");
+      if (!data?.shop) throw new TypeError("Branch details response is invalid");
       setPendingApproval(data.shop);
     } catch (error) {
-      console.error("Failed to load fleet agency details for approval:", error);
-      toast.error(error.response?.data?.message || "Could not load all agency details for approval.");
+      console.error("Failed to load branch details for approval:", error);
+      toast.error(error.response?.data?.message || "Could not load all branch details for approval.");
     } finally {
       setApprovalDetailLoadingShopId(null);
     }
@@ -915,7 +815,7 @@ export default function AllGoldsShop() {
           : item
       )));
       setPendingApproval(null);
-      toast.success("Preview updated: fleet agency approved.");
+      toast.success("Preview updated: ice cream shop branch approved.");
       return;
     }
     setApprovalSubmitting(true);
@@ -924,16 +824,16 @@ export default function AllGoldsShop() {
       setApprovalCredentials({
         identifier: data.credentials?.identifier || data.shop?.owner_email || pendingApproval.email || "",
         username: data.shop?.owner_username || "",
-        userId: data.shop?.owner_user_uuid || "",
+        userId: data.shop?.owner_user_id || "",
         name: data.shop?.owner_name || pendingApproval.owner_name || "",
         mobile: data.shop?.mobile || pendingApproval.mobile || "",
         temporaryPassword: data.credentials?.temporaryPassword || ""
       });
       setPendingApproval(null);
-      toast.success(data.message || "Fleet agency approved.");
+      toast.success(data.message || "Ice cream shop branch approved.");
       refreshList();
     } catch (error) {
-      toast.error(error.response?.data?.message || "Could not approve this fleet agency.");
+      toast.error(error.response?.data?.message || "Could not approve this ice cream shop branch.");
     } finally {
       setApprovalSubmitting(false);
     }
@@ -945,17 +845,17 @@ export default function AllGoldsShop() {
       setShops((current) => current.map((item) => (
         item.id === shop.id ? { ...item, approval_status: "rejected", status: "rejected" } : item
       )));
-      toast.success("Preview updated: fleet agency rejected.");
+      toast.success("Preview updated: ice cream shop branch rejected.");
       return;
     }
     setRejectingShopId(shop.id);
     try {
       const { data } = await api.post(`/super-admin/gold-shops/${shop.id}/reject`);
-      toast.success(data.message || "Fleet agency rejected.");
+      toast.success(data.message || "Ice cream shop branch rejected.");
       refreshList();
     } catch (error) {
-      console.error("Failed to reject fleet agency:", error);
-      toast.error(error.response?.data?.message || "Could not reject this fleet agency.");
+      console.error("Failed to reject ice cream shop branch:", error);
+      toast.error(error.response?.data?.message || "Could not reject this ice cream shop branch.");
     } finally {
       setRejectingShopId(null);
     }
@@ -965,16 +865,16 @@ export default function AllGoldsShop() {
     if (!window.confirm(`Archive ${shop.shop_name}? Its record and history will be retained.`)) return;
     if (isPreviewMode) {
       setShops((current) => current.filter((item) => item.id !== shop.id));
-      toast.success("Preview updated: fleet agency archived.");
+      toast.success("Preview updated: ice cream shop branch archived.");
       return;
     }
     try {
       const { data } = await api.delete(`/super-admin/gold-shops/${shop.id}`);
-      toast.success(data.message || "Fleet agency archived.");
+      toast.success(data.message || "Ice cream shop branch archived.");
       refreshList();
     } catch (error) {
-      console.error("Failed to archive fleet agency:", error);
-      toast.error(error.response?.data?.message || "Could not archive this agency.");
+      console.error("Failed to archive ice cream shop branch:", error);
+      toast.error(error.response?.data?.message || "Could not archive this branch.");
     }
   };
 
@@ -1005,7 +905,7 @@ export default function AllGoldsShop() {
       setModal(null);
       refreshList();
     } catch (error) {
-      console.error("Failed to update agency subscription:", error);
+      console.error("Failed to update branch subscription:", error);
       toast.error(error.response?.data?.message || "Could not update subscription.");
     } finally {
       setSubmitting(false);
@@ -1034,93 +934,82 @@ export default function AllGoldsShop() {
 
   return (
     <main className="space-y-5 pb-6">
-      <section className="relative isolate overflow-hidden rounded-3xl bg-gradient-to-br from-[#071210] via-[#102925] to-[#17463a] p-5 text-white shadow-[0_18px_38px_rgba(7,18,16,0.22)] sm:p-6">
-        <div aria-hidden="true" className="absolute -right-12 -top-24 h-64 w-64 rounded-full border border-white/10 bg-white/5" />
-        <div aria-hidden="true" className="absolute -right-2 -top-14 h-44 w-44 rounded-full border border-[#2ADB79]/25 bg-[#1AA728]/15 blur-sm" />
+      <section className="superadmin-profile-hero relative isolate overflow-hidden rounded-3xl border p-5 sm:p-6">
+        <div aria-hidden="true" className="superadmin-profile-hero-ring absolute -right-12 -top-24 -z-10 h-64 w-64 rounded-full border-[28px]" />
+        <div aria-hidden="true" className="superadmin-profile-hero-glow-gold absolute -right-2 -top-14 -z-10 h-44 w-44 rounded-full blur-2xl" />
         <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-4">
-            <span className="mt-1 flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[#2ADB79]/30 bg-[#1AA728]/20 text-[#2ADB79] shadow-inner">
-              <CarFront size={23} />
+            <span className="superadmin-profile-code-icon mt-1 flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl shadow-inner">
+              <Store size={23} />
             </span>
             <div>
-              <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#2ADB79]">Super Admin · Fleet Control</p>
-              <h2 className="mt-1 text-xl font-black tracking-tight sm:text-2xl">Fleet agency portfolio</h2>
-              <p className="mt-1 max-w-2xl text-xs leading-5 text-emerald-50/80 sm:text-sm">Manage car &amp; taxi agency onboarding, approvals, subscriptions, and payment verification from one place.</p>
+              <p className="superadmin-dashboard-accent text-[10px] font-black uppercase tracking-[0.2em]">Super Admin · MIC Monaco</p>
+              <h2 className="superadmin-profile-hero-name mt-1 text-xl font-black tracking-tight sm:text-2xl">Ice Cream Shop Branches</h2>
+              <p className="superadmin-profile-hero-email mt-1 max-w-2xl text-xs leading-5 sm:text-sm">Manage ice cream shop branch onboarding, approvals, and branch operations from one place.</p>
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-3 sm:justify-end">
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-2 text-[11px] font-bold text-white/90 backdrop-blur">
-              <span className="h-2 w-2 animate-pulse rounded-full bg-[#2ADB79]" />
-              Agency operations
+            <span className="superadmin-hero-chip inline-flex items-center gap-2 rounded-full border px-3 py-2 text-[11px] font-bold backdrop-blur">
+              <span className="superadmin-dashboard-accent-bg h-2 w-2 animate-pulse rounded-full" />
+              Branch operations
             </span>
             <button
               type="button"
-              onClick={openBuyPlan}
-              className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-sm font-extrabold text-white shadow-sm backdrop-blur transition hover:-translate-y-0.5 hover:bg-white/20 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/25"
-            >
-              <CreditCard size={17} /> Buy Plan
-            </button>
-            <button
-              type="button"
               onClick={() => { setSelectedShop(null); setModal("create"); }}
-              className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#1AA728] to-[#2ADB79] px-4 py-2.5 text-sm font-extrabold text-[#071210] shadow-lg shadow-black/20 transition hover:-translate-y-0.5 hover:brightness-105 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#2ADB79]/40"
+              className="superadmin-dashboard-accent-button inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-extrabold transition hover:-translate-y-0.5"
             >
-              <Plus size={17} /> Add Fleet Agency
+              <Plus size={17} /> Add Ice Cream Branch
             </button>
           </div>
         </div>
       </section>
 
       {isPreviewMode && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-200/80 bg-gradient-to-r from-[#071210] via-[#0e261f] to-[#133828] px-4 py-3 text-xs text-white shadow-sm">
+        <div className="superadmin-preview-banner flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-xs shadow-sm">
           <div className="flex items-center gap-2.5">
-            <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-[#2ADB79]" />
-            <span className="font-semibold text-[#EAFBEE]">Preview Mode:</span>
-            <span className="text-emerald-100/85">Showing sample DriveNow fleet agencies while live SuperAdmin API authentication is unavailable.</span>
+            <span className="superadmin-dashboard-accent-bg h-2.5 w-2.5 animate-pulse rounded-full" />
+            <span className="superadmin-dashboard-accent font-bold">Preview Mode:</span>
+            <span className="superadmin-profile-hero-email">Showing sample MIC Monaco ice cream shop branches while live branch API endpoints are unavailable.</span>
           </div>
           <button
             type="button"
             onClick={() => { setLoading(true); setReloadTick((value) => value + 1); }}
-            className="rounded-lg border border-white/15 bg-white/10 px-3 py-1.5 text-[11px] font-bold text-white transition hover:bg-white/20"
+            className="superadmin-hero-secondary-button rounded-lg border px-3 py-1.5 text-[11px] font-bold transition"
           >
             Retry Live Sync
           </button>
         </div>
       )}
 
-      <section aria-label="Fleet agency summary" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Total Agencies" value={summary.total_shops} note="All registered fleet agencies" icon={CarFront} theme="emerald" />
+      <section aria-label="Ice cream shop branch summary" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <StatCard label="Total Branches" value={summary.total_shops} note="All ice cream shop branches" icon={Store} theme="emerald" />
         <StatCard label="Pending" value={summary.pending_shops} note="Awaiting activation" icon={Clock3} theme="amber" />
-        <StatCard label="Active" value={summary.active_shops} note="Active subscriptions" icon={CheckCircle2} theme="sky" />
-        <StatCard label="Expired" value={summary.expired_subscriptions} note="Expired subscriptions" icon={ShieldAlert} theme="rose" />
+        <StatCard label="Active" value={summary.active_shops} note="Operating branches" icon={CheckCircle2} theme="sky" />
+        <StatCard label="Inactive" value={summary.inactive_shops} note="Inactive branches" icon={ShieldAlert} theme="rose" />
       </section>
 
-      <section aria-label="Agency search and filters" className="rounded-2xl border border-slate-200/80 bg-white p-3 shadow-[0_8px_24px_rgba(15,23,42,0.06)] sm:p-4">
+      <section aria-label="Branch search and filters" className="superadmin-dashboard-section rounded-2xl border p-3 sm:p-4">
         <div className="flex flex-col gap-3 xl:flex-row xl:items-center">
           <label className="relative min-w-0 flex-1">
-            <span className="sr-only">Search fleet agencies</span>
-            <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#1AA728]" />
+            <span className="sr-only">Search ice cream shop branches</span>
+            <Search className="superadmin-icon-muted absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2" />
             <input
               value={search}
               onChange={(event) => { setLoading(true); setSearch(event.target.value); setPage(1); }}
-              className="min-h-11 w-full rounded-xl border border-slate-200 bg-slate-50/70 pl-10 pr-3.5 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-[#1AA728] focus:bg-white focus:ring-4 focus:ring-emerald-100/70"
-              placeholder="Search by agency, code, operator, or mobile..."
+              className="superadmin-profile-input min-h-11 w-full rounded-xl border pl-10 pr-3.5 text-sm outline-none transition"
+              placeholder="Search by branch name, code, manager, or mobile..."
             />
           </label>
           <div className="flex flex-wrap items-center gap-2 xl:ml-auto">
-            <span className="inline-flex items-center gap-1.5 pr-1 text-[11px] font-bold uppercase tracking-wide text-slate-400">
+            <span className="superadmin-text-subtle inline-flex items-center gap-1.5 pr-1 text-[11px] font-bold uppercase tracking-wide">
               <SlidersHorizontal size={14} /> Filters
             </span>
-            <CustomSelect value={statusFilter} onChange={(event) => { setLoading(true); setStatusFilter(event.target.value); setPage(1); }} aria-label="Filter by operational agency status" className="min-h-10 min-w-[145px] rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 outline-none transition hover:border-emerald-300 focus:border-emerald-600">
+            <CustomSelect value={statusFilter} onChange={(event) => { setLoading(true); setStatusFilter(event.target.value); setPage(1); }} aria-label="Filter by operational branch status" className="superadmin-profile-input min-h-10 min-w-[145px] rounded-xl border px-3 text-xs font-semibold outline-none transition">
               <option value="all">All statuses</option>
               <option value="active">Active</option>
               <option value="inactive">Inactive</option>
               <option value="pending">Pending</option>
               <option value="suspended">Suspended</option>
-            </CustomSelect>
-            <CustomSelect value={planFilter} onChange={(event) => { setLoading(true); setPlanFilter(event.target.value); setPage(1); }} aria-label="Filter by subscription plan" className="min-h-10 min-w-[145px] rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 outline-none transition hover:border-emerald-300 focus:border-emerald-600">
-              <option value="all">All plans</option>
-              {planOptions.map((plan) => <option key={plan.id} value={plan.id}>{plan.displayName}</option>)}
             </CustomSelect>
             {hasFilters && (
               <button
@@ -1128,56 +1017,45 @@ export default function AllGoldsShop() {
                 onClick={() => {
                   setSearch("");
                   setStatusFilter("all");
-                  setPlanFilter("all");
                   setPage(1);
                   setLoading(true);
                 }}
-                className="inline-flex min-h-10 items-center gap-1.5 rounded-xl px-2.5 text-xs font-bold text-slate-500 transition hover:bg-rose-50 hover:text-rose-700"
+                className="superadmin-shop-btn-reject inline-flex min-h-10 items-center gap-1.5 rounded-xl border px-3 text-xs font-bold transition"
               >
                 <RotateCcw size={14} /> Reset
               </button>
             )}
-            <div className="ml-auto inline-flex rounded-xl border border-slate-200 bg-slate-50 p-1">
-              <button type="button" title="Table view" aria-label="Table view" aria-pressed={viewMode === "table"} onClick={() => setViewMode("table")} className={`inline-flex h-9 w-9 items-center justify-center rounded-lg transition ${viewMode === "table" ? "bg-white text-emerald-800 shadow-sm" : "text-slate-400 hover:text-slate-700"}`}><List size={16} /></button>
-              <button type="button" title="Grid view" aria-label="Grid view" aria-pressed={viewMode === "grid"} onClick={() => setViewMode("grid")} className={`inline-flex h-9 w-9 items-center justify-center rounded-lg transition ${viewMode === "grid" ? "bg-white text-emerald-800 shadow-sm" : "text-slate-400 hover:text-slate-700"}`}><LayoutGrid size={16} /></button>
+            <div className="superadmin-shop-view-shell ml-auto inline-flex rounded-xl border p-1">
+              <button type="button" title="Table view" aria-label="Table view" aria-pressed={viewMode === "table"} onClick={() => setViewMode("table")} className={`inline-flex h-9 w-9 items-center justify-center rounded-lg transition ${viewMode === "table" ? "superadmin-shop-view-active" : "superadmin-text-subtle hover:text-[var(--color-primary)]"}`}><List size={16} /></button>
+              <button type="button" title="Grid view" aria-label="Grid view" aria-pressed={viewMode === "grid"} onClick={() => setViewMode("grid")} className={`inline-flex h-9 w-9 items-center justify-center rounded-lg transition ${viewMode === "grid" ? "superadmin-shop-view-active" : "superadmin-text-subtle hover:text-[var(--color-primary)]"}`}><LayoutGrid size={16} /></button>
             </div>
           </div>
         </div>
       </section>
 
-      <section className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_12px_34px_rgba(15,23,42,0.07)]">
-        <header className="flex flex-col gap-2 border-b border-slate-100 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-          <div>
-            <h2 className="text-sm font-extrabold tracking-tight text-slate-800">Fleet agency directory</h2>
-            <p className="mt-0.5 text-xs text-slate-500">Review each agency’s plan, payment, and approval status.</p>
-          </div>
-          <span className="inline-flex w-fit items-center gap-2 rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-800 ring-1 ring-inset ring-emerald-100">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-            {Number(pagination.total || 0).toLocaleString("en-IN")} agencies
-          </span>
-        </header>
+      <section className="superadmin-table-wrapper overflow-hidden rounded-2xl border">
         {loading ? (
-          <div className="space-y-3 p-5" aria-label="Loading agencies" role="status">
-            {[1, 2, 3, 4].map((row) => <div key={row} className="h-14 animate-pulse rounded-xl bg-gradient-to-r from-slate-100 via-slate-50 to-slate-100" />)}
+          <div className="space-y-3 p-5" aria-label="Loading branches" role="status">
+            {[1, 2, 3, 4].map((row) => <div key={row} className="superadmin-skeleton h-14 animate-pulse rounded-xl" />)}
           </div>
         ) : loadError ? (
           <div role="alert" className="flex flex-col items-center gap-3 p-10 text-center">
-            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-50 text-rose-600"><ShieldAlert size={22} /></span>
-            <p className="max-w-md text-sm font-semibold text-rose-800">{loadError}</p>
-            <button type="button" onClick={refreshList} className="rounded-xl border border-rose-200 bg-white px-4 py-2 text-xs font-bold text-rose-700 transition hover:bg-rose-50">Try again</button>
+            <span className="superadmin-profile-error-icon flex h-12 w-12 items-center justify-center rounded-2xl"><ShieldAlert size={22} /></span>
+            <p className="superadmin-profile-error-text max-w-md text-sm font-semibold">{loadError}</p>
+            <button type="button" onClick={refreshList} className="superadmin-profile-primary-btn rounded-xl px-4 py-2 text-xs font-bold transition">Try again</button>
           </div>
         ) : !shops.length ? (
           <div className="flex min-h-64 flex-col items-center justify-center px-5 py-12 text-center">
-            <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-[#1AA728] ring-1 ring-inset ring-emerald-100"><CarFront size={25} /></span>
-            <h3 className="mt-4 text-sm font-extrabold text-slate-800">{hasFilters ? "No agencies match these filters" : "No fleet agencies yet"}</h3>
-            <p className="mt-1 max-w-sm text-xs leading-5 text-slate-500">{hasFilters ? "Try changing the search or filters to find the agency you’re looking for." : "Register the first car & taxi agency to begin managing onboarding and subscriptions."}</p>
+            <span className="superadmin-empty-icon flex h-14 w-14 items-center justify-center rounded-2xl"><Store size={25} /></span>
+            <h3 className="superadmin-heading mt-4 text-sm font-extrabold">{hasFilters ? "No branches match these filters" : "No ice cream shop branches yet"}</h3>
+            <p className="superadmin-text-muted mt-1 max-w-sm text-xs leading-5">{hasFilters ? "Try changing the search or filters to find the branch you’re looking for." : "Register the first ice cream shop branch to begin managing operations."}</p>
             {hasFilters ? (
-              <button type="button" onClick={() => { setSearch(""); setStatusFilter("all"); setPlanFilter("all"); setPage(1); setLoading(true); }} className="mt-4 inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 transition hover:border-emerald-200 hover:text-emerald-800">
+              <button type="button" onClick={() => { setSearch(""); setStatusFilter("all"); setPlanFilter("all"); setPage(1); setLoading(true); }} className="superadmin-action-pill mt-4 inline-flex items-center gap-1.5 rounded-xl border px-4 py-2 text-xs font-bold transition">
                 <RotateCcw size={14} /> Clear filters
               </button>
             ) : (
-              <button type="button" onClick={() => { setSelectedShop(null); setModal("create"); }} className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-[#1AA728] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#148820]">
-                <Plus size={15} /> Add Fleet Agency
+              <button type="button" onClick={() => { setSelectedShop(null); setModal("create"); }} className="superadmin-dashboard-accent-button mt-4 inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-extrabold transition">
+                <Plus size={15} /> Add Ice Cream Branch
               </button>
             )}
           </div>
@@ -1185,38 +1063,31 @@ export default function AllGoldsShop() {
           <div className="grid gap-3 p-4 sm:grid-cols-2 xl:grid-cols-3">
             {shops.map((shop) => {
               const isPendingApproval = approvalStatus(shop) === "pending";
-              const canActivate = approvalStatus(shop) === "approved"
-                && effectiveSubscriptionStatus(shop) !== "expired"
-                && hasCurrentSubscription(shop);
-              const action = shop.status === "active" ? "Suspend Agency" : "Activate Agency";
+              const canActivate = approvalStatus(shop) === "approved";
+              const action = shop.status === "active" ? "Suspend Branch" : "Activate Branch";
               return (
-              <article key={shop.id} className="group relative overflow-hidden rounded-2xl border border-slate-200/80 bg-gradient-to-br from-white via-white to-emerald-50/40 p-4 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-emerald-200 hover:shadow-lg">
+              <article key={shop.id} className="superadmin-shop-grid-card group relative overflow-hidden rounded-2xl border p-4 transition duration-200 hover:-translate-y-0.5">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex min-w-0 items-center gap-3">
-                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#071210] to-[#1AA728] text-xs font-black text-white shadow-md shadow-emerald-900/15">
+                    <span className="superadmin-metric-forest flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-xs font-black">
                       {getInitials(shop.shop_name)}
                     </span>
                     <div className="min-w-0">
-                      <p className="inline-flex rounded-md bg-emerald-50 px-2 py-1 font-mono text-[10px] font-black tracking-wide text-emerald-800">{shop.shop_code}</p>
-                      <h3 className="mt-1 truncate font-bold text-slate-900">{shop.shop_name}</h3>
+                      <p className="superadmin-table-cell-accent inline-flex rounded-md border px-2 py-1 font-mono text-[10px] font-black tracking-wide">{shop.shop_code}</p>
+                      <h3 className="superadmin-heading mt-1 truncate font-bold">{shop.shop_name}</h3>
                     </div>
                   </div>
                   <div className="shrink-0 text-right">
                     <StatusBadge value={approvalStatus(shop)} />
-                    <p className="mt-1 text-[11px] capitalize text-slate-500">Agency {shop.status}</p>
+                    <p className="superadmin-text-muted mt-1 text-[11px] capitalize">Branch {shop.status}</p>
                   </div>
                 </div>
                 <dl className="mt-4 grid grid-cols-2 gap-3 text-xs">
-                  <div className="col-span-2 rounded-xl border border-slate-100 bg-white/80 p-3"><dt className="text-[10px] font-bold uppercase tracking-wide text-slate-400">Operator</dt><dd className="mt-1 font-semibold text-slate-700">{shop.owner_name || "—"}</dd></div>
-                  <div className="col-span-2 rounded-xl border border-slate-100 bg-white/80 p-3"><dt className="text-[10px] font-bold uppercase tracking-wide text-slate-400">Mobile</dt><dd className="mt-1 font-semibold text-slate-700">{shop.mobile || "—"}</dd></div>
-                  <div className="rounded-xl border border-slate-100 bg-white/80 p-3"><dt className="text-[10px] font-bold uppercase tracking-wide text-slate-400">City</dt><dd className="mt-1 truncate font-semibold text-slate-700">{shop.city || "—"}</dd></div>
-                  <div className="rounded-xl border border-slate-100 bg-white/80 p-3"><dt className="text-[10px] font-bold uppercase tracking-wide text-slate-400">Plan</dt><dd className="mt-1 truncate font-semibold text-slate-700">{shop.plan_name || "No plan"}</dd></div>
-                  <div className="rounded-xl border border-slate-100 bg-white/80 p-3"><dt className="text-[10px] font-bold uppercase tracking-wide text-slate-400">Account type</dt><dd className="mt-1 truncate font-semibold capitalize text-slate-700">{accountPlanTypeLabel(shop)}</dd></div>
-                  <div className="rounded-xl border border-slate-100 bg-white/80 p-3"><dt className="text-[10px] font-bold uppercase tracking-wide text-slate-400">Payment</dt><dd className="mt-1"><StatusBadge value={shop.payment_status || "unpaid"} /></dd></div>
-                  <div className="rounded-xl border border-slate-100 bg-white/80 p-3"><dt className="text-[10px] font-bold uppercase tracking-wide text-slate-400">Start</dt><dd className="mt-1 font-semibold text-slate-700">{formatDate(shop.account_start_date)}</dd></div>
-                  <div className="rounded-xl border border-slate-100 bg-white/80 p-3"><dt className="text-[10px] font-bold uppercase tracking-wide text-slate-400">Expiry</dt><dd className="mt-1 font-semibold text-slate-700">{subscriptionExpiryLabel(shop)}</dd></div>
+                  <div className="superadmin-shop-info-card col-span-2 rounded-xl border p-3"><dt className="superadmin-text-subtle text-[10px] font-bold uppercase tracking-wide">Branch Manager</dt><dd className="superadmin-heading mt-1 font-semibold">{shop.owner_name || "—"}</dd></div>
+                  <div className="superadmin-shop-info-card col-span-2 rounded-xl border p-3"><dt className="superadmin-text-subtle text-[10px] font-bold uppercase tracking-wide">Mobile</dt><dd className="superadmin-heading mt-1 font-semibold">{shop.mobile || "—"}</dd></div>
+                  <div className="superadmin-shop-info-card rounded-xl border p-3"><dt className="superadmin-text-subtle text-[10px] font-bold uppercase tracking-wide">City</dt><dd className="superadmin-heading mt-1 truncate font-semibold">{shop.city || "—"}</dd></div>
                 </dl>
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
+                <div className="superadmin-divider mt-4 flex flex-wrap items-center justify-between gap-2 border-t pt-3">
                   {isPendingApproval && (
                     <>
                       <button
@@ -1224,7 +1095,7 @@ export default function AllGoldsShop() {
                         disabled={approvalSubmitting || rejectingShopId !== null || approvalDetailLoadingShopId !== null}
                         onClick={() => approveShop(shop)}
                         title="Approve and create login"
-                        className="whitespace-nowrap rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-800 hover:bg-emerald-100 disabled:cursor-wait disabled:opacity-50"
+                        className="superadmin-shop-btn-approve whitespace-nowrap rounded-lg border px-3 py-2 text-xs font-bold disabled:cursor-wait disabled:opacity-50"
                       >
                         {approvalDetailLoadingShopId === shop.id ? "Loading…" : approvalSubmitting && pendingApproval?.id === shop.id ? "Approving…" : "Approve"}
                       </button>
@@ -1232,19 +1103,18 @@ export default function AllGoldsShop() {
                         type="button"
                         disabled={approvalSubmitting || rejectingShopId !== null || approvalDetailLoadingShopId !== null}
                         onClick={() => rejectShop(shop)}
-                        title="Reject this agency"
-                        className="whitespace-nowrap rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-800 hover:bg-rose-100 disabled:cursor-wait disabled:opacity-50"
+                        title="Reject this branch"
+                        className="superadmin-shop-btn-reject whitespace-nowrap rounded-lg border px-3 py-2 text-xs font-bold disabled:cursor-wait disabled:opacity-50"
                       >
                         {rejectingShopId === shop.id ? "Rejecting…" : "Reject"}
                       </button>
                     </>
                   )}
                   <div className="flex items-center gap-1">
-                  <button type="button" onClick={() => openDetails(shop)} className="rounded-lg p-2 text-slate-600 transition hover:bg-slate-100" title="View details and confirm payment" aria-label={`View details for ${shop.shop_name}`}><Eye size={16} /></button>
-                  <button type="button" onClick={() => openEdit(shop)} className="rounded-lg p-2 text-blue-700 transition hover:bg-blue-50" title="Edit agency" aria-label={`Edit ${shop.shop_name}`}><Pencil size={16} /></button>
-                  <button type="button" onClick={() => openSubscriptionForShop(shop)} className="rounded-lg p-2 text-[#1AA728] transition hover:bg-emerald-50" title="Change subscription" aria-label={`Change subscription for ${shop.shop_name}`}><CreditCard size={16} /></button>
-                  <button type="button" title={canActivate || shop.status === "active" ? action : "Approval and a current paid subscription are required"} aria-label={`${action}: ${shop.shop_name}`} disabled={shop.status !== "active" && !canActivate} onClick={() => changeStatus(shop)} className="rounded-lg p-2 text-emerald-700 hover:bg-emerald-50 disabled:cursor-not-allowed disabled:opacity-35"><CheckCircle2 size={16} /></button>
-                  <button type="button" onClick={() => archiveShop(shop)} className="rounded-lg p-2 text-rose-700 transition hover:bg-rose-50" title="Archive agency" aria-label={`Archive ${shop.shop_name}`}><Trash2 size={16} /></button>
+                  <button type="button" onClick={() => openDetails(shop)} className="superadmin-table-action rounded-lg border p-2 transition" title="View details" aria-label={`View details for ${shop.shop_name}`}><Eye size={16} /></button>
+                  <button type="button" onClick={() => openEdit(shop)} className="superadmin-shop-icon-btn-blue rounded-lg p-2 transition" title="Edit branch" aria-label={`Edit ${shop.shop_name}`}><Pencil size={16} /></button>
+                  <button type="button" title={canActivate || shop.status === "active" ? action : "Branch approval is required"} aria-label={`${action}: ${shop.shop_name}`} disabled={shop.status !== "active" && !canActivate} onClick={() => changeStatus(shop)} className="superadmin-shop-icon-btn-emerald rounded-lg p-2 transition disabled:cursor-not-allowed disabled:opacity-35"><CheckCircle2 size={16} /></button>
+                  <button type="button" onClick={() => archiveShop(shop)} className="superadmin-shop-icon-btn-rose rounded-lg p-2 transition" title="Archive branch" aria-label={`Archive ${shop.shop_name}`}><Trash2 size={16} /></button>
                   </div>
                 </div>
               </article>
@@ -1253,87 +1123,61 @@ export default function AllGoldsShop() {
           </div>
         ) : (
           <div className="overflow-x-auto overscroll-x-contain">
-            <table className="w-full min-w-[1220px] table-auto overflow-hidden rounded-t-2xl text-left text-sm">
-              <thead className="bg-gradient-to-r from-[#071210] via-[#102925] to-[#1AA728] text-[10px] font-extrabold uppercase tracking-[0.08em] text-white">
+            <table className="w-full min-w-[920px] table-auto border-separate border-spacing-0 text-left text-sm">
+              <thead className="superadmin-table-header text-[10px] font-extrabold uppercase tracking-[0.08em]">
                 <tr>
-                  <th className="whitespace-nowrap rounded-tl-2xl px-4 py-4">Agency ID</th><th className="px-4 py-4">Agency Name</th><th className="px-4 py-4">Operator</th><th className="px-4 py-4">Plan</th><th className="px-4 py-4">Payment confirmation</th><th className="px-4 py-4">Approval status</th><th className="px-4 py-4">Review</th><th className="rounded-tr-2xl px-4 py-4">Actions</th>
+                  <th className="whitespace-nowrap px-4 py-4">Branch ID</th><th className="px-4 py-4">Ice Cream Branch</th><th className="px-4 py-4">Manager</th><th className="px-4 py-4">Approval status</th><th className="px-4 py-4">Review</th><th className="px-4 py-4">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody>
                 {shops.map((shop) => {
-                  const hasPaidCurrentSubscription = String(shop.payment_status).toLowerCase() === "paid"
-                    && effectiveSubscriptionStatus(shop) !== "expired"
-                    && hasCurrentSubscription(shop);
                   const isPendingApproval = approvalStatus(shop) === "pending";
-                  const canActivate = approvalStatus(shop) === "approved" && hasPaidCurrentSubscription;
-                  const action = shop.status === "active" ? "Suspend Agency" : "Activate Agency";
-                  const currentPaymentStatus = String(shop.current_payment_status || shop.payment_status || "unpaid").toLowerCase();
-                  const canVerifyPayment = Boolean(shop.subscription_id)
-                    && ["pending", "unpaid"].includes(currentPaymentStatus);
+                  const canActivate = approvalStatus(shop) === "approved";
+                  const action = shop.status === "active" ? "Suspend Branch" : "Activate Branch";
                   return (
-                    <tr key={shop.id} className="transition-colors hover:bg-emerald-50/45">
-                      <td className="whitespace-nowrap px-4 py-4"><span className="rounded-md bg-emerald-50 px-2 py-1 font-mono text-[11px] font-black text-emerald-800">{shop.shop_code}</span></td>
+                    <tr key={shop.id} className="superadmin-table-row transition-colors">
+                      <td className="whitespace-nowrap px-4 py-4"><span className="superadmin-table-cell-accent rounded-md border px-2 py-1 font-mono text-[11px] font-black">{shop.shop_code}</span></td>
                       <td className="px-4 py-4">
                         <div className="flex min-w-0 items-center gap-3">
-                          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#071210] to-[#1AA728] text-[10px] font-black text-white shadow-sm shadow-emerald-900/15">{getInitials(shop.shop_name)}</span>
+                          <span className="superadmin-metric-forest flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[10px] font-black">{getInitials(shop.shop_name)}</span>
                           <div className="min-w-0">
-                            <p className="truncate font-bold text-slate-800">{shop.shop_name}</p>
-                            <p className="mt-1 truncate text-xs text-slate-500">{shop.email || "No email"}</p>
-                            <p className={`mt-1 inline-flex items-center gap-1.5 text-[10px] font-bold capitalize ${shop.status === "active" ? "text-emerald-700" : "text-slate-500"}`}>
-                              <span className={`h-1.5 w-1.5 rounded-full ${shop.status === "active" ? "bg-emerald-500" : "bg-slate-400"}`} />
-                              Agency {shop.status || "unknown"}
+                            <p className="superadmin-heading truncate font-bold">{shop.shop_name}</p>
+                            <p className="superadmin-text-muted mt-1 truncate text-xs">{shop.email || "No email"}</p>
+                            <p className={`mt-1 inline-flex items-center gap-1.5 text-[10px] font-bold capitalize ${shop.status === "active" ? "superadmin-stat-note-emerald" : "superadmin-text-subtle"}`}>
+                              <span className={`h-1.5 w-1.5 rounded-full ${shop.status === "active" ? "superadmin-metric-dot-gold" : "superadmin-status-dot-neutral"}`} />
+                              Branch {shop.status || "unknown"}
                             </p>
                           </div>
                         </div>
                       </td>
                       <td className="px-4 py-4">
                         <div className="flex items-center gap-2.5">
-                          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-[10px] font-black text-emerald-900">{getInitials(shop.owner_name || shop.shop_name)}</span>
+                          <span className="superadmin-table-icon flex h-8 w-8 shrink-0 items-center justify-center rounded-full border text-[10px] font-black">{getInitials(shop.owner_name || shop.shop_name)}</span>
                           <div>
-                            <p className="whitespace-nowrap font-semibold text-slate-700">{shop.owner_name || "—"}</p>
-                            <p className="mt-1 whitespace-nowrap text-xs text-slate-500">{shop.mobile || "—"}</p>
+                            <p className="superadmin-text-body whitespace-nowrap font-semibold">{shop.owner_name || "—"}</p>
+                            <p className="superadmin-text-muted mt-1 whitespace-nowrap text-xs">{shop.mobile || "—"}</p>
                           </div>
                         </div>
-                      </td>
-                      <td className="px-4 py-4"><p className="whitespace-nowrap font-semibold text-slate-700">{shop.plan_name || "No plan"}</p><p className="mt-1 whitespace-nowrap text-xs text-slate-500">Start: {formatDate(shop.account_start_date)}</p><p className="whitespace-nowrap text-xs text-slate-500">Expiry: {subscriptionExpiryLabel(shop)}</p></td>
-                      <td className="px-4 py-4">
-                        {canVerifyPayment ? (
-                          <button
-                            type="button"
-                            disabled={paymentDetailsLoadingShopId !== null}
-                            onClick={() => openShopPaymentConfirmation(shop)}
-                            className="whitespace-nowrap rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-bold text-amber-800 transition hover:bg-amber-100 disabled:cursor-wait disabled:opacity-50"
-                          >
-                            {paymentDetailsLoadingShopId === shop.id ? "Loading…" : "Verify Payment"}
-                          </button>
-                        ) : currentPaymentStatus === "paid" ? (
-                          <StatusBadge value="paid" />
-                        ) : currentPaymentStatus === "failed" ? (
-                          <span className="inline-flex whitespace-nowrap rounded-full bg-rose-50 px-2.5 py-1 text-[11px] font-bold text-rose-800 ring-1 ring-inset ring-rose-200">Payment Failed</span>
-                        ) : (
-                          <StatusBadge value={currentPaymentStatus} />
-                        )}
                       </td>
                       <td className="px-4 py-4"><StatusBadge value={approvalStatus(shop)} /></td>
                       <td className="px-4 py-4">
                         {isPendingApproval ? (
                           <div className="flex items-center gap-2">
-                            <button type="button" disabled={approvalSubmitting || rejectingShopId !== null || approvalDetailLoadingShopId !== null} aria-label={`Approve ${shop.shop_name}`} onClick={() => approveShop(shop)} className="whitespace-nowrap rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-800 hover:bg-emerald-100 disabled:cursor-wait disabled:opacity-50">
+                            <button type="button" disabled={approvalSubmitting || rejectingShopId !== null || approvalDetailLoadingShopId !== null} aria-label={`Approve ${shop.shop_name}`} onClick={() => approveShop(shop)} className="superadmin-shop-btn-approve whitespace-nowrap rounded-lg border px-3 py-2 text-xs font-bold disabled:cursor-wait disabled:opacity-50">
                               {approvalDetailLoadingShopId === shop.id ? "Loading…" : approvalSubmitting && pendingApproval?.id === shop.id ? "Approving…" : "Approve"}
                             </button>
-                            <button type="button" title={`Reject ${shop.shop_name}`} disabled={approvalSubmitting || rejectingShopId !== null || approvalDetailLoadingShopId !== null} aria-label={`Reject ${shop.shop_name}`} onClick={() => rejectShop(shop)} className="rounded-lg border border-rose-200 bg-rose-50 p-2 text-rose-700 hover:bg-rose-100 disabled:cursor-wait disabled:opacity-50">
+                            <button type="button" title={`Reject ${shop.shop_name}`} disabled={approvalSubmitting || rejectingShopId !== null || approvalDetailLoadingShopId !== null} aria-label={`Reject ${shop.shop_name}`} onClick={() => rejectShop(shop)} className="superadmin-shop-btn-reject rounded-lg border p-2 disabled:cursor-wait disabled:opacity-50">
                               <X size={16} aria-hidden="true" />
                             </button>
                           </div>
                         ) : "—"}
                       </td>
                       <td className="px-4 py-4">
-                        <div className="inline-flex items-center gap-0.5 rounded-xl border border-slate-100 bg-slate-50 p-1">
-                          <button type="button" title="View details and confirm payment" aria-label={`View details and confirm payment for ${shop.shop_name}`} onClick={() => openDetails(shop)} className="rounded-lg p-2 text-slate-600 transition hover:bg-slate-100"><Eye size={16} /></button>
-                          <button type="button" title="Edit agency" aria-label={`Edit ${shop.shop_name}`} onClick={() => openEdit(shop)} className="rounded-lg p-2 text-blue-700 transition hover:bg-blue-50"><Pencil size={16} /></button>
-                          <button type="button" title="Change subscription" aria-label={`Change subscription for ${shop.shop_name}`} onClick={() => openSubscriptionForShop(shop)} className="rounded-lg p-2 text-[#1AA728] transition hover:bg-emerald-50"><CreditCard size={16} /></button>
-                          <button type="button" title={canActivate || shop.status === "active" ? action : "Approval and a current paid subscription are required"} aria-label={`${action}: ${shop.shop_name}`} disabled={shop.status !== "active" && !canActivate} onClick={() => changeStatus(shop)} className="rounded-lg p-2 text-emerald-700 transition hover:bg-emerald-50 disabled:cursor-not-allowed disabled:opacity-35"><CheckCircle2 size={16} /></button>
-                          <button type="button" title="Archive agency" aria-label={`Archive ${shop.shop_name}`} onClick={() => archiveShop(shop)} className="rounded-lg p-2 text-rose-700 transition hover:bg-rose-50"><Trash2 size={16} /></button>
+                        <div className="superadmin-shop-view-shell inline-flex items-center gap-0.5 rounded-xl border p-1">
+                          <button type="button" title="View branch details" aria-label={`View branch details for ${shop.shop_name}`} onClick={() => openDetails(shop)} className="superadmin-table-action rounded-lg border-0 p-2 transition"><Eye size={16} /></button>
+                          <button type="button" title="Edit branch" aria-label={`Edit ${shop.shop_name}`} onClick={() => openEdit(shop)} className="superadmin-shop-icon-btn-blue rounded-lg p-2 transition"><Pencil size={16} /></button>
+                          <button type="button" title={canActivate || shop.status === "active" ? action : "Branch approval is required"} aria-label={`${action}: ${shop.shop_name}`} disabled={shop.status !== "active" && !canActivate} onClick={() => changeStatus(shop)} className="superadmin-shop-icon-btn-emerald rounded-lg p-2 transition disabled:cursor-not-allowed disabled:opacity-35"><CheckCircle2 size={16} /></button>
+                          <button type="button" title="Archive branch" aria-label={`Archive ${shop.shop_name}`} onClick={() => archiveShop(shop)} className="superadmin-shop-icon-btn-rose rounded-lg p-2 transition"><Trash2 size={16} /></button>
                         </div>
                       </td>
                     </tr>
@@ -1343,113 +1187,32 @@ export default function AllGoldsShop() {
             </table>
           </div>
         )}
-        <footer className="flex flex-col gap-3 border-t border-slate-100 bg-slate-50/50 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-          <p className="text-xs text-slate-500">
-            Showing <span className="font-bold text-slate-700">{firstVisibleShop}–{lastVisibleShop}</span> of <span className="font-bold text-slate-700">{Number(pagination.total || 0).toLocaleString("en-IN")}</span> agencies
+        <footer className="superadmin-table-toolbar flex flex-col gap-3 border-t px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+          <p className="superadmin-text-muted text-xs">
+            Showing <span className="superadmin-heading font-bold">{firstVisibleShop}–{lastVisibleShop}</span> of <span className="superadmin-heading font-bold">{Number(pagination.total || 0).toLocaleString("en-IN")}</span> branches
           </p>
           <div className="flex items-center gap-2">
-            <span className="mr-1 text-xs font-semibold text-slate-500">Page {page} of {Math.max(Number(pagination.totalPages || 1), 1)}</span>
-            <button type="button" aria-label="Previous page" disabled={page <= 1 || loading} onClick={() => { setLoading(true); setPage((current) => Math.max(current - 1, 1)); }} className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:border-emerald-200 hover:text-emerald-800 disabled:cursor-not-allowed disabled:opacity-40"><ChevronLeft size={17} /></button>
-            <button type="button" aria-label="Next page" disabled={page >= (pagination.totalPages || 1) || loading} onClick={() => { setLoading(true); setPage((current) => current + 1); }} className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:border-emerald-200 hover:text-emerald-800 disabled:cursor-not-allowed disabled:opacity-40"><ChevronRight size={17} /></button>
+            <span className="superadmin-text-muted mr-1 text-xs font-semibold">Page {page} of {Math.max(Number(pagination.totalPages || 1), 1)}</span>
+            <button type="button" aria-label="Previous page" disabled={page <= 1 || loading} onClick={() => { setLoading(true); setPage((current) => Math.max(current - 1, 1)); }} className="superadmin-table-action inline-flex h-9 w-9 items-center justify-center rounded-lg border transition disabled:cursor-not-allowed disabled:opacity-40"><ChevronLeft size={17} /></button>
+            <button type="button" aria-label="Next page" disabled={page >= (pagination.totalPages || 1) || loading} onClick={() => { setLoading(true); setPage((current) => current + 1); }} className="superadmin-table-action inline-flex h-9 w-9 items-center justify-center rounded-lg border transition disabled:cursor-not-allowed disabled:opacity-40"><ChevronRight size={17} /></button>
           </div>
         </footer>
       </section>
 
       {modal === "create" && (
-        <AddGoldShop key={formKey} mode="create" plans={plans} submitting={submitting} onCancel={() => setModal(null)} onSubmit={saveShop} />
+        <AddIceCreamShop key={formKey} mode="create" plans={plans} submitting={submitting} onCancel={() => setModal(null)} onSubmit={saveShop} />
       )}
       {modal === "edit" && (
-        <AddGoldShop mode="edit" initialShop={selectedShop} plans={plans} submitting={submitting} onCancel={() => setModal(null)} onSubmit={saveShop} />
-      )}
-      {modal === "details" && (
-        <Modal title="Fleet agency details" onClose={() => setModal(null)} wide>
-          <ShopDetails shop={selectedShop} loading={detailLoading} onConfirmPayment={openPaymentConfirmation} />
-        </Modal>
-      )}
-      {paymentVerification && (
-        <Modal
-          title="Verify subscription payment"
-          wide
-          footer={(
-            <>
-              <button type="button" disabled={paymentSubmitting} onClick={() => setPaymentVerification(null)} className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-bold text-slate-700 disabled:opacity-50">Cancel</button>
-              <button type="submit" form="subscription-payment-form" disabled={paymentSubmitting || !isVerifiablePayment(paymentVerification.shop, paymentVerification.payment)} className="inline-flex items-center gap-2 rounded-xl bg-[#1AA728] px-4 py-2.5 text-sm font-bold text-white disabled:cursor-wait disabled:opacity-60">
-                {paymentSubmitting && <LoaderCircle size={16} className="animate-spin" />}
-                {paymentSubmitting ? "Verifying…" : "Confirm Payment"}
-              </button>
-            </>
-          )}
-          onClose={() => {
-            if (!paymentSubmitting) setPaymentVerification(null);
-          }}
-        >
-          <form id="subscription-payment-form" onSubmit={confirmSubscriptionPayment} className="space-y-4 p-5">
-            <p className="text-sm text-slate-600">Confirm only after you have verified that the payment was received. This marks the current subscription as paid and records your reference.</p>
-            <section className="rounded-xl border border-slate-200 bg-white p-4">
-              <h3 className="mb-3 text-sm font-bold text-slate-800">Agency details</h3>
-              <dl className="grid gap-3 text-sm sm:grid-cols-2">
-                <div><dt className="text-xs font-semibold text-slate-500">Agency name</dt><dd className="mt-1 font-semibold text-slate-800">{paymentVerification.shop.shop_name || "—"}</dd></div>
-                <div><dt className="text-xs font-semibold text-slate-500">Agency code</dt><dd className="mt-1 font-semibold text-slate-800">{paymentVerification.shop.shop_code || "—"}</dd></div>
-                <div><dt className="text-xs font-semibold text-slate-500">Operator</dt><dd className="mt-1 font-semibold text-slate-800">{paymentVerification.shop.owner_name || "—"}</dd></div>
-                <div><dt className="text-xs font-semibold text-slate-500">Contact</dt><dd className="mt-1 font-semibold text-slate-800">{paymentVerification.shop.mobile || paymentVerification.shop.email || "—"}</dd></div>
-              </dl>
-            </section>
-            <section className="rounded-xl border border-slate-200 bg-white p-4">
-              <h3 className="mb-3 text-sm font-bold text-slate-800">Subscription details</h3>
-              <dl className="grid gap-3 text-sm sm:grid-cols-2">
-                <div><dt className="text-xs font-semibold text-slate-500">Plan</dt><dd className="mt-1 font-semibold text-slate-800">{paymentVerification.shop.plan_name || "—"}</dd></div>
-                <div><dt className="text-xs font-semibold text-slate-500">Duration</dt><dd className="mt-1 font-semibold capitalize text-slate-800">{paymentVerification.shop.duration === "days" ? `${paymentVerification.shop.duration_days || "Custom"} days` : paymentVerification.shop.duration || "—"}</dd></div>
-                <div><dt className="text-xs font-semibold text-slate-500">Start date</dt><dd className="mt-1 font-semibold text-slate-800">{formatDate(paymentVerification.shop.account_start_date || paymentVerification.shop.start_date)}</dd></div>
-                <div><dt className="text-xs font-semibold text-slate-500">End date</dt><dd className="mt-1 font-semibold text-slate-800">{subscriptionExpiryLabel(paymentVerification.shop)}</dd></div>
-              </dl>
-            </section>
-            <section className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-              <h3 className="mb-3 text-sm font-bold text-slate-800">Payment details</h3>
-              <dl className="grid gap-3 text-sm sm:grid-cols-2">
-                <div><dt className="text-xs font-semibold text-slate-500">Amount</dt><dd className="mt-1 font-bold text-slate-800">{formatAmount(paymentVerification.payment.amount)}</dd></div>
-                <div><dt className="text-xs font-semibold text-slate-500">Status</dt><dd className="mt-1"><StatusBadge value={paymentVerification.payment.payment_status} /></dd></div>
-                <div><dt className="text-xs font-semibold text-slate-500">Current method</dt><dd className="mt-1 font-semibold capitalize text-slate-800">{paymentVerification.payment.payment_method?.replaceAll("_", " ") || "Not recorded"}</dd></div>
-                <div><dt className="text-xs font-semibold text-slate-500">Payment date</dt><dd className="mt-1 font-semibold text-slate-800">{formatDate(paymentVerification.payment.payment_date || paymentVerification.payment.created_at)}</dd></div>
-                <div className="sm:col-span-2"><dt className="text-xs font-semibold text-slate-500">Existing reference</dt><dd className="mt-1 break-all font-semibold text-slate-800">{paymentVerification.payment.transaction_id || "Not recorded"}</dd></div>
-              </dl>
-            </section>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <label className="block text-xs font-semibold uppercase tracking-wide text-slate-600">
-                Payment method
-                <CustomSelect
-                  required
-                  portalMenu
-                  value={paymentForm.paymentMethod}
-                  onChange={(event) => setPaymentForm((current) => ({ ...current, paymentMethod: event.target.value }))}
-                  className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm normal-case"
-                >
-                  <option value="cash">Cash</option>
-                  <option value="upi">UPI</option>
-                </CustomSelect>
-              </label>
-              <label className="block text-xs font-semibold uppercase tracking-wide text-slate-600">
-                Transaction / reference ID <span className="font-normal normal-case text-slate-400">(optional)</span>
-                <input
-                  autoFocus
-                  maxLength={120}
-                  value={paymentForm.transactionId}
-                  onChange={(event) => setPaymentForm((current) => ({ ...current, transactionId: event.target.value }))}
-                  className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm normal-case"
-                  placeholder="Optional: enter bank, UPI, or receipt reference"
-                />
-              </label>
-            </div>
-          </form>
-        </Modal>
+        <AddIceCreamShop mode="edit" initialShop={selectedShop} plans={plans} submitting={submitting} onCancel={() => setModal(null)} onSubmit={saveShop} />
       )}
       {pendingApproval && (
         <Modal
-          title="Verify agency approval"
+          title="Verify branch approval"
           wide
           footer={(
             <>
               <button type="button" disabled={approvalSubmitting} onClick={() => setPendingApproval(null)} className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-bold text-slate-700 disabled:opacity-50">Cancel</button>
-              <button type="button" disabled={approvalSubmitting} onClick={confirmApproveShop} className="inline-flex items-center gap-2 rounded-xl bg-[#1AA728] px-4 py-2.5 text-sm font-bold text-white disabled:cursor-wait disabled:opacity-60">
+              <button type="button" disabled={approvalSubmitting} onClick={confirmApproveShop} className="superadmin-profile-primary-btn inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold disabled:cursor-wait disabled:opacity-60">
                 {approvalSubmitting && <LoaderCircle size={16} className="animate-spin" />}
                 {approvalSubmitting ? "Approving…" : "Verify & Approve"}
               </button>
@@ -1460,12 +1223,12 @@ export default function AllGoldsShop() {
           }}
         >
           <div className="space-y-4">
-            <p className="text-sm text-slate-600">Confirm the agency and operator details before approving. This creates the Agency Admin account; subscription activation continues through the existing payment workflow.</p>
+            <p className="text-sm text-slate-600">Confirm the ice cream shop branch and manager details before approving. This creates the Branch Admin account.</p>
             <section>
-              <h3 className="mb-3 font-bold text-slate-800">Agency information</h3>
+              <h3 className="mb-3 font-bold text-slate-800">Branch information</h3>
               <dl className="grid gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm sm:grid-cols-2 lg:grid-cols-3">
-                <div className="rounded-lg bg-white p-3"><dt className="text-xs font-semibold text-slate-500">Agency name</dt><dd className="mt-1 font-semibold text-slate-800">{pendingApproval.shop_name || "—"}</dd></div>
-                <div className="rounded-lg bg-white p-3"><dt className="text-xs font-semibold text-slate-500">Agency status</dt><dd className="mt-1 font-semibold capitalize text-slate-800">{pendingApproval.status || "—"}</dd></div>
+                <div className="rounded-lg bg-white p-3"><dt className="text-xs font-semibold text-slate-500">Branch name</dt><dd className="mt-1 font-semibold text-slate-800">{pendingApproval.shop_name || "—"}</dd></div>
+                <div className="rounded-lg bg-white p-3"><dt className="text-xs font-semibold text-slate-500">Branch status</dt><dd className="mt-1 font-semibold capitalize text-slate-800">{pendingApproval.status || "—"}</dd></div>
                 {shopInformationFields(pendingApproval).map(([label, value]) => (
                   <div key={label} className="rounded-lg bg-white p-3">
                     <dt className="text-xs font-semibold text-slate-500">{label}</dt>
@@ -1478,29 +1241,15 @@ export default function AllGoldsShop() {
                 </div>
               </dl>
             </section>
-            <section>
-              <h3 className="mb-3 font-bold text-slate-800">Current subscription</h3>
-              {pendingApproval.current_subscription_id ? (
-                <dl className="grid gap-3 rounded-xl border border-slate-200 bg-white p-4 text-sm sm:grid-cols-2 lg:grid-cols-3">
-                  <div><dt className="text-xs font-semibold text-slate-500">Plan</dt><dd className="mt-1 font-semibold text-slate-800">{pendingApproval.plan_name || "—"}</dd></div>
-                  <div><dt className="text-xs font-semibold text-slate-500">Account type</dt><dd className="mt-1 font-semibold capitalize text-slate-800">{accountPlanTypeLabel(pendingApproval)}</dd></div>
-                  <div><dt className="text-xs font-semibold text-slate-500">Duration / amount</dt><dd className="mt-1 font-semibold capitalize text-slate-800">{pendingApproval.duration || "—"} · {formatAmount(pendingApproval.subscription_amount)}</dd></div>
-                  <div><dt className="text-xs font-semibold text-slate-500">Start date</dt><dd className="mt-1 font-semibold text-slate-800">{formatDate(pendingApproval.account_start_date)}</dd></div>
-                  <div><dt className="text-xs font-semibold text-slate-500">Expiry</dt><dd className="mt-1 font-semibold text-slate-800">{subscriptionExpiryLabel(pendingApproval)}</dd></div>
-                  <div><dt className="text-xs font-semibold text-slate-500">Subscription status</dt><dd className="mt-1 font-semibold capitalize text-slate-800">{pendingApproval.subscription_status || "—"}</dd></div>
-                  <div><dt className="text-xs font-semibold text-slate-500">Payment status</dt><dd className="mt-1 font-semibold capitalize text-slate-800">{pendingApproval.payment_status || "—"}</dd></div>
-                </dl>
-              ) : <p className="rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-500">No subscription history.</p>}
-            </section>
             <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">The password set during registration will remain unchanged and will not be displayed.</p>
           </div>
         </Modal>
       )}
       {approvalCredentials && (
         <Modal
-          title="Agency Admin login approved"
+          title="Branch Admin login approved"
           onClose={() => setApprovalCredentials(null)}
-          footer={<button type="button" onClick={() => setApprovalCredentials(null)} className="rounded-xl bg-[#1AA728] px-4 py-2.5 text-sm font-bold text-white">Done</button>}
+          footer={<button type="button" onClick={() => setApprovalCredentials(null)} className="superadmin-dashboard-accent-button rounded-xl px-4 py-2.5 text-sm font-extrabold">Done</button>}
         >
           <div className="space-y-4">
             <p className="text-sm text-slate-600">
@@ -1510,9 +1259,9 @@ export default function AllGoldsShop() {
             </p>
             <div className="grid gap-3">
               {approvalCredentials.mobile && (
-                <label className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs font-semibold text-emerald-800">
+                <label className="superadmin-shop-accent-box rounded-xl border p-3 text-xs font-semibold">
                   Login ID (mobile number)
-                  <input readOnly value={approvalCredentials.mobile} className="mt-1.5 w-full rounded-lg border border-emerald-200 bg-white px-3 py-2 text-sm text-slate-800" />
+                  <input readOnly value={approvalCredentials.mobile} className="superadmin-profile-input mt-1.5 w-full rounded-lg border px-3 py-2 text-sm" />
                 </label>
               )}
               <label className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs font-semibold text-slate-500">
@@ -1548,173 +1297,6 @@ export default function AllGoldsShop() {
               )}
             </div>
           </div>
-        </Modal>
-      )}
-      {modal === "buy-plan-shops" && (
-        <Modal
-          title="Buy a plan · Choose an agency"
-          onClose={() => setModal(null)}
-          wide
-          footer={(
-            <>
-              <button type="button" onClick={() => setModal(null)} className="rounded-xl border border-stone-300 px-4 py-2.5 text-sm font-semibold">Cancel</button>
-              <div className="flex items-center gap-2">
-                <button type="button" disabled={buyPlanLoading || buyPlanPage <= 1} onClick={() => {
-                  setBuyPlanError("");
-                  setBuyPlanLoading(true);
-                  setBuyPlanPage((current) => current - 1);
-                }} className="inline-flex items-center gap-1 rounded-xl border border-stone-300 px-3 py-2.5 text-sm font-semibold disabled:opacity-40"><ChevronLeft size={16} /> Previous</button>
-                <span className="min-w-16 text-center text-xs font-semibold text-stone-500">{buyPlanPagination.totalPages ? `${buyPlanPage} / ${buyPlanPagination.totalPages}` : "0 agencies"}</span>
-                <button type="button" disabled={buyPlanLoading || buyPlanPage >= buyPlanPagination.totalPages} onClick={() => {
-                  setBuyPlanError("");
-                  setBuyPlanLoading(true);
-                  setBuyPlanPage((current) => current + 1);
-                }} className="inline-flex items-center gap-1 rounded-xl border border-stone-300 px-3 py-2.5 text-sm font-semibold disabled:opacity-40">Next <ChevronRight size={16} /></button>
-              </div>
-            </>
-          )}
-        >
-          <div className="space-y-4">
-            <div className="rounded-2xl bg-gradient-to-r from-emerald-50 to-white p-4">
-              <p className="text-sm font-bold text-stone-900">Select a fleet agency</p>
-              <p className="mt-1 text-xs leading-5 text-stone-600">Choose a car &amp; taxi agency to view available plans and pricing before creating its subscription.</p>
-            </div>
-            <label className="relative block">
-              <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400" />
-              <input
-                type="search"
-                value={buyPlanSearch}
-                onChange={(event) => {
-                  setBuyPlanSearch(event.target.value);
-                  setBuyPlanPage(1);
-                  setBuyPlanError("");
-                  setBuyPlanLoading(true);
-                }}
-                placeholder="Search agencies by name, operator, code, or mobile..."
-                className="w-full rounded-xl border border-stone-200 bg-white py-3 pl-10 pr-4 text-sm outline-none transition focus:border-[#1AA728] focus:ring-4 focus:ring-emerald-800/10"
-              />
-            </label>
-            {buyPlanError ? (
-              <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-4">
-                <p className="text-sm font-semibold text-rose-800">{buyPlanError}</p>
-                <button type="button" onClick={() => {
-                  setBuyPlanError("");
-                  setBuyPlanLoading(true);
-                  setBuyPlanRetry((current) => current + 1);
-                }} className="mt-2 text-xs font-bold text-rose-800 hover:underline">Try again</button>
-              </div>
-            ) : buyPlanLoading ? (
-              <div className="flex min-h-40 items-center justify-center text-sm font-semibold text-stone-500" role="status"><LoaderCircle size={18} className="mr-2 animate-spin" />Loading agencies…</div>
-            ) : buyPlanShops.length ? (
-              <ul className="grid gap-3 md:grid-cols-2">
-                {buyPlanShops.map((shop) => (
-                  <li key={shop.id}>
-                    <button
-                      type="button"
-                      onClick={() => openSubscriptionForShop(shop, "buy")}
-                      className="group flex h-full w-full items-center justify-between gap-3 rounded-2xl border border-stone-200 bg-white p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-800/10"
-                    >
-                      <span className="min-w-0">
-                        <span className="flex flex-wrap items-center gap-2">
-                          <span className="truncate text-sm font-extrabold text-stone-900">{shop.shop_name}</span>
-                          {shop.shop_code && <span className="rounded-md bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-800">{shop.shop_code}</span>}
-                        </span>
-                        <span className="mt-1 block truncate text-xs text-stone-500">{shop.owner_name || "Operator not listed"}{shop.mobile ? ` · ${shop.mobile}` : ""}</span>
-                        <span className="mt-3 flex flex-wrap items-center gap-2">
-                          <span className="truncate text-[11px] font-semibold text-stone-600">{shop.plan_name || "No plan assigned"}</span>
-                          <StatusBadge value={shop.status || "pending"} />
-                        </span>
-                      </span>
-                      <span className="shrink-0 rounded-lg bg-emerald-50 px-3 py-2 text-xs font-extrabold text-emerald-800 transition group-hover:bg-[#1AA728] group-hover:text-white">Select</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="rounded-xl border border-dashed border-stone-300 bg-white p-6 text-center text-sm text-stone-500">No agencies match your search.</p>
-            )}
-          </div>
-        </Modal>
-      )}
-      {modal === "subscription" && selectedShop && (
-        <Modal
-          title={`${subscriptionIntent === "buy" ? "Buy plan" : "Change subscription"} · ${selectedShop.shop_name}`}
-          onClose={() => setModal(null)}
-          footer={(
-            <>
-              <button type="button" onClick={() => setModal(null)} className="rounded-xl border border-stone-300 px-4 py-2.5 text-sm font-semibold">Cancel</button>
-              <button type="submit" form="shop-subscription-form" disabled={submitting || !plans.length || (isTrialPlan && (!hasTrialDays || !trialEndDate || !hasSubscriptionPrice)) || (isLifetimePlan && !hasSubscriptionPrice)} className="inline-flex items-center gap-2 rounded-xl bg-[#1AA728] px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50">
-                {submitting && <LoaderCircle size={16} className="animate-spin" />} {subscriptionIntent === "buy" ? "Buy Plan" : "Save Subscription"}
-              </button>
-            </>
-          )}
-        >
-          <form id="shop-subscription-form" onSubmit={submitSubscription} className="space-y-4">
-            <p className="text-sm text-stone-600">
-              {subscriptionIntent === "buy"
-                ? "Choose an active plan and duration to view its price. The purchase is recorded as pending until payment is received and verified."
-                : "A new subscription starts as pending. The server calculates the amount and expiry. After verifying receipt, you can optionally enter a transaction/reference ID when confirming payment."}
-            </p>
-            <label className="block text-xs font-semibold uppercase tracking-wide text-stone-600">
-              Plan
-              <CustomSelect className="mt-1.5 w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-sm normal-case" value={subscriptionForm.planId} onChange={(event) => setSubscriptionForm((current) => {
-                const plan = plans.find((item) => String(item.id) === event.target.value);
-                const duration = plan?.plan_type === "trial"
-                  ? "days"
-                  : plan?.plan_type === "lifetime"
-                    ? "lifetime"
-                    : current.duration === "lifetime"
-                      ? "monthly"
-                      : current.duration === "days"
-                    && !(Number(plan?.duration_days) > 0 && Number(plan?.days_price) > 0)
-                    ? "monthly"
-                    : current.duration;
-                return { ...current, planId: event.target.value, duration };
-              })} required>
-                {plans.map((plan) => <option key={plan.id} value={plan.id}>{plan.plan_name}</option>)}
-              </CustomSelect>
-            </label>
-            <label className="block text-xs font-semibold uppercase tracking-wide text-stone-600">
-              {isLifetimePlan ? "Lifetime duration" : isTrialPlan ? "Trial duration" : "Duration"}
-              {isTrialPlan ? (
-                <div className="mt-1.5 rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-2.5 text-sm normal-case text-stone-800">
-                  {hasTrialDays ? `${trialDays} days` : "Trial duration not configured"}
-                </div>
-              ) : isLifetimePlan ? (
-                <div className="mt-1.5 rounded-xl border border-violet-200 bg-violet-50 px-3.5 py-2.5 text-sm font-semibold normal-case text-violet-900">
-                  Lifetime · One-time payment · No expiry · Auto-renewal disabled
-                </div>
-              ) : (
-                <CustomSelect className="mt-1.5 w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-sm normal-case" value={subscriptionForm.duration} onChange={(event) => setSubscriptionForm((current) => ({ ...current, duration: event.target.value }))}>
-                  <option value="monthly">Monthly</option><option value="quarterly">Quarterly</option><option value="half_yearly">Half-Yearly</option><option value="yearly">Yearly</option>{hasDayDuration && <option value="days">{selectedPlan.duration_days} days</option>}
-                </CustomSelect>
-              )}
-            </label>
-            <label className="block text-xs font-semibold uppercase tracking-wide text-stone-600">
-              Start date
-              <input type="date" className="mt-1.5 w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-sm normal-case" value={subscriptionForm.startDate} onChange={(event) => setSubscriptionForm((current) => ({ ...current, startDate: event.target.value }))} required />
-            </label>
-            {isTrialPlan && (
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-wide text-stone-600">End date</p>
-                <input
-                  type="date"
-                  aria-label="End date"
-                  readOnly
-                  value={trialEndDate}
-                  className="mt-1.5 w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-sm normal-case"
-                />
-              </div>
-            )}
-            <div className="rounded-xl bg-emerald-50 p-3">
-              <p className="text-xs font-semibold uppercase tracking-wide text-stone-600">
-                {isLifetimePlan ? "One-time lifetime price" : isTrialPlan ? "Trial amount to pay" : "Price from plan"}
-              </p>
-              <p className="mt-1 text-lg font-bold text-emerald-900">
-                {hasSubscriptionPrice ? formatAmount(subscriptionPrice) : "Amount not configured"}
-              </p>
-            </div>
-          </form>
         </Modal>
       )}
     </main>

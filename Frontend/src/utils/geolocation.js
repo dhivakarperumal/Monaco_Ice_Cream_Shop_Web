@@ -57,6 +57,22 @@ async function reverseGeocodeDetails(latitude, longitude) {
     bigData?.locality ||
     "";
   const state = addr.state || bigData?.principalSubdivision || "";
+  const district =
+    addr.state_district ||
+    addr.county ||
+    addr.city_district ||
+    bigData?.localityInfo?.administrative?.find((item) =>
+      /district/i.test(item?.description || item?.name || "")
+    )?.name ||
+    bigData?.localityInfo?.administrative?.find((item) =>
+      /district|county/i.test(item?.description || item?.name || "")
+    )?.name ||
+    bigData?.region ||
+    "";
+  const country =
+    addr.country ||
+    bigData?.countryName ||
+    "";
   const rawPin = String(addr.postcode || bigData?.postcode || "").replace(/\D/g, "").slice(0, 6);
 
   const label =
@@ -69,7 +85,9 @@ async function reverseGeocodeDetails(latitude, longitude) {
     label,
     address: streetLine || label,
     city,
+    district,
     state,
+    country,
     pinCode: rawPin,
   };
 }

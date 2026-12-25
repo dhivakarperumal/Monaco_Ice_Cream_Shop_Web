@@ -1,43 +1,25 @@
-import { useState } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
   BarChart3,
   Building2,
-  CalendarDays,
-  CarFront,
-  CreditCard,
-  ChevronDown,
-  CircleX,
-  Clock3,
   LayoutDashboard,
-  UserRound,
+  Package,
+  Settings,
   X,
   ChevronLeft,
   Users,
-  Wallet,
+  UserRound,
 } from "lucide-react";
 import { useAuth } from "../PrivateRouter/AuthContext";
 
 const navItems = [
   { path: "/superadmin", label: "Dashboard", icon: LayoutDashboard, exact: true },
-  { path: "/superadmin/agencies", label: "Fleet Agencies", icon: CarFront },
-  
-  { path: "/superadmin/subscription-plans", label: "Subscription Plans", icon: CreditCard, exact: true },
-  
-  {
-    label: "Payment Management",
-    icon: Wallet,
-    children: [
-      { path: "/superadmin/payments", label: "All Agencies", icon: Building2, exact: true },
-      { path: "/superadmin/payments/trial-agencies", label: "Trial Agencies", icon: Clock3, exact: true },
-      { path: "/superadmin/payments/expired-agencies", label: "Expired Agencies", icon: CircleX, exact: true },
-      { path: "/superadmin/payments/today-expired", label: "Today Expired", icon: CalendarDays, exact: true },
-    ],
-  },
-  { path: "/superadmin/revenue-reports", label: "Revenue", icon: BarChart3 },
-  { path: "/superadmin/users", label: "Fleet Operators", icon: Users },
-  
-  { path: "/superadmin/profile", label: "My Profile", icon: UserRound, exact: true }
+  { path: "/superadmin/branches", label: "Branch Management", icon: Building2 },
+  { path: "/superadmin/users", label: "Customer Management", icon: Users },
+  { path: "/superadmin/materials", label: "Material Management", icon: Package },
+  { path: "/superadmin/revenue-reports", label: "Branch-wise Net Report", icon: BarChart3 },
+  { path: "/superadmin/profile", label: "My Profile", icon: UserRound, exact: true },
+  { path: "/superadmin/settings", label: "Settings", icon: Settings, exact: true },
 ];
 
 /* ================= SIDEBAR ================= */
@@ -45,14 +27,6 @@ const SuperSidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
   const location = useLocation();
   const navigate = useNavigate();
   const { user, logout } = useAuth();
-  const isPaymentsRouteActive = location.pathname.startsWith("/superadmin/payments");
-  const [paymentsMenuState, setPaymentsMenuState] = useState({
-    pathname: location.pathname,
-    open: isPaymentsRouteActive,
-  });
-  const paymentsMenuOpen = paymentsMenuState.pathname === location.pathname
-    ? paymentsMenuState.open
-    : isPaymentsRouteActive;
   const displayName = user?.name?.trim() || user?.username || "Super Admin";
   const normalizedRole = String(user?.role || "superadmin").toLowerCase().replace(/[\s_-]/g, "");
   const roleLabel = normalizedRole === "superadmin"
@@ -75,9 +49,11 @@ const SuperSidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
   };
 
   const isActiveRoute = (item) => {
-    if (item.children) return item.children.some(isActiveRoute);
     if (!item.path) return false;
     if (item.search) return location.pathname === item.path && location.search === item.search;
+    if (item.path === "/superadmin/settings" && location.pathname === "/superadmin/code-settings") {
+      return true;
+    }
     if (item.path === "/superadmin/profile" && location.pathname === item.path) {
       return !location.search || location.search === "?tab=personal";
     }
@@ -108,8 +84,7 @@ const SuperSidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
       <aside
         className={`
         fixed top-0 left-0 z-50 h-full
-        bg-gradient-to-b from-[#0a1915] via-[#071210] to-[#050c0a]
-        border-r border-white/[0.08] shadow-[12px_0_40px_rgba(2,18,14,0.28)]
+        superadmin-sidebar-shell border-r
         font-sans
         
         flex flex-col transition-all duration-300
@@ -120,9 +95,9 @@ const SuperSidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
       >
         {/* ========== LOGO ========== */}
         <div className={`relative flex h-24 shrink-0 items-center border-b border-white/[0.08] bg-white/[0.02] ${collapsed ? "lg:justify-center px-5 lg:px-3" : "px-5"}`}>
-          <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-br from-[#1AA728]/20 via-[#2ADB79]/5 to-transparent" />
+          <div className="superadmin-sidebar-glow pointer-events-none absolute inset-x-0 top-0 h-24" />
           <div className={`relative flex min-w-0 items-center ${collapsed ? "lg:justify-center gap-3 lg:gap-0" : "gap-3"}`}>
-            <div className="flex h-13 w-13 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-[#2ADB79]/45 bg-[#06130d] shadow-[0_0_20px_rgba(42,219,121,0.22)] transition-transform duration-200 hover:scale-[1.03]">
+            <div className="superadmin-sidebar-logo flex h-13 w-13 shrink-0 items-center justify-center overflow-hidden rounded-2xl border-2 border-white/90 transition-transform duration-200 hover:scale-[1.03]">
               <img
                 src="/Images/logo.png"
                 alt="MIC Monaco Ice Cream"
@@ -130,15 +105,15 @@ const SuperSidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
               />
             </div>
             <div className={`min-w-0 overflow-hidden ${collapsed ? "lg:hidden" : ""}`}>
-              <p className="mb-1 truncate text-xl font-black italic leading-none tracking-tight text-white">
-                Drive<span className="text-[#2ADB79]">Now</span>
+              <p className="superadmin-brand-title">
+                MIC <span>Monaco</span>
               </p>
-              <p className="truncate text-xs font-semibold tracking-wide text-emerald-50/75">
+              <p className="superadmin-brand-subtitle">
                 Super Admin Panel
               </p>
-              <div className="mt-1.5 flex items-center gap-1.5">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#2ADB79] shadow-[0_0_8px_rgba(42,219,121,0.85)]" />
-                <span className="text-[9px] font-bold uppercase tracking-[0.18em] text-[#2ADB79]/80">Fleet Control Center</span>
+              <div className="superadmin-brand-tagline">
+                <span className="superadmin-brand-status" />
+                <span>Ice Cream Shop Management</span>
               </div>
             </div>
           </div>
@@ -154,58 +129,12 @@ const SuperSidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
 
         {/* ========== NAVIGATION ========== */}
         <nav aria-label="Super Admin navigation" className="hide-scrollbar flex-1 space-y-2 overflow-y-auto px-4 py-5">
-          <p className={`mb-3 px-3 text-[10px] font-bold uppercase tracking-[0.2em] text-emerald-100/45 ${collapsed ? "lg:hidden" : ""}`}>
+          <p className={`superadmin-nav-section-label mb-3 px-3 text-[10px] font-bold uppercase tracking-[0.2em] ${collapsed ? "lg:hidden" : ""}`}>
             Navigation
           </p>
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = isActiveRoute(item);
-
-            if (item.children) {
-              return (
-                <div key={item.label}>
-                  <button
-                    type="button"
-                    aria-expanded={paymentsMenuOpen}
-                    onClick={() => setPaymentsMenuState({
-                      pathname: location.pathname,
-                      open: !paymentsMenuOpen,
-                    })}
-                    title={collapsed ? item.label : undefined}
-                    className={`group relative flex min-h-14 w-full items-center gap-3 rounded-2xl border px-4 text-left transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2ADB79]/90 focus-visible:ring-offset-2 focus-visible:ring-offset-[#071210] ${collapsed ? "lg:justify-center lg:px-1" : ""} ${isActive ? "border-[#2ADB79]/60 bg-gradient-to-r from-[#1AA728] via-[#199926] to-[#12791D] text-white shadow-[0_10px_26px_rgba(26,167,40,0.28)] ring-1 ring-inset ring-white/20" : "border-transparent text-emerald-50/75 hover:translate-x-0.5 hover:border-white/[0.08] hover:bg-white/[0.07] hover:text-white"}`}
-                  >
-                    <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${isActive ? "bg-white/20 text-white" : "bg-white/[0.045] text-emerald-100/75 group-hover:bg-white/[0.09] group-hover:text-white"}`}>
-                      <Icon className="h-5 w-5 shrink-0" />
-                    </span>
-                    <span className={`min-w-0 flex-1 text-sm leading-snug tracking-wide ${isActive ? "font-bold" : "font-semibold"} ${collapsed ? "lg:hidden" : ""}`}>{item.label}</span>
-                    <ChevronDown className={`h-4 w-4 shrink-0 transition-transform ${paymentsMenuOpen ? "rotate-180" : ""} ${collapsed ? "lg:hidden" : ""}`} />
-                  </button>
-                  {paymentsMenuOpen && (
-                    <div className={`ml-5 mt-1 space-y-1 pl-3 ${collapsed ? "lg:hidden" : ""}`}>
-                      {item.children.map((child) => {
-                        const ChildIcon = child.icon;
-                        const childActive = isActiveRoute(child);
-                        return (
-                          <NavLink
-                            key={`${child.path}${child.search || ""}`}
-                            to={child.search ? { pathname: child.path, search: child.search } : child.path}
-                            end
-                            aria-current={childActive ? "page" : undefined}
-                            onClick={() => {
-                              if (isOpen) onClose();
-                            }}
-                            className={`flex min-h-10 items-center gap-2.5 rounded-xl px-3 py-2 text-xs transition ${childActive ? "bg-[#1AA728]/20 font-bold text-[#2ADB79] border border-[#2ADB79]/25" : "font-medium text-emerald-50/70 hover:bg-white/[0.07] hover:text-white"}`}
-                          >
-                            <ChildIcon className="h-4 w-4 shrink-0" />
-                            <span>{child.label}</span>
-                          </NavLink>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-              );
-            }
 
             return (
               <NavLink
@@ -218,21 +147,17 @@ const SuperSidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
                   if (isOpen) onClose();
                 }}
                 className={`
-                  group relative flex min-h-14 items-center gap-3 rounded-2xl border transition-all duration-300
-                  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2ADB79]/90 focus-visible:ring-offset-2 focus-visible:ring-offset-[#071210]
+                  superadmin-nav-link group relative flex min-h-14 items-center gap-3 rounded-2xl border
                   ${collapsed ? "lg:justify-center lg:px-1 px-4" : "px-4"}
-                  ${isActive
-                    ? "border-[#2ADB79]/60 bg-gradient-to-r from-[#1AA728] via-[#199926] to-[#12791D] text-white shadow-[0_10px_26px_rgba(26,167,40,0.28)] ring-1 ring-inset ring-white/20"
-                    : "border-transparent text-emerald-50/75 hover:translate-x-0.5 hover:border-white/[0.08] hover:bg-white/[0.07] hover:text-white"
-                  }
+                  ${isActive ? "superadmin-nav-link-active" : "superadmin-nav-link-idle"}
                 `}
               >
-                <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-all duration-300 ${isActive ? "scale-[1.03] bg-white/20 shadow-[inset_0_1px_2px_rgba(255,255,255,0.25)] ring-1 ring-inset ring-white/20" : "bg-white/[0.045] group-hover:bg-white/[0.09]"}`}>
-                  <Icon className={`h-5 w-5 shrink-0 transition-colors ${isActive ? "text-white" : "text-emerald-100/75 group-hover:text-white"}`} />
+                <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-all duration-300 ${isActive ? "superadmin-nav-icon-active scale-[1.03]" : "superadmin-nav-icon-idle"}`}>
+                  <Icon className="superadmin-nav-icon-glyph h-5 w-5 shrink-0 transition-colors" />
                 </span>
                 <span className={`min-w-0 flex-1 text-sm leading-snug tracking-wide ${isActive ? "font-bold" : "font-semibold"} ${collapsed ? "lg:hidden" : ""}`}>{item.label}</span>
                 {isActive && (
-                  <span aria-hidden="true" className={`h-2 w-2 shrink-0 rounded-full bg-[#2ADB79] shadow-[0_0_10px_rgba(42,219,121,0.95)] ring-4 ring-[#2ADB79]/25 ${collapsed ? "lg:hidden" : ""}`} />
+                  <span aria-hidden="true" className={`superadmin-nav-indicator h-2 w-2 shrink-0 rounded-full ring-4 ${collapsed ? "lg:hidden" : ""}`} />
                 )}
               </NavLink>
             );
@@ -244,13 +169,13 @@ const SuperSidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
             title={collapsed ? `${displayName} - ${roleLabel}` : undefined}
             className={`flex h-20 items-center rounded-2xl border border-white/[0.09] bg-gradient-to-br from-white/[0.07] to-white/[0.025] px-3 shadow-inner shadow-white/[0.02] ${collapsed ? "lg:justify-center lg:px-0 gap-3 lg:gap-0" : "gap-3"}`}
           >
-            <span className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#1AA728] via-[#2ADB79] to-emerald-400 text-base font-black text-[#071210] shadow-md shadow-black/20 ring-1 ring-white/30">
+            <span className="superadmin-avatar relative flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-base font-black ring-1 ring-white/30">
               <span>{avatarInitial}</span>
-              <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-[#071210] bg-[#2ADB79]" />
+              <span className="superadmin-avatar-status absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2" />
             </span>
             <span className={`min-w-0 flex-1 ${collapsed ? "lg:hidden" : ""}`}>
                 <span className="block truncate text-sm font-bold text-white">{displayName}</span>
-                <span className="mt-1 inline-flex max-w-full items-center truncate rounded-full border border-[#2ADB79]/25 bg-[#2ADB79]/10 px-2 py-0.5 text-[10px] font-semibold text-[#2ADB79]">{roleLabel}</span>
+                <span className="superadmin-role-badge mt-1 inline-flex max-w-full items-center truncate rounded-full border px-2 py-0.5 text-[10px] font-semibold">{roleLabel}</span>
             </span>
           </div>
          
@@ -264,10 +189,10 @@ const SuperSidebar = ({ isOpen, onClose, collapsed, onToggleCollapse }) => {
           className="
             hidden lg:flex absolute -right-3 top-1/2 -translate-y-1/2
             h-7 w-7 rounded-full
-            border border-white/15 bg-[#0d1f1b]
+            superadmin-sidebar-collapse border
             shadow-[0_4px_14px_rgba(0,0,0,0.35)]
             items-center justify-center
-            text-white/75 transition-all hover:scale-110 hover:border-[#2ADB79]/50 hover:text-[#2ADB79] z-50
+            transition-all hover:scale-110 z-50
           "
         >
           <ChevronLeft

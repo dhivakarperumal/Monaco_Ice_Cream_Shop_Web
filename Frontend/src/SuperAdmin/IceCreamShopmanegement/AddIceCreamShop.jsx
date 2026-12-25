@@ -1,9 +1,7 @@
-import CustomSelect from "../../Components/CustomSelect.jsx";
-import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, ArrowRight, CarFront, CheckCircle2, CreditCard, Eye, EyeOff, FileText, LoaderCircle, MapPin, UploadCloud, UserRound, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import { ArrowLeft, ArrowRight, CheckCircle2, Eye, EyeOff, FileText, LoaderCircle, MapPin, Store, UploadCloud, UserRound, X } from "lucide-react";
 import { toast } from "react-hot-toast";
 import api from "../../api.js";
-import { formatCurrency } from "../../utils/currency.js";
 
 const today = () => {
   const date = new Date();
@@ -37,11 +35,6 @@ function formatDate(value) {
   return `${day} ${monthName} ${year}`;
 }
 
-function formatStoredDate(value) {
-  const date = value instanceof Date ? value.toISOString().slice(0, 10) : String(value || "").slice(0, 10);
-  return /^\d{4}-\d{2}-\d{2}$/.test(date) ? formatDate(date) : "—";
-}
-
 function isValidIsoDate(value) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const [year, month, day] = value.split("-").map(Number);
@@ -64,10 +57,10 @@ function usernameFromOwnerName(value) {
 function validateField(name, value, { required = false, otherValue = "" } = {}) {
   const trimmed = String(value || "").trim();
   if (name === "ownerName" || name === "shopName") {
-    if (!trimmed) return `${name === "ownerName" ? "Name" : "Agency name"} is required.`;
-    return trimmed.length <= 150 ? "" : `${name === "ownerName" ? "Name" : "Agency name"} must be 150 characters or fewer.`;
+    if (!trimmed) return `${name === "ownerName" ? "Name" : "Branch name"} is required.`;
+    return trimmed.length <= 150 ? "" : `${name === "ownerName" ? "Name" : "Branch name"} must be 150 characters or fewer.`;
   }
-  const requiredLabels = { address: "Agency address", city: "City", state: "State", district: "District" };
+  const requiredLabels = { address: "Branch address", city: "City", state: "State", district: "District" };
   if (name in requiredLabels && required && !trimmed) return `${requiredLabels[name]} is required.`;
   if (name === "state" && trimmed
     && !INDIAN_STATES_AND_UTS.some((state) => state.toLowerCase() === trimmed.toLowerCase())) {
@@ -94,7 +87,7 @@ function validateField(name, value, { required = false, otherValue = "" } = {}) 
     }
   }
   if (name === "email") {
-    if (!trimmed && required) return "Email ID is required for agency login.";
+    if (!trimmed && required) return "Email ID is required for branch login.";
     if (trimmed && (trimmed.length > 255 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed))) {
       return "Enter a valid email address.";
     }
@@ -188,8 +181,8 @@ function createInitialForm(shop) {
   };
 }
 
-const inputClass = "mt-1.5 w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-sm text-stone-800 outline-none transition placeholder:text-stone-400 focus:border-[#1AA728] focus:ring-4 focus:ring-emerald-100";
-const labelClass = "text-xs font-semibold uppercase tracking-wide text-stone-600";
+const inputClass = "superadmin-profile-input mt-1.5 w-full rounded-xl border px-3.5 py-2.5 text-sm outline-none transition";
+const labelClass = "superadmin-profile-label text-xs font-semibold uppercase tracking-wide";
 
 function Field({
   label, name, value, onChange, onBlur, error, required, type = "text", placeholder,
@@ -227,15 +220,15 @@ function FileField({ label, name, accept, multiple = false, files, onChange, hin
     <label className={`block text-xs font-semibold text-stone-700 ${className}`}>
       {label}
       {registrationMode ? (
-        <span className="relative mt-1.5 flex min-h-[76px] cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-emerald-200 bg-emerald-50/40 px-3 py-2 text-center text-emerald-900 transition hover:bg-emerald-50">
+        <span className="superadmin-shop-dropzone relative mt-1.5 flex min-h-[76px] cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed px-3 py-2 text-center transition">
           <input className="absolute inset-0 h-full w-full cursor-pointer opacity-0" type="file" name={name} accept={accept} multiple={multiple} onChange={onChange} />
           <UploadCloud size={23} aria-hidden="true" />
           <span className="mt-0.5 text-sm font-semibold">Choose File</span>
-          <span className="text-[11px] font-normal text-stone-500">{selectedFiles.length ? selectedFiles.map((file) => file.name).join(", ") : "No file chosen"}</span>
+          <span className="superadmin-text-muted text-[11px] font-normal">{selectedFiles.length ? selectedFiles.map((file) => file.name).join(", ") : "No file chosen"}</span>
         </span>
       ) : (
         <input
-          className="mt-1.5 block w-full rounded-xl border border-stone-200 bg-white px-3 py-2.5 text-sm text-stone-700 file:mr-3 file:rounded-lg file:border-0 file:bg-emerald-50 file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-emerald-800"
+          className="superadmin-profile-input mt-1.5 block w-full rounded-xl border px-3 py-2.5 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-[color-mix(in_srgb,var(--color-accent-light)_28%,white)] file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-[var(--color-primary-dark)]"
           type="file"
           name={name}
           accept={accept}
@@ -243,9 +236,9 @@ function FileField({ label, name, accept, multiple = false, files, onChange, hin
           onChange={onChange}
         />
       )}
-      {!registrationMode && <span className="mt-1 block text-[11px] font-normal text-stone-500">{hint}</span>}
+      {!registrationMode && <span className="superadmin-text-muted mt-1 block text-[11px] font-normal">{hint}</span>}
       {!registrationMode && selectedFiles.length > 0 && (
-        <span className="mt-1 block truncate text-[11px] font-medium text-emerald-700">
+        <span className="superadmin-dashboard-link mt-1 block truncate text-[11px] font-semibold">
           {selectedFiles.map((file) => file.name).join(", ")}
         </span>
       )}
@@ -276,7 +269,7 @@ function PasswordField({ label, name, value, onChange, onBlur, error, visible, o
           onClick={onToggle}
           aria-label={`${visible ? "Hide" : "Show"} ${label.toLowerCase()}`}
           aria-pressed={visible}
-          className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-2 text-stone-500 hover:bg-stone-100 hover:text-stone-800 focus:outline-none focus:ring-2 focus:ring-emerald-600"
+          className="superadmin-profile-eye-btn absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-2 focus:outline-none"
         >
           {visible ? <EyeOff size={16} /> : <Eye size={16} />}
         </button>
@@ -288,8 +281,7 @@ function PasswordField({ label, name, value, onChange, onBlur, error, visible, o
 
 const TABS = [
   { id: "personal", label: "Personal Details", icon: UserRound },
-  { id: "shop", label: "Agency Details", icon: CarFront },
-  { id: "subscription", label: "Subscription", icon: CreditCard },
+  { id: "shop", label: "Branch Details", icon: Store },
   { id: "login", label: "Review & Submit", icon: CheckCircle2 }
 ];
 
@@ -335,7 +327,7 @@ export default function AddGoldShop({
       })
       .catch((error) => {
         if (active) {
-          const message = error.response?.data?.message || "Could not load full agency details.";
+          const message = error.response?.data?.message || "Could not load full branch details.";
           setShopDetailsError(message);
           toast.error(message);
         }
@@ -346,36 +338,6 @@ export default function AddGoldShop({
     return () => { active = false; };
   }, [initialShop?.id, isEditing]);
 
-  const selectedPlanId = form.planId || (plans.length ? String(plans[0].id) : "");
-
-  const selectedPlan = useMemo(
-    () => plans.find((plan) => String(plan.id) === selectedPlanId),
-    [selectedPlanId, plans]
-  );
-  const selectedPlanType = selectedPlan ? getPlanType(selectedPlan) : "live";
-  const plansForSelectedType = plans.filter((plan) =>
-    getPlanType(plan) === selectedPlanType
-  );
-  const isTrialPlan = selectedPlanType === "trial";
-  const isLifetimePlan = selectedPlanType === "lifetime";
-  const duration = isTrialPlan ? "days" : isLifetimePlan ? "lifetime" : form.duration;
-  const durationDays = Number(isTrialPlan ? selectedPlan?.trial_days : selectedPlan?.duration_days || 0);
-  const price = selectedPlan
-    ? Number(isTrialPlan ? selectedPlan.trial_amount : selectedPlan[duration === "days" ? "days_price" : `${duration}_price`])
-    : 0;
-  const hasDayDuration = isTrialPlan
-    ? durationDays > 0
-    : durationDays > 0 && Number(selectedPlan?.days_price) > 0;
-  const trialDays = isTrialPlan ? 0 : Number(selectedPlan?.free_trial_days || 0);
-  const paidStartDate = addDays(form.startDate, trialDays);
-  const suggestedEndDate = estimatedEndDate(
-    form.startDate,
-    duration,
-    trialDays,
-    durationDays
-  );
-  const endDate = isLifetimePlan ? "" : form.endDate || suggestedEndDate;
-  const minimumEndDate = addDays(paidStartDate, 1);
 
   const handleChange = (event) => {
     const { name } = event.target;
@@ -391,28 +353,6 @@ export default function AddGoldShop({
           ownerName: value,
           loginUsername: shouldUpdateUsername ? usernameFromOwnerName(value) : current.loginUsername
         };
-      }
-      if (["startDate", "duration", "planId"].includes(name)) {
-        const selectedPlan = name === "planId"
-          ? plans.find((plan) => String(plan.id) === value)
-          : null;
-        const currentPlan = plans.find((plan) => String(plan.id) === (current.planId || selectedPlanId));
-        const hasCustomDayDuration = Number(selectedPlan?.duration_days) > 0
-          && Number(selectedPlan?.days_price) > 0;
-        const duration = name === "duration"
-          ? value
-          : name === "planId" && getPlanType(selectedPlan) === "trial"
-            ? "days"
-            : name === "planId" && getPlanType(selectedPlan) === "lifetime"
-              ? "lifetime"
-            : name === "planId" && getPlanType(currentPlan) === "trial"
-              ? "monthly"
-              : name === "planId" && getPlanType(currentPlan) === "lifetime"
-                ? "monthly"
-              : name === "planId" && current.duration === "days" && !hasCustomDayDuration
-                ? "monthly"
-                : current.duration;
-        return { ...current, [name]: value, duration, endDate: "" };
       }
       if (name !== "mobile") return { ...current, [name]: value };
 
@@ -440,26 +380,13 @@ export default function AddGoldShop({
     setFormError("");
   };
 
-  const handlePlanTypeChange = (planType) => {
-    const plan = plans.find((candidate) =>
-      getPlanType(candidate) === planType
-    );
-    if (plan) {
-      handleChange({ target: { name: "planId", value: String(plan.id) } });
-    }
-  };
-
   const handleFieldBlur = (event) => {
     const { name, value } = event.target;
     const required = ["aadhaarNumber", "address", "city", "state", "district"].includes(name)
-      || (!isEditing && ["email", "loginUsername", "loginPassword", "confirmPassword", "startDate", "endDate"].includes(name));
+      || (!isEditing && ["email", "loginUsername", "loginPassword", "confirmPassword"].includes(name));
     const error = validateField(name, value, {
       required,
-      otherValue: name === "confirmPassword"
-        ? form.loginPassword
-        : name === "endDate"
-          ? paidStartDate
-          : form.confirmPassword
+      otherValue: name === "confirmPassword" ? form.loginPassword : form.confirmPassword
     });
     setFieldErrors((current) => ({ ...current, [name]: error }));
   };
@@ -607,28 +534,12 @@ export default function AddGoldShop({
           if (!firstInvalidTab) firstInvalidTab = tab;
         }
       }
-      if (tab === "subscription" && !isEditing) {
-        const planError = !selectedPlanId ? "Select a subscription plan." : "";
-        const dateError = validateField("startDate", form.startDate, { required: true });
-        const endDateError = isLifetimePlan ? "" : validateField("endDate", endDate, {
-          required: true,
-          otherValue: paidStartDate
-        });
-        if (planError || dateError || endDateError) {
-          if (!firstInvalidTab) firstInvalidTab = tab;
-          errors.planId = planError;
-          errors.startDate = dateError;
-          errors.endDate = endDateError;
-        }
-      }
     }
 
     setFieldErrors(errors);
     if (firstInvalidTab) {
       setActiveTab(firstInvalidTab);
-      setFormError(errors.planId || errors.startDate || errors.endDate
-        ? "Select a subscription plan and valid subscription dates before continuing."
-        : "Please correct the highlighted fields before continuing.");
+      setFormError("Please correct the highlighted fields before continuing.");
       return false;
     }
     return true;
@@ -643,10 +554,10 @@ export default function AddGoldShop({
       setFormError("");
       return;
     }
-    if (!validateTabs(["personal", "shop", "subscription", "login"])) return;
+    if (!validateTabs(["personal", "shop", "login"])) return;
     const requiredFields = [
-      ["ownerName", "personal", "Owner name is required."],
-      ["shopName", "shop", "Agency name is required."]
+      ["ownerName", "personal", "Manager name is required."],
+      ["shopName", "shop", "Ice cream shop branch name is required."]
     ];
     const missingField = requiredFields.find(([name]) => !String(form[name] || "").trim());
     if (missingField) {
@@ -677,14 +588,6 @@ export default function AddGoldShop({
       notes: form.notes.trim(),
       documents: files
     };
-    if (!isEditing) {
-      shop.subscription = {
-        planId: Number(selectedPlanId),
-        duration,
-        startDate: form.startDate,
-        endDate
-      };
-    }
     onSubmit(shop);
   };
 
@@ -693,7 +596,9 @@ export default function AddGoldShop({
     : "rounded-2xl border border-stone-200 bg-white p-4 sm:p-5";
   const activeTabIndex = TABS.findIndex((tab) => tab.id === activeTab);
   const tabNavigation = (
-    <div className={registrationMode ? "grid grid-cols-4 gap-1 rounded-xl bg-[#071210] p-1" : "grid grid-cols-4 gap-1 rounded-2xl bg-stone-100 p-1"} role="tablist" aria-label="Fleet agency form sections">
+    <div className={registrationMode
+      ? "superadmin-profile-hero grid grid-cols-3 gap-1 rounded-xl p-1"
+      : "superadmin-shop-view-shell grid grid-cols-3 gap-1 rounded-2xl border p-1"} role="tablist" aria-label="Ice cream shop branch form sections">
       {TABS.map(({ id, label, icon: Icon }) => {
         const isActive = activeTab === id;
         return (
@@ -707,8 +612,8 @@ export default function AddGoldShop({
             disabled={shopDetailsLoading || Boolean(shopDetailsError)}
             onClick={() => { setActiveTab(id); setFormError(""); }}
             className={registrationMode
-              ? `inline-flex min-w-0 items-center justify-center gap-0.5 whitespace-nowrap rounded-lg px-0.5 py-2 text-center text-[8px] font-semibold transition sm:gap-2 sm:px-2 sm:py-3 sm:text-xs ${isActive ? "bg-white text-[#102925] shadow-sm" : "text-white/90 hover:bg-[#102925] hover:text-white"}`
-              : `inline-flex min-h-9 whitespace-normal items-center justify-center gap-0 rounded-xl px-0 py-1 text-[8px] font-bold transition sm:whitespace-nowrap sm:gap-1 sm:px-1 sm:text-[10px] lg:text-xs ${isActive ? "bg-white text-[#102925] shadow-sm" : "text-stone-600 hover:bg-white/70"}`}
+              ? `inline-flex min-w-0 items-center justify-center gap-0.5 whitespace-nowrap rounded-lg px-0.5 py-2 text-center text-[8px] font-semibold transition sm:gap-2 sm:px-2 sm:py-3 sm:text-xs ${isActive ? "superadmin-shop-tab-active" : "superadmin-hero-secondary-button border-0 bg-transparent"}`
+              : `inline-flex min-h-9 whitespace-normal items-center justify-center gap-0 rounded-xl px-0 py-1 text-[8px] font-bold transition sm:whitespace-nowrap sm:gap-1 sm:px-1 sm:text-[10px] lg:text-xs ${isActive ? "superadmin-shop-view-active" : "superadmin-text-muted hover:bg-white/70"}`}
           >
             {registrationMode ? (
               <><Icon size={15} className="hidden shrink-0 sm:block" /><span>{label}</span></>
@@ -722,28 +627,28 @@ export default function AddGoldShop({
   );
 
   return (
-    <div className={registrationMode ? "w-full lg:h-full lg:min-h-0" : "fixed inset-0 z-[120] flex h-screen items-center justify-center overflow-hidden bg-slate-950/60 backdrop-blur-sm [height:100dvh]"}>
+    <div className={registrationMode ? "w-full lg:h-full lg:min-h-0" : "superadmin-modal-backdrop fixed inset-0 z-[120] flex h-screen items-center justify-center overflow-hidden backdrop-blur-sm [height:100dvh]"}>
       <section
         role={registrationMode ? "region" : "dialog"}
         aria-modal={registrationMode ? undefined : "true"}
-        aria-label={registrationMode ? "Fleet agency registration form" : undefined}
+        aria-label={registrationMode ? "Ice cream shop branch registration form" : undefined}
         aria-labelledby={registrationMode ? undefined : "gold-shop-form-title"}
         className={registrationMode
           ? "mx-auto flex w-full flex-col lg:h-full lg:min-h-0 lg:overflow-hidden"
-          : "flex h-[90vh] min-h-0 w-full max-w-4xl flex-col overflow-hidden rounded-none bg-[#FAFCFE] shadow-2xl sm:rounded-3xl [height:90dvh]"}
+          : "superadmin-modal-shell flex h-[90vh] min-h-0 w-full max-w-4xl flex-col overflow-hidden rounded-none sm:rounded-3xl [height:90dvh]"}
       >
         {!registrationMode && (
-          <header className="flex shrink-0 items-start justify-between gap-4 border-b border-emerald-100 bg-gradient-to-r from-[#071210] to-[#102925] px-5 py-5 text-white sm:px-7">
+          <header className="superadmin-modal-header flex shrink-0 items-start justify-between gap-4 px-5 py-5 sm:px-7">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#2ADB79]">Fleet Agencies Management</p>
-              <h2 id="gold-shop-form-title" className="mt-1 text-xl font-bold sm:text-2xl">
-                {isEditing ? "Edit Fleet Agency" : "Add New Fleet Agency"}
+              <p className="superadmin-dashboard-accent text-xs font-semibold uppercase tracking-[0.18em]">Ice Cream Shop Branch Management</p>
+              <h2 id="gold-shop-form-title" className="mt-1 text-xl font-bold text-white sm:text-2xl">
+                {isEditing ? "Edit Ice Cream Shop Branch" : "Add Ice Cream Shop Branch"}
               </h2>
-              <p className="mt-1 text-sm text-white/70">
-                {isEditing ? "Update operator, address, agency, and document information." : "Register a car & taxi agency, login, and initial subscription."}
+              <p className="superadmin-profile-hero-email mt-1 text-sm">
+                {isEditing ? "Update manager, address, branch, and document information." : "Register a MIC Monaco ice cream shop branch and login details."}
               </p>
             </div>
-            <button type="button" onClick={onCancel} aria-label="Close form" className="rounded-full p-2 text-white/70 transition hover:bg-white/10 hover:text-white">
+            <button type="button" onClick={onCancel} aria-label="Close form" className="superadmin-modal-close rounded-full p-2 transition">
               <X size={20} />
             </button>
           </header>
@@ -754,8 +659,8 @@ export default function AddGoldShop({
           {!registrationMode && <div className="shrink-0 border-b border-stone-200 px-4 py-3 sm:px-6">{tabNavigation}</div>}
           <div className={`min-h-0 ${registrationMode ? "space-y-3 px-1 pt-1 sm:px-2 lg:flex lg:flex-1 lg:flex-col lg:overflow-y-auto" : "flex flex-1 flex-col overflow-y-auto p-4 sm:p-6"}`}>
           <div className={registrationMode ? "space-y-3" : "w-full space-y-3"}>
-          {shopDetailsLoading && <p role="status" className="rounded-xl bg-stone-100 px-4 py-3 text-sm text-stone-600">Loading full agency details…</p>}
-          {shopDetailsError && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">Could not load full agency details. Close the form and try again.</p>}
+          {shopDetailsLoading && <p role="status" className="rounded-xl bg-stone-100 px-4 py-3 text-sm text-stone-600">Loading full branch details…</p>}
+          {shopDetailsError && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">Could not load full branch details. Close the form and try again.</p>}
           <fieldset disabled={shopDetailsLoading || Boolean(shopDetailsError)} className="contents">
           {(!registrationMode || formError) && (
             <p role="alert" aria-live="polite" className={`flex h-9 items-center overflow-hidden rounded-xl border px-3 text-xs ${formError ? "border-rose-200 bg-rose-50 text-rose-800" : "invisible border-transparent"}`}>{formError || " "}</p>
@@ -765,9 +670,9 @@ export default function AddGoldShop({
             <section id="gold-shop-panel-personal" role="tabpanel" aria-labelledby="gold-shop-tab-personal" hidden={activeTab !== "personal"} className={sectionClass}>
               {!registrationMode && <h3 className="mb-4 font-bold text-stone-800">Personal Details</h3>}
               <div className="grid gap-2 sm:grid-cols-2">
-                <Field label="Name" name="ownerName" value={form.ownerName} onChange={handleChange} onBlur={handleFieldBlur} error={fieldErrors.ownerName} required maxLength={150} placeholder="Full name" />
+                <Field label="Manager Name" name="ownerName" value={form.ownerName} onChange={handleChange} onBlur={handleFieldBlur} error={fieldErrors.ownerName} required maxLength={150} placeholder="Full name" />
                 <Field label="Mobile number" name="mobile" value={form.mobile} onChange={handleChange} onBlur={handleFieldBlur} error={fieldErrors.mobile} required type="text" inputMode="numeric" maxLength={10} placeholder="9876543210" />
-                <Field label="Email ID" name="email" value={form.email} onChange={handleChange} onBlur={handleFieldBlur} error={fieldErrors.email} required={!isEditing} type="email" maxLength={255} placeholder="owner@example.com" />
+                <Field label="Email ID" name="email" value={form.email} onChange={handleChange} onBlur={handleFieldBlur} error={fieldErrors.email} required={!isEditing} type="email" maxLength={255} placeholder="branch@micmonaco.in" />
                 <Field label="Aadhaar number" name="aadhaarNumber" value={form.aadhaarNumber} onChange={handleChange} onBlur={handleFieldBlur} error={fieldErrors.aadhaarNumber} required type="text" inputMode="numeric" maxLength={12} placeholder="12-digit Aadhaar number" />
                 <FileField label="Profile photo" name="profilePhoto" accept="image/png,image/jpeg,.png,.jpg,.jpeg" files={files.profilePhoto} onChange={(event) => handleFileChange("profilePhoto", event)} hint="JPG or PNG, up to 5 MB." registrationMode={registrationMode} className="sm:col-span-2" />
               </div>
@@ -777,12 +682,12 @@ export default function AddGoldShop({
               <div className={sectionClass}>
                 <div className="mb-4 flex items-center justify-between gap-4">
                   <div>
-                    {!registrationMode && <><h3 className="font-bold text-stone-800">Agency Details</h3><p className="mt-1 text-xs text-stone-500">Code uses the first two letters of the agency and username (for example, DRDH001).</p></>}
+                    {!registrationMode && <><h3 className="font-bold text-stone-800">Ice Cream Shop Branch Details</h3><p className="mt-1 text-xs text-stone-500">Code uses your configured MIC Monaco prefix and sequence (for example, MM-BR-001).</p></>}
                   </div>
-                  <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold tracking-wide text-emerald-800">AUTO-ID</span>
+                  <span className="superadmin-dashboard-badge-accent rounded-full border px-3 py-1 text-xs font-bold tracking-wide">AUTO-ID</span>
                 </div>
                 <div className="grid gap-2 sm:grid-cols-2">
-                  <Field label="Agency name" name="shopName" value={form.shopName} onChange={handleChange} onBlur={handleFieldBlur} error={fieldErrors.shopName} required maxLength={150} placeholder="e.g. DriveNow Mobility" />
+                  <Field label="Branch name" name="shopName" value={form.shopName} onChange={handleChange} onBlur={handleFieldBlur} error={fieldErrors.shopName} required maxLength={150} placeholder="e.g. MIC Monaco Anna Nagar Branch" />
                   <Field label="GST number" name="gstNumber" value={form.gstNumber} onChange={handleChange} onBlur={handleFieldBlur} error={fieldErrors.gstNumber} maxLength={15} autoCapitalize="characters" placeholder="15-character GSTIN" />
                   <div className="grid gap-2 sm:col-span-2 lg:grid-cols-3">
                     <Field label="City" name="city" value={form.city} onChange={handleChange} onBlur={handleFieldBlur} error={fieldErrors.city} required maxLength={100} placeholder="City" />
@@ -795,19 +700,19 @@ export default function AddGoldShop({
                   </div>
                   <label className={`${labelClass} sm:col-span-2`}>
                     <span className="flex flex-wrap items-center justify-between gap-2">
-                      <span>Agency address<span className="ml-1 text-rose-600">*</span></span>
-                      <button type="button" onClick={fetchCurrentLocation} disabled={fetchingLocation} className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 px-2.5 py-1.5 text-[11px] font-bold normal-case tracking-normal text-emerald-900 transition hover:bg-emerald-50 disabled:cursor-wait disabled:opacity-60">
+                      <span>Branch address<span className="ml-1 text-rose-600">*</span></span>
+                      <button type="button" onClick={fetchCurrentLocation} disabled={fetchingLocation} className="superadmin-action-pill inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11px] font-bold normal-case tracking-normal transition disabled:cursor-wait disabled:opacity-60">
                         <MapPin size={13} />{fetchingLocation ? "Fetching location…" : "Fetch current location"}
                       </button>
                     </span>
-                    <textarea aria-invalid={Boolean(fieldErrors.address)} aria-describedby={fieldErrors.address ? "address-error" : undefined} required maxLength={5000} className={`${inputClass} min-h-24 resize-y ${fieldErrors.address ? "border-rose-500 focus:border-rose-500 focus:ring-rose-100" : ""}`} name="address" value={form.address} onChange={handleChange} onBlur={handleFieldBlur} rows={3} placeholder="Street address / fleet hub" />
+                    <textarea aria-invalid={Boolean(fieldErrors.address)} aria-describedby={fieldErrors.address ? "address-error" : undefined} required maxLength={5000} className={`${inputClass} min-h-24 resize-y ${fieldErrors.address ? "border-rose-500 focus:border-rose-500 focus:ring-rose-100" : ""}`} name="address" value={form.address} onChange={handleChange} onBlur={handleFieldBlur} rows={3} placeholder="Street address / ice cream shop branch" />
                     <span id="address-error" aria-live="polite" className={`mt-0.5 block h-6 overflow-hidden text-[11px] leading-3 font-medium normal-case tracking-normal ${fieldErrors.address ? "text-rose-700" : "invisible"}`}>{fieldErrors.address || " "}</span>
                     {currentLocation && <span className="mt-1 block text-[11px] font-normal normal-case tracking-normal text-stone-500">{currentLocation} <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer" className="font-semibold underline">© OpenStreetMap contributors</a></span>}
                   </label>
                   {!registrationMode && (
                     <label className={`${labelClass} sm:col-span-2`}>
                       Admin notes
-                      <textarea className={`${inputClass} min-h-20 resize-y`} name="notes" value={form.notes} onChange={handleChange} rows={2} placeholder="Internal notes about this fleet agency" />
+                      <textarea className={`${inputClass} min-h-20 resize-y`} name="notes" value={form.notes} onChange={handleChange} rows={2} placeholder="Internal notes about this ice cream shop branch" />
                     </label>
                   )}
                 </div>
@@ -818,7 +723,7 @@ export default function AddGoldShop({
                       {existingDocuments.map((document) => (
                         <li key={document.id} className="flex items-center justify-between gap-3 text-xs">
                           <span className="flex min-w-0 items-center gap-2 truncate text-stone-600"><FileText size={14} />{document.original_name}</span>
-                          <button type="button" onClick={() => downloadDocument(document)} className="shrink-0 font-bold text-emerald-700 hover:underline">Download</button>
+                          <button type="button" onClick={() => downloadDocument(document)} className="superadmin-dashboard-link shrink-0 font-bold hover:underline">Download</button>
                         </li>
                       ))}
                     </ul>
@@ -826,109 +731,9 @@ export default function AddGoldShop({
                 )}
               </div>
 
-              {isEditing && <p className="text-xs text-stone-500">Current status: <span className="font-semibold capitalize text-stone-700">{initialShop?.status || "unknown"}</span>. Change status from the agency actions.</p>}
+              {isEditing && <p className="text-xs text-stone-500">Current status: <span className="font-semibold capitalize text-stone-700">{initialShop?.status || "unknown"}</span>. Change status from the branch actions.</p>}
             </section>
 
-            <section id="gold-shop-panel-subscription" role="tabpanel" aria-labelledby="gold-shop-tab-subscription" hidden={activeTab !== "subscription"} className={sectionClass}>
-              {!registrationMode && <h3 className="mb-4 font-bold text-stone-800">Subscription Details</h3>}
-              {isEditing ? (
-                <div className="grid gap-3 text-sm sm:grid-cols-2">
-                  <div className="rounded-xl border border-stone-200 bg-stone-50 p-3"><p className={labelClass}>Plan</p><p className="mt-1 font-semibold text-stone-800">{shopDetails?.plan_name || "No plan"}</p>{(shopDetails?.is_lifetime || shopDetails?.plan_type === "lifetime") && <span className="mt-1 inline-flex rounded-full bg-violet-100 px-2 py-0.5 text-[10px] font-bold text-violet-800">Lifetime</span>}</div>
-                  <div className="rounded-xl border border-stone-200 bg-stone-50 p-3"><p className={labelClass}>Duration</p><p className="mt-1 font-semibold capitalize text-stone-800">{shopDetails?.duration?.replace("_", " ") || "—"}</p></div>
-                  <div className="rounded-xl border border-stone-200 bg-stone-50 p-3"><p className={labelClass}>{shopDetails?.is_lifetime || shopDetails?.plan_type === "lifetime" ? "One-time payment" : "Amount"}</p><p className="mt-1 font-semibold text-stone-800">{formatCurrency(shopDetails?.subscription_amount)}</p></div>
-                  <div className="rounded-xl border border-stone-200 bg-stone-50 p-3"><p className={labelClass}>Payment status</p><p className="mt-1 font-semibold capitalize text-stone-800">{shopDetails?.payment_status || "—"}</p></div>
-                  {(shopDetails?.is_lifetime || shopDetails?.plan_type === "lifetime") && <div className="rounded-xl border border-stone-200 bg-stone-50 p-3"><p className={labelClass}>Auto renewal</p><p className="mt-1 font-semibold text-stone-800">Disabled</p></div>}
-                  <div className="rounded-xl border border-stone-200 bg-stone-50 p-3"><p className={labelClass}>Start date</p><p className="mt-1 font-semibold text-stone-800">{formatStoredDate(shopDetails?.start_date)}</p></div>
-                  <div className="rounded-xl border border-stone-200 bg-stone-50 p-3"><p className={labelClass}>Expiry date</p><p className="mt-1 font-semibold text-stone-800">{shopDetails?.is_lifetime || shopDetails?.plan_type === "lifetime" ? "Lifetime / No Expiry" : formatStoredDate(shopDetails?.end_date)}</p></div>
-                  <p className="text-xs text-stone-500 sm:col-span-2">Use Change Subscription from the agency actions to modify this subscription.</p>
-                </div>
-              ) : (
-                <>
-                  <div role="tablist" aria-label="Subscription plan type" className="mb-4 grid grid-cols-3 gap-1 rounded-xl bg-stone-100 p-1">
-                    {[
-                      { type: "trial", label: "Trial Plan" },
-                      { type: "live", label: "Live Plan" },
-                      { type: "lifetime", label: "Lifetime Plan" }
-                    ].map(({ type, label }) => {
-                      const hasPlans = plans.some((plan) =>
-                        getPlanType(plan) === type
-                      );
-                      const isSelected = selectedPlanType === type;
-                      return (
-                        <button
-                          key={type}
-                          type="button"
-                          role="tab"
-                          aria-selected={isSelected}
-                          disabled={!hasPlans}
-                          onClick={() => handlePlanTypeChange(type)}
-                          className={`rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${isSelected ? "bg-[#1AA728] text-white shadow-sm" : "text-stone-600 hover:bg-white"}`}
-                        >
-                          {label}
-                        </button>
-                      );
-                    })}
-                  </div>
-                  <p className="mb-4 text-xs text-stone-500">{isLifetimePlan ? "Lifetime Plan uses one-time payment and has no expiry date or auto-renewal." : isTrialPlan ? "The selected Trial Plan uses its configured trial duration and amount." : "Price is read from the selected plan; payment remains pending until confirmed."}</p>
-                  {!plans.length ? (
-                    <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900" role="status">No active subscription plans are available.</p>
-                  ) : (
-                    <div className="grid gap-2 sm:grid-cols-2">
-                      <label className={labelClass}>
-                        Subscription plan<span className="ml-1 text-rose-600">*</span>
-                        <CustomSelect className={`${inputClass} ${fieldErrors.planId ? "border-rose-500" : ""}`} name="planId" value={selectedPlanId} onChange={handleChange} aria-invalid={Boolean(fieldErrors.planId)}>
-                          {plansForSelectedType.map((plan) => <option key={plan.id} value={plan.id}>{plan.plan_name}</option>)}
-                        </CustomSelect>
-                        <span className={`mt-0.5 block h-6 overflow-hidden text-[11px] leading-3 font-medium normal-case tracking-normal ${fieldErrors.planId ? "text-rose-700" : "invisible"}`}>{fieldErrors.planId || " "}</span>
-                      </label>
-                      {isLifetimePlan ? (
-                        <div className="rounded-xl border border-violet-200 bg-violet-50 p-3 sm:col-span-2">
-                          <p className="text-xs font-bold uppercase tracking-wide text-violet-800">Duration</p>
-                          <p className="mt-1 font-semibold text-violet-950">Lifetime · One-time payment · No expiry · Auto-renewal disabled</p>
-                        </div>
-                      ) : (
-                        <label className={labelClass}>
-                          {isTrialPlan ? "Trial duration" : "Duration"}<span className="ml-1 text-rose-600">*</span>
-                          <CustomSelect className={inputClass} name="duration" value={duration} onChange={handleChange}>
-                            {isTrialPlan ? (
-                              <option value="days">{durationDays} days</option>
-                            ) : (
-                              <>
-                                <option value="monthly">Monthly</option>
-                                <option value="quarterly">Quarterly</option>
-                                <option value="half_yearly">Half-Yearly</option>
-                                <option value="yearly">Yearly</option>
-                                {hasDayDuration && <option value="days">{durationDays} days</option>}
-                              </>
-                            )}
-                          </CustomSelect>
-                        </label>
-                      )}
-                      <div className="rounded-xl bg-emerald-50 p-3"><p className={labelClass}>{isLifetimePlan ? "One-time payment" : isTrialPlan ? "Trial amount" : "Subscription price"}</p><p className="mt-1 text-xl font-bold text-emerald-900">{Number.isFinite(price) ? formatCurrency(price) : "Not configured"}</p></div>
-                      {isLifetimePlan ? (
-                        <div className="rounded-xl border border-violet-200 bg-violet-50 p-3">
-                          <p className={labelClass}>Expiry date</p>
-                          <p className="mt-1 font-semibold text-violet-950">Lifetime / No Expiry</p>
-                        </div>
-                      ) : (
-                        <label className={labelClass}>
-                          End date<span className="ml-1 text-rose-600">*</span>
-                          <input className={`${inputClass} ${isTrialPlan ? "cursor-not-allowed bg-stone-50" : "cursor-pointer"} ${fieldErrors.endDate ? "border-rose-500" : ""}`} type="date" name="endDate" value={endDate} min={minimumEndDate || undefined} readOnly={isTrialPlan} onChange={handleChange} onBlur={handleFieldBlur} aria-invalid={Boolean(fieldErrors.endDate)} />
-                          <span className={`mt-0.5 block h-6 overflow-hidden text-[11px] leading-3 font-medium normal-case tracking-normal ${fieldErrors.endDate ? "text-rose-700" : "text-stone-400"}`}>{fieldErrors.endDate || (suggestedEndDate ? isTrialPlan ? `Set by ${durationDays}-day Trial Plan: ${formatDate(suggestedEndDate)}` : `Suggested: ${formatDate(suggestedEndDate)}` : "Choose an end date after the subscription start.")}</span>
-                        </label>
-                      )}
-                      <label className={labelClass}>
-                        Start date<span className="ml-1 text-rose-600">*</span>
-                        <input className={`${inputClass} cursor-pointer ${fieldErrors.startDate ? "border-rose-500" : ""}`} type="date" name="startDate" value={form.startDate} onChange={handleChange} onBlur={handleFieldBlur} aria-invalid={Boolean(fieldErrors.startDate)} />
-                        <span className={`mt-0.5 block h-6 overflow-hidden text-[11px] leading-3 font-medium normal-case tracking-normal ${fieldErrors.startDate ? "text-rose-700" : "invisible"}`}>{fieldErrors.startDate || " "}</span>
-                      </label>
-                      <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3"><p className={labelClass}>Approval status</p><p className="mt-1 text-sm font-semibold text-emerald-800">{isEditing ? (shopDetails?.approval_status || "Pending") : "Pending"}</p></div>
-                      <div className="rounded-xl border border-stone-200 bg-stone-50 p-3"><p className={labelClass}>Payment status</p><p className="mt-1 text-sm font-semibold text-emerald-800">Pending Super Admin confirmation</p></div>
-                    </div>
-                  )}
-                </>
-              )}
-            </section>
 
             <section id="gold-shop-panel-login" role="tabpanel" aria-labelledby="gold-shop-tab-login" hidden={activeTab !== "login"} className={sectionClass}>
               {!registrationMode && <h3 className="mb-4 font-bold text-stone-800">Login Credential</h3>}
@@ -946,30 +751,30 @@ export default function AddGoldShop({
                     Email ID
                     <input className={inputClass} type="email" value={form.email} readOnly aria-readonly="true" />
                   </label>
-                  <Field label="Username" name="loginUsername" value={form.loginUsername} onChange={handleChange} onBlur={handleFieldBlur} error={fieldErrors.loginUsername} required maxLength={150} placeholder="e.g. drivenow-operator" />
+                  <Field label="Username" name="loginUsername" value={form.loginUsername} onChange={handleChange} onBlur={handleFieldBlur} error={fieldErrors.loginUsername} required maxLength={150} placeholder="e.g. monaco-branch-manager" />
                   <PasswordField label="Password" name="loginPassword" value={form.loginPassword} onChange={handleChange} onBlur={handleFieldBlur} error={fieldErrors.loginPassword} visible={showPassword} onToggle={() => setShowPassword((visible) => !visible)} placeholder="At least 8 characters" />
                   <PasswordField label="Confirm password" name="confirmPassword" value={form.confirmPassword} onChange={handleChange} onBlur={handleFieldBlur} error={fieldErrors.confirmPassword} visible={showConfirmPassword} onToggle={() => setShowConfirmPassword((visible) => !visible)} placeholder="Re-enter the password" />
                   <p className="text-xs text-stone-500 sm:col-span-2">
                     {registrationMode
-                      ? "Email is filled from Personal Details, and the username is filled from the owner name. Your login account will be created only after Super Admin approval."
-                      : "Email is filled from Personal Details, and the username is filled from the owner name. The mobile number is used as the default password and updates automatically when the number changes. You can enter a different password. Using a phone number as a password is less secure."}
+                      ? "Email is filled from Personal Details, and the username is filled from the manager name. Your login account will be created only after Super Admin approval."
+                      : "Email is filled from Personal Details, and the username is filled from the manager name. The mobile number is used as the default password and updates automatically when the number changes. You can enter a different password. Using a phone number as a password is less secure."}
                   </p>
                 </div>
               )}
             </section>
             {registrationMode && (
               <div className="flex shrink-0 justify-between gap-3 px-4 pb-4 pt-2 sm:px-6">
-                <button type="button" disabled={shopDetailsLoading || Boolean(shopDetailsError) || activeTabIndex === 0} onClick={() => { setActiveTab(TABS[activeTabIndex - 1].id); setFormError(""); }} className="inline-flex min-h-12 min-w-[132px] items-center justify-center gap-2 rounded-full border border-emerald-800 bg-transparent px-5 py-2.5 text-sm font-semibold text-emerald-900 transition hover:bg-emerald-50 disabled:cursor-not-allowed disabled:opacity-40 sm:min-w-[150px]">
+                <button type="button" disabled={shopDetailsLoading || Boolean(shopDetailsError) || activeTabIndex === 0} onClick={() => { setActiveTab(TABS[activeTabIndex - 1].id); setFormError(""); }} className="superadmin-action-pill inline-flex min-h-12 min-w-[132px] items-center justify-center gap-2 rounded-full border px-5 py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-40 sm:min-w-[150px]">
                   <ArrowLeft size={16} /> Previous
                 </button>
                 {activeTabIndex === TABS.length - 1 ? (
-                  <button type="submit" disabled={submitting || shopDetailsLoading || Boolean(shopDetailsError) || (!isEditing && !plans.length)} className="inline-flex min-h-12 min-w-[160px] items-center justify-center gap-2 rounded-full bg-[#1AA728] px-6 py-2.5 text-sm font-bold text-white shadow-md transition hover:bg-[#148820] hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-60 sm:min-w-[184px]">
+                  <button type="submit" disabled={submitting || shopDetailsLoading || Boolean(shopDetailsError)} className="superadmin-dashboard-accent-button inline-flex min-h-12 min-w-[160px] items-center justify-center gap-2 rounded-full px-6 py-2.5 text-sm font-extrabold transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60 sm:min-w-[184px]">
                     {submitting && <LoaderCircle className="h-4 w-4 animate-spin" />}
-                    {isEditing ? "Save Changes" : "Save Fleet Agency"}
+                    {isEditing ? "Save Changes" : "Save Branch"}
                     {!submitting && <ArrowRight size={17} />}
                   </button>
                 ) : (
-                  <button type="submit" disabled={shopDetailsLoading || Boolean(shopDetailsError)} className="inline-flex min-h-12 min-w-[160px] items-center justify-center gap-2 rounded-full bg-[#102925] px-6 py-2.5 text-sm font-bold text-white shadow-md transition hover:bg-[#071210] hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-50 sm:min-w-[184px]">
+                  <button type="submit" disabled={shopDetailsLoading || Boolean(shopDetailsError)} className="superadmin-profile-primary-btn inline-flex min-h-12 min-w-[160px] items-center justify-center gap-2 rounded-full px-6 py-2.5 text-sm font-bold transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50 sm:min-w-[184px]">
                     Save &amp; Next <ArrowRight size={17} />
                   </button>
                 )}
@@ -981,18 +786,18 @@ export default function AddGoldShop({
           </div>
 
           {!registrationMode && (
-            <footer className="flex shrink-0 justify-between gap-3 border-t border-stone-200 bg-[#FAFCFE] px-4 py-4 sm:px-6">
-              <button type="button" disabled={shopDetailsLoading || Boolean(shopDetailsError) || activeTabIndex === 0} onClick={() => { setActiveTab(TABS[activeTabIndex - 1].id); setFormError(""); }} className="inline-flex items-center gap-2 rounded-xl border border-stone-300 px-4 py-2 text-xs font-semibold text-stone-700 disabled:opacity-40">
+            <footer className="superadmin-modal-footer flex shrink-0 justify-between gap-3 px-4 py-4 sm:px-6">
+              <button type="button" disabled={shopDetailsLoading || Boolean(shopDetailsError) || activeTabIndex === 0} onClick={() => { setActiveTab(TABS[activeTabIndex - 1].id); setFormError(""); }} className="superadmin-action-pill inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-xs font-semibold disabled:opacity-40">
                 Previous
               </button>
               {activeTabIndex === TABS.length - 1 ? (
-                <button type="submit" disabled={submitting || shopDetailsLoading || Boolean(shopDetailsError) || (!isEditing && !plans.length)} className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#102925] to-[#1AA728] px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-emerald-900/15 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60">
+                <button type="submit" disabled={submitting || shopDetailsLoading || Boolean(shopDetailsError)} className="superadmin-dashboard-accent-button inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-extrabold transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-60">
                   {submitting && <LoaderCircle className="h-4 w-4 animate-spin" />}
-                  {isEditing ? "Save Changes" : "Save Fleet Agency"}
+                  {isEditing ? "Save Changes" : "Save Branch"}
                   {!submitting && <ArrowRight size={17} />}
                 </button>
               ) : (
-                <button type="submit" disabled={shopDetailsLoading || Boolean(shopDetailsError)} className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#071210] px-5 py-2.5 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-50">
+                <button type="submit" disabled={shopDetailsLoading || Boolean(shopDetailsError)} className="superadmin-profile-primary-btn inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-50">
                   Save &amp; Next <ArrowRight size={17} />
                 </button>
               )}

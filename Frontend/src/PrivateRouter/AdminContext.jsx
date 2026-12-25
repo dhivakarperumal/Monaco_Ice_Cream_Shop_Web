@@ -1,25 +1,6 @@
-import React, { createContext, useState, useCallback, useContext, useEffect, useRef } from "react";
-import api from "../api";
+import React, { createContext, useState, useCallback, useContext } from "react";
 
 export const AdminContext = createContext();
-
-function shouldAutoOpenPrompt(data) {
-    const daysRemaining = data?.subscription?.days_remaining;
-    const expiringWithin4Days =
-        !data?.subscription?.is_lifetime &&
-        daysRemaining !== null &&
-        daysRemaining !== undefined &&
-        daysRemaining >= 0 &&
-        daysRemaining <= 4;
-    const isTrial = Boolean(
-        data?.isTrialPlan ||
-        String(data?.subscription?.plan_type || "").toLowerCase() === "trial",
-    );
-    return Boolean(
-        data?.hasAgency &&
-        (data?.shouldPromptRenewal || data?.requiresRenewal || data?.isExpiringSoon || expiringWithin4Days || isTrial),
-    );
-}
 
 export const AdminProvider = ({ children }) => {
     // Cache states
@@ -33,60 +14,6 @@ export const AdminProvider = ({ children }) => {
 
     // Global loading states (optional, but good for first load)
     const [isInitialDashboardLoaded, setInitialDashboardLoaded] = useState(false);
-
-    // ─── Agency Subscription State ───────────────────────────────
-    const [subscriptionStatus, setSubscriptionStatus] = useState(null);
-    const [subscriptionLoading, setSubscriptionLoading] = useState(true);
-    const [renewalModalOpen, setRenewalModalOpen] = useState(false);
-    const hasSkippedPromptRef = useRef(false);
-
-    const fetchSubscriptionStatus = useCallback(async () => {
-        const res = await api.get("/admin/subscription/status");
-        return res.data || null;
-    }, []);
-
-    const refreshSubscriptionStatus = useCallback(async () => {
-        setSubscriptionLoading(true);
-        try {
-            const data = await fetchSubscriptionStatus();
-            setSubscriptionStatus(data);
-            if (shouldAutoOpenPrompt(data) && !hasSkippedPromptRef.current) {
-                setRenewalModalOpen(true);
-            }
-            return data;
-        } catch (err) {
-            console.error("Subscription status error:", err);
-            return null;
-        } finally {
-            setSubscriptionLoading(false);
-        }
-    }, [fetchSubscriptionStatus]);
-
-    useEffect(() => {
-        let active = true;
-        fetchSubscriptionStatus()
-            .then((data) => {
-                if (!active) return;
-                setSubscriptionStatus(data);
-                if (shouldAutoOpenPrompt(data) && !hasSkippedPromptRef.current) {
-                    setRenewalModalOpen(true);
-                }
-            })
-            .catch((err) => {
-                console.error("Subscription status error:", err);
-            })
-            .finally(() => {
-                if (active) setSubscriptionLoading(false);
-            });
-        return () => {
-            active = false;
-        };
-    }, [fetchSubscriptionStatus]);
-
-    const skipRenewalPrompt = useCallback(() => {
-        hasSkippedPromptRef.current = true;
-        setRenewalModalOpen(false);
-    }, []);
 
     // ─── Dashboard ────────────────────────────────────────────────
     const getDashboardData = useCallback(async (forceRefresh = false) => {
@@ -147,19 +74,6 @@ export const AdminProvider = ({ children }) => {
         }
     }, []);
 
-    const applySubscriptionStatus = useCallback((nextStatus) => {
-        hasSkippedPromptRef.current = false;
-        if (nextStatus) {
-            setSubscriptionStatus(nextStatus);
-            if (!nextStatus.requiresRenewal && !nextStatus.isExpiringSoon) {
-                setRenewalModalOpen(false);
-            }
-        } else {
-            refreshSubscriptionStatus();
-        }
-        invalidateCache("all");
-    }, [invalidateCache, refreshSubscriptionStatus]);
-
     return (
         <AdminContext.Provider value={{
             dashboardData,
@@ -170,13 +84,6 @@ export const AdminProvider = ({ children }) => {
             reviewsCache,
             reportsCache,
             isInitialDashboardLoaded,
-            subscriptionStatus,
-            subscriptionLoading,
-            renewalModalOpen,
-            setRenewalModalOpen,
-            skipRenewalPrompt,
-            refreshSubscriptionStatus,
-            applySubscriptionStatus,
             getDashboardData,
             getOrdersData,
             getProductsData,

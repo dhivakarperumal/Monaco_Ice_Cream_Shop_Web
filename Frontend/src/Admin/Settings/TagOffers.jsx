@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
+import { Link } from "react-router-dom";
 import {
+  ArrowLeft,
   BadgeCheck,
   Check,
   ChevronRight,
@@ -47,6 +49,11 @@ const emptyForm = {
   status: "active",
   show_in_header: false,
 };
+
+const inputClass =
+  "w-full rounded-xl border border-[#3B075B]/15 bg-[#FCF9FF] px-4 py-2.5 text-sm font-medium text-[#26033D] outline-none transition placeholder:text-[#9684A3] hover:border-[#3B075B]/30 focus:border-[#D4A017] focus:bg-white focus:ring-4 focus:ring-[#D4A017]/15";
+const labelClass =
+  "mb-1.5 block text-[11px] font-bold uppercase tracking-[0.14em] text-[#563B65]";
 
 function getStatusLabel(offer) {
   return offer.status === "active" ? "Active" : "Inactive";
@@ -134,7 +141,7 @@ function Offers() {
             status: offer.status || "active",
             show_in_header: Boolean(offer.show_in_header),
           }
-        : { ...emptyForm },
+        : { ...emptyForm }
     );
   };
 
@@ -143,20 +150,22 @@ function Offers() {
     setUpdatingHeaderIds((current) => new Set(current).add(offer.id));
     setOffers((current) =>
       current.map((item) =>
-        item.id === offer.id ? { ...item, show_in_header: showInHeader } : item,
-      ),
+        item.id === offer.id ? { ...item, show_in_header: showInHeader } : item
+      )
     );
     try {
-      await api.patch(`/offers/${offer.id}/header`, { show_in_header: showInHeader });
+      await api.patch(`/offers/${offer.id}/header`, {
+        show_in_header: showInHeader,
+      });
     } catch (error) {
       setOffers((current) =>
         current.map((item) =>
-          item.id === offer.id ? { ...item, show_in_header: previousValue } : item,
-        ),
+          item.id === offer.id ? { ...item, show_in_header: previousValue } : item
+        )
       );
       toast.error(
         error.response?.data?.message ||
-          `Could not update header visibility for "${offer.title}".`,
+          `Could not update header visibility for "${offer.title}".`
       );
     } finally {
       setUpdatingHeaderIds((current) => {
@@ -196,7 +205,8 @@ function Offers() {
   };
 
   const deleteOffer = async (offer) => {
-    if (!window.confirm(`Delete "${offer.title}"? This cannot be undone.`)) return;
+    if (!window.confirm(`Delete "${offer.title}"? This cannot be undone.`))
+      return;
     setDeletingId(offer.id);
     try {
       await api.delete(`/offers/${offer.id}`);
@@ -204,7 +214,9 @@ function Offers() {
       toast.success("Offer deleted.");
     } catch (error) {
       console.error("Could not delete offer:", error);
-      toast.error(error.response?.data?.message || "Could not delete this offer.");
+      toast.error(
+        error.response?.data?.message || "Could not delete this offer."
+      );
     } finally {
       setDeletingId(null);
     }
@@ -212,18 +224,23 @@ function Offers() {
 
   if (offers === null) {
     return (
-      <div className="flex min-h-48 flex-col items-center justify-center rounded-2xl border border-gray-200 bg-white p-12 shadow-sm">
-        <div className="mb-4 h-10 w-10 animate-spin rounded-full border-4 border-emerald-100 border-t-[#004D40]" />
-        <p className="font-bold text-gray-500">Loading offers...</p>
+      <div className="admin-dash-panel flex min-h-56 flex-col items-center justify-center rounded-2xl border p-12">
+        <div className="mb-4 h-11 w-11 animate-spin rounded-full border-4 border-[#3B075B]/15 border-t-[#D4A017]" />
+        <p className="text-xs font-bold uppercase tracking-widest text-[#7A6889]">
+          Loading offers...
+        </p>
       </div>
     );
   }
 
-  const activeCount = offers.filter((offer) => getStatusLabel(offer) === "Active").length;
+  const activeCount = offers.filter(
+    (offer) => getStatusLabel(offer) === "Active"
+  ).length;
   const inactiveCount = offers.length - activeCount;
   const headerOfferCount = offers.filter(
-    (offer) => offer.status === "active" && offer.show_in_header,
+    (offer) => offer.status === "active" && offer.show_in_header
   ).length;
+
   const stats = [
     {
       id: "all",
@@ -231,10 +248,11 @@ function Offers() {
       value: offers.length,
       sub: "All promotions",
       Icon: Tag,
-      gradient: "linear-gradient(135deg, #7A1F5C 0%, #52113C 55%, #340825 100%)",
-      glowColor: "#F472B6",
-      accentColor: "#F9A8D4",
-      borderColor: "rgba(249, 168, 212, 0.28)",
+      gradient:
+        "linear-gradient(135deg, #50066F 0%, #3B075B 55%, #26033D 100%)",
+      glowColor: "#FFD76A",
+      accentColor: "#FFD76A",
+      borderColor: "rgba(255, 215, 106, 0.28)",
     },
     {
       id: "active",
@@ -242,7 +260,8 @@ function Offers() {
       value: activeCount,
       sub: "Currently active",
       Icon: BadgeCheck,
-      gradient: "linear-gradient(135deg, #047857 0%, #065F46 55%, #023B2B 100%)",
+      gradient:
+        "linear-gradient(135deg, #047857 0%, #065F46 55%, #023B2B 100%)",
       glowColor: "#34D399",
       accentColor: "#6EE7B7",
       borderColor: "rgba(110, 231, 183, 0.28)",
@@ -253,7 +272,8 @@ function Offers() {
       value: inactiveCount,
       sub: "Not currently active",
       Icon: CircleAlert,
-      gradient: "linear-gradient(135deg, #B45309 0%, #854D0E 55%, #4A2804 100%)",
+      gradient:
+        "linear-gradient(135deg, #B45309 0%, #854D0E 55%, #4A2804 100%)",
       glowColor: "#FBBF24",
       accentColor: "#FDE68A",
       borderColor: "rgba(253, 230, 138, 0.30)",
@@ -262,9 +282,10 @@ function Offers() {
       id: "header",
       label: "Header offers",
       value: headerOfferCount,
-      sub: "Selected for website",
+      sub: "Shown in site header",
       Icon: ShoppingBag,
-      gradient: "linear-gradient(135deg, #7E22CE 0%, #581C87 55%, #350F54 100%)",
+      gradient:
+        "linear-gradient(135deg, #7E22CE 0%, #581C87 55%, #350F54 100%)",
       glowColor: "#C084FC",
       accentColor: "#D8B4FE",
       borderColor: "rgba(216, 180, 254, 0.28)",
@@ -277,23 +298,27 @@ function Offers() {
     return (
       <article
         key={offer.id}
-        className="flex h-full flex-col rounded-2xl border border-gray-200 bg-white p-5 shadow-sm transition-all hover:shadow-md"
+        className="flex h-full flex-col rounded-2xl border border-[#3B075B]/12 bg-white p-5 shadow-xs transition-all hover:-translate-y-0.5 hover:border-[#D4A017]/50 hover:shadow-md"
       >
         <div className="flex items-start gap-3">
-          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-[#004D40]">
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#26033D] to-[#50066F] text-[#FFD76A] shadow-sm">
             <Icon className="h-5 w-5" />
           </span>
           <div className="min-w-0 flex-1">
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
-                <h3 className="truncate text-sm font-bold text-slate-800">{offer.title}</h3>
-                <p className="mt-1 text-[10px] font-semibold text-slate-400">
+                <h3 className="truncate text-sm font-extrabold text-[#26033D]">
+                  {offer.title}
+                </h3>
+                <p className="mt-0.5 text-[10px] font-semibold text-[#7A6889]">
                   Offer ID #{offer.id}
                 </p>
               </div>
               <span
-                className={`shrink-0 rounded-lg px-2 py-1 text-[10px] font-bold uppercase ${
-                  isActive ? "bg-emerald-50 text-emerald-600" : "bg-amber-50 text-amber-700"
+                className={`shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase ${
+                  isActive
+                    ? "border border-emerald-200 bg-emerald-50 text-emerald-700"
+                    : "border border-amber-200 bg-amber-50 text-amber-800"
                 }`}
               >
                 {getStatusLabel(offer)}
@@ -302,35 +327,37 @@ function Offers() {
           </div>
         </div>
         <div className="mt-4">
-          <span className="inline-flex rounded-lg bg-amber-100 px-3 py-1.5 text-sm font-extrabold text-amber-800">
+          <span className="inline-flex rounded-lg border border-[#D4A017]/35 bg-[#FFD76A]/22 px-3 py-1 text-sm font-black text-[#26033D]">
             {Number(offer.offer_percentage)}% OFF
           </span>
         </div>
-        <label className="mt-3 inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-slate-600">
+        <label className="mt-3 inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-[#563B65]">
           <input
             type="checkbox"
             checked={Boolean(offer.show_in_header)}
             disabled={updatingHeaderIds.has(offer.id)}
-            onChange={(event) => updateHeaderVisibility(offer, event.target.checked)}
+            onChange={(event) =>
+              updateHeaderVisibility(offer, event.target.checked)
+            }
             aria-label={`Show ${offer.title} in website header`}
-            className="h-4 w-4 rounded border-slate-300 accent-[#004D40] disabled:cursor-wait disabled:opacity-50"
+            className="h-4 w-4 rounded accent-[#50066F] disabled:cursor-wait disabled:opacity-50"
           />
           Show in website header
           {updatingHeaderIds.has(offer.id) && (
             <Loader2
-              className="h-3.5 w-3.5 animate-spin text-[#004D40]"
+              className="h-3.5 w-3.5 animate-spin text-[#50066F]"
               aria-label="Saving header visibility"
             />
           )}
         </label>
-        <p className="mt-3 line-clamp-2 min-h-10 text-sm leading-5 text-slate-500">
+        <p className="mt-3 line-clamp-2 min-h-10 text-xs leading-5 text-[#6B5B78]">
           {offer.description || "No description provided."}
         </p>
-        <div className="mt-auto flex justify-end gap-1 border-t border-gray-100 pt-2">
+        <div className="mt-auto flex justify-end gap-1 border-t border-[#3B075B]/[0.07] pt-3">
           <button
             type="button"
             onClick={() => setDialog({ mode: "view", offer })}
-            className="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-[#004D40]"
+            className="cursor-pointer rounded-lg p-2 text-[#6B5B78] transition hover:bg-[#FAF7FC] hover:text-[#3B075B]"
             aria-label={`View offer ${offer.title}`}
           >
             <Eye className="h-4 w-4" />
@@ -338,7 +365,7 @@ function Offers() {
           <button
             type="button"
             onClick={() => openForm(offer)}
-            className="rounded-lg p-2 text-slate-500 transition hover:bg-emerald-50 hover:text-[#004D40]"
+            className="cursor-pointer rounded-lg p-2 text-[#6B5B78] transition hover:bg-[#FFD76A]/20 hover:text-[#26033D]"
             aria-label={`Edit offer ${offer.title}`}
           >
             <Pencil className="h-4 w-4" />
@@ -347,7 +374,7 @@ function Offers() {
             type="button"
             onClick={() => deleteOffer(offer)}
             disabled={deletingId === offer.id}
-            className="rounded-lg p-2 text-slate-500 transition hover:bg-rose-50 hover:text-rose-600 disabled:opacity-50"
+            className="cursor-pointer rounded-lg p-2 text-[#6B5B78] transition hover:bg-rose-50 hover:text-rose-600 disabled:opacity-50"
             aria-label={`Delete offer ${offer.title}`}
           >
             {deletingId === offer.id ? (
@@ -362,110 +389,145 @@ function Offers() {
   };
 
   return (
-    <div className="min-h-screen animate-in slide-in-from-bottom-4 space-y-6 pb-20 font-sans duration-700">
-      <section aria-label="Offer summary" className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div className="mx-auto max-w-[1360px] animate-in fade-in slide-in-from-bottom-4 space-y-6 pb-12 font-sans duration-500">
+      {/* ========== HERO HEADER ========== */}
+      <header className="admin-dash-inventory-card relative isolate overflow-hidden rounded-3xl border px-6 py-6 text-white sm:px-8 sm:py-7">
+        <div className="pointer-events-none absolute -right-12 -top-24 h-64 w-64 rounded-full bg-[#FFD76A]/18 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-14 left-1/4 h-36 w-36 rounded-full bg-[#6A1686]/45 blur-3xl" />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-12 -top-28 h-72 w-72 rounded-full border border-[#FFD76A]/12"
+        />
+
+        <div className="relative flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <Link
+                to="/admin/settings"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#F8E7C2]/25 bg-white/10 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#F8E7C2] backdrop-blur-md transition hover:border-[#FFD76A]/55 hover:bg-white/18 hover:text-[#FFD76A]"
+              >
+                <ArrowLeft size={12} /> Back to Settings
+              </Link>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FFD76A]/35 bg-[#D4A017]/20 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[#FFD76A]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#FFD76A]" />
+                Marketing &amp; Header Bar
+              </span>
+            </div>
+            <h1 className="mt-2.5 text-2xl font-black tracking-tight sm:text-3xl">
+              Tag <span className="admin-dash-gold-text">Offers</span>
+            </h1>
+            <p className="mt-1 max-w-2xl text-xs text-[#F8E7C2]/80 sm:text-sm">
+              Create promotional offers, set discount percentages, and choose
+              which deals scroll inside the website header.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            aria-haspopup="dialog"
+            aria-expanded={dialog?.mode === "create"}
+            onClick={() => openForm()}
+            className="admin-dash-cta-gold inline-flex cursor-pointer items-center gap-2 self-start rounded-xl px-4 py-2.5 text-xs font-extrabold transition hover:-translate-y-0.5 sm:self-auto"
+          >
+            <Plus className="h-4 w-4" />
+            Add Offer
+          </button>
+        </div>
+      </header>
+
+      {/* ========== STATS STRIP ========== */}
+      <section
+        aria-label="Offer summary"
+        className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
+      >
         {stats.map((card) => {
           const { Icon } = card;
+          const active = statusFilter === card.id;
           return (
             <button
               key={card.id}
               type="button"
               onClick={() => setStatusFilter(card.id)}
               aria-label={`Filter offer list by ${card.label}`}
-              aria-pressed={statusFilter === card.id}
+              aria-pressed={active}
               style={{ background: card.gradient, borderColor: card.borderColor }}
-              className="group relative flex min-h-[188px] min-w-0 w-full flex-col justify-between overflow-hidden rounded-[22px] border p-4 text-left text-white shadow-[0_14px_30px_rgba(15,23,42,0.16)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_22px_42px_rgba(15,23,42,0.26)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5C45E] sm:p-5"
+              className={`group relative flex min-h-[158px] w-full cursor-pointer flex-col justify-between overflow-hidden rounded-2xl border p-4 text-left text-white shadow-[0_12px_28px_rgba(38,3,61,0.18)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_20px_38px_rgba(38,3,61,0.26)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFD76A] ${
+                active ? "ring-2 ring-[#FFD76A]/80" : ""
+              }`}
             >
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-white/55 to-transparent"
-              />
-              <div
-                aria-hidden="true"
-                style={{ background: `radial-gradient(circle, ${card.glowColor} 0%, transparent 70%)` }}
-                className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 opacity-35 blur-2xl transition-all duration-500 group-hover:scale-125 group-hover:opacity-55"
+                style={{
+                  background: `radial-gradient(circle, ${card.glowColor} 0%, transparent 70%)`,
+                }}
+                className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 opacity-30 blur-2xl transition-all duration-500 group-hover:scale-125 group-hover:opacity-50"
               />
               <Icon
                 aria-hidden="true"
-                className="pointer-events-none absolute -bottom-3 -right-2 h-[74px] w-[74px] text-white/[0.08] transition-transform duration-500 group-hover:scale-110"
+                className="pointer-events-none absolute -bottom-2 -right-2 h-16 w-16 text-white/[0.08] transition-transform duration-500 group-hover:scale-110"
               />
 
-              <div className="relative z-10 flex min-w-0 w-full items-center justify-between gap-3">
-                <div className="flex min-w-0 items-center gap-3">
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-white/25 bg-white/[0.15] text-lg text-white shadow-inner shadow-white/15 backdrop-blur-md transition-transform duration-300 group-hover:scale-105">
-                    <Icon className="h-5 w-5" />
+              <div className="relative z-10 flex items-center justify-between gap-2">
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-white/[0.14] text-white backdrop-blur-md">
+                    <Icon className="h-[18px] w-[18px]" />
                   </span>
-                  <p className="truncate text-[11px] font-extrabold uppercase tracking-[0.13em] text-white/90">
+                  <p className="truncate text-[11px] font-extrabold uppercase tracking-[0.12em] text-white/90">
                     {card.label}
                   </p>
                 </div>
-                <span
-                  aria-hidden="true"
-                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/20 bg-white/[0.12] text-white/90 backdrop-blur-sm transition-all duration-200 group-hover:translate-x-0.5 group-hover:bg-white/25"
-                >
-                  <ChevronRight className="h-4 w-4" />
-                </span>
+                <ChevronRight className="h-4 w-4 shrink-0 text-white/75 transition group-hover:translate-x-0.5" />
               </div>
 
-              <div className="relative z-10 mt-5 min-w-0 w-full">
-                <p className="truncate text-[32px] font-black leading-none tracking-tight text-white tabular-nums drop-shadow-sm">
+              <div className="relative z-10 mt-4">
+                <p className="text-3xl font-black leading-none tracking-tight text-white tabular-nums">
                   {card.value}
                 </p>
-                <div className="mt-3 inline-flex max-w-full items-center gap-1.5 rounded-full border border-white/15 bg-black/25 px-2.5 py-1 text-[10px] font-bold text-white/95 backdrop-blur-sm">
+                <div className="mt-2.5 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/25 px-2.5 py-0.5 text-[10px] font-bold text-white/95">
                   <span
                     style={{ backgroundColor: card.accentColor }}
-                    className="h-1.5 w-1.5 shrink-0 rounded-full"
+                    className="h-1.5 w-1.5 rounded-full"
                   />
-                  <span className="truncate">{card.sub}</span>
+                  <span>{card.sub}</span>
                 </div>
-              </div>
-
-              <div className="relative z-10 mt-4 flex w-full items-center justify-between border-t border-white/15 pt-2.5 text-[10px] font-medium text-white/75">
-                <span className="flex items-center gap-1.5">
-                  <Icon size={10} />
-                  Offer summary
-                </span>
-                <span
-                  style={{ color: card.accentColor }}
-                  className="font-bold opacity-85 transition-opacity group-hover:opacity-100"
-                >
-                  View →
-                </span>
               </div>
             </button>
           );
         })}
       </section>
 
+      {/* ========== SEARCH & FILTER BAR ========== */}
       <section
         aria-label="Search and filter offers"
-        className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm"
+        className="admin-dash-panel flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-4"
       >
-        <label className="group relative block w-full max-w-md flex-1">
-          <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400 transition-colors group-focus-within:text-[#004D40]" />
+        <label className="relative block w-full max-w-md flex-1">
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#7A6889]" />
           <input
             type="search"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Search by title or offer ID..."
             aria-label="Search offers"
-            className="w-full rounded-xl border border-gray-100 bg-gray-50 py-2.5 pl-11 pr-4 text-sm font-medium text-gray-700 outline-none transition-all placeholder:text-gray-400 focus:border-[#004D40] focus:bg-white focus:ring-2 focus:ring-emerald-100"
+            className="w-full rounded-xl border border-[#3B075B]/15 bg-[#FCF9FF] py-2.5 pl-10 pr-4 text-sm font-medium text-[#26033D] outline-none transition placeholder:text-[#9684A3] focus:border-[#D4A017] focus:bg-white focus:ring-4 focus:ring-[#D4A017]/15"
           />
         </label>
-        <div className="flex flex-wrap items-center gap-3">
+
+        <div className="flex flex-wrap items-center gap-2.5">
           <select
             value={statusFilter}
             onChange={(event) => setStatusFilter(event.target.value)}
             aria-label="Filter offers by status"
-            className="cursor-pointer rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-bold text-gray-600 outline-none focus:border-[#004D40]"
+            className="cursor-pointer rounded-xl border border-[#3B075B]/15 bg-[#FCF9FF] px-4 py-2.5 text-sm font-bold text-[#3B075B] outline-none focus:border-[#D4A017]"
           >
             <option value="all">All statuses</option>
             <option value="active">Active</option>
             <option value="inactive">Inactive</option>
             <option value="header">Shown in website header</option>
           </select>
+
           <div
-            className="flex items-center gap-1 rounded-xl border border-gray-200 bg-white p-1 shadow-sm"
+            className="flex items-center gap-1 rounded-xl border border-[#3B075B]/15 bg-[#FAF7FC] p-1"
             role="group"
             aria-label="Offer view"
           >
@@ -474,10 +536,10 @@ function Offers() {
               onClick={() => setViewMode("table")}
               aria-label="Table view"
               aria-pressed={viewMode === "table"}
-              className={`rounded-lg p-2 transition-all ${
+              className={`cursor-pointer rounded-lg p-2 transition ${
                 viewMode === "table"
-                  ? "bg-[#004D40] text-white"
-                  : "text-gray-400 hover:text-slate-600"
+                  ? "bg-gradient-to-r from-[#26033D] to-[#50066F] text-[#FFD76A] shadow-sm"
+                  : "text-[#6B5B78] hover:text-[#26033D]"
               }`}
             >
               <List className="h-4 w-4" />
@@ -487,51 +549,41 @@ function Offers() {
               onClick={() => setViewMode("cards")}
               aria-label="Card view"
               aria-pressed={viewMode === "cards"}
-              className={`rounded-lg p-2 transition-all ${
+              className={`cursor-pointer rounded-lg p-2 transition ${
                 viewMode === "cards"
-                  ? "bg-[#004D40] text-white"
-                  : "text-gray-400 hover:text-slate-600"
+                  ? "bg-gradient-to-r from-[#26033D] to-[#50066F] text-[#FFD76A] shadow-sm"
+                  : "text-[#6B5B78] hover:text-[#26033D]"
               }`}
             >
               <LayoutGrid className="h-4 w-4" />
             </button>
           </div>
-          <button
-            type="button"
-            aria-haspopup="dialog"
-            aria-expanded={dialog?.mode === "create"}
-            onClick={(event) => {
-              event.preventDefault();
-              openForm();
-            }}
-            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#004D40] to-[#002F28] px-5 py-3 text-sm font-bold text-white shadow-md shadow-emerald-900/15 transition-all hover:from-[#0F766E] hover:to-[#004D40] active:scale-95"
-          >
-            <Plus className="h-4 w-4" />
-            Add offer
-          </button>
         </div>
       </section>
 
-      <section className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
+      {/* ========== OFFERS LIST ========== */}
+      <section className="admin-dash-panel overflow-hidden rounded-2xl border">
         {filteredOffers.length === 0 ? (
           <div className="flex flex-col items-center px-6 py-16 text-center">
-            <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-[#004D40]">
+            <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#3B075B]/[0.07] text-[#3B075B]">
               <Tag className="h-6 w-6" />
             </span>
-            <h3 className="mt-4 font-bold text-slate-900">
-              {offers.length ? "No matching offers" : "Your next big offer starts here"}
+            <h3 className="mt-4 font-extrabold text-[#26033D]">
+              {offers.length
+                ? "No matching offers"
+                : "Your next big offer starts here"}
             </h3>
-            <p className="mt-1 max-w-sm text-sm text-slate-500">
+            <p className="mt-1 max-w-sm text-sm text-[#6B5B78]">
               {offers.length
                 ? "Try changing the search or status filter."
-                : "Create a promotion to start highlighting your best deals."}
+                : "Create a promotion to start highlighting your best ice cream deals."}
             </p>
             {!offers.length && (
               <button
                 type="button"
                 aria-haspopup="dialog"
                 onClick={() => openForm()}
-                className="mt-5 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#004D40] to-[#002F28] px-4 py-2.5 text-sm font-bold text-white"
+                className="admin-dash-cta-gold mt-5 inline-flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-extrabold"
               >
                 <Plus className="h-4 w-4" />
                 Create first offer
@@ -540,52 +592,60 @@ function Offers() {
           </div>
         ) : viewMode === "table" ? (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[860px] text-left">
-              <thead className="bg-gradient-to-r from-[#002F28] via-[#004D40] to-[#0F766E] text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#F5C45E]">
-                <tr className="border-b border-white/15">
-                  {["S No.", "Offer", "Discount", "Status", "Show in Header", "Actions"].map(
-                    (heading) => (
-                      <th key={heading} className="border-b border-white/15 px-5 py-4">
-                        {heading}
-                      </th>
-                    ),
-                  )}
+            <table className="w-full min-w-[820px] border-collapse text-left">
+              <thead>
+                <tr className="admin-dash-table-head text-[11px] font-bold uppercase tracking-[0.12em]">
+                  {[
+                    "S No.",
+                    "Offer",
+                    "Discount",
+                    "Status",
+                    "Show in Header",
+                    "Actions",
+                  ].map((heading) => (
+                    <th key={heading} className="px-5 py-4">
+                      {heading}
+                    </th>
+                  ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-50">
+              <tbody className="divide-y divide-[#3B075B]/[0.07]">
                 {filteredOffers.map((offer, index) => {
                   const Icon = OFFER_ICONS[offer.icon] || Tag;
                   return (
-                    <tr key={offer.id} className="transition-colors hover:bg-gray-50/50">
-                      <td className="px-5 py-4 text-sm font-semibold text-slate-500">
+                    <tr
+                      key={offer.id}
+                      className="bg-white transition-colors even:bg-[#3B075B]/[0.02] hover:bg-[#FFD76A]/[0.12]"
+                    >
+                      <td className="px-5 py-4 text-sm font-semibold text-[#7A6889] tabular-nums">
                         {index + 1}
                       </td>
                       <td className="px-5 py-4">
                         <div className="flex items-center gap-3">
-                          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-[#004D40]">
-                            <Icon className="h-5 w-5" />
+                          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#26033D] to-[#50066F] text-[#FFD76A]">
+                            <Icon className="h-[18px] w-[18px]" />
                           </span>
                           <div className="min-w-0">
-                            <p className="max-w-xs truncate text-sm font-bold text-slate-900">
+                            <p className="max-w-xs truncate text-sm font-extrabold text-[#26033D]">
                               {offer.title}
                             </p>
-                            <p className="mt-1 max-w-xs truncate text-xs text-slate-400">
+                            <p className="mt-0.5 max-w-xs truncate text-xs text-[#6B5B78]">
                               {offer.description}
                             </p>
                           </div>
                         </div>
                       </td>
                       <td className="px-5 py-4">
-                        <span className="inline-flex rounded-lg bg-amber-100 px-3 py-1.5 text-sm font-extrabold text-amber-800">
+                        <span className="inline-flex rounded-lg border border-[#D4A017]/35 bg-[#FFD76A]/22 px-3 py-1 text-xs font-black text-[#26033D] tabular-nums">
                           {Number(offer.offer_percentage)}% OFF
                         </span>
                       </td>
                       <td className="px-5 py-4">
                         <span
-                          className={`inline-flex rounded-full px-2.5 py-1 text-xs font-bold ${
+                          className={`inline-flex rounded-full px-2.5 py-1 text-[11px] font-bold ${
                             offer.status === "active"
-                              ? "bg-emerald-50 text-emerald-700"
-                              : "bg-slate-100 text-slate-600"
+                              ? "border border-emerald-200 bg-emerald-50 text-emerald-700"
+                              : "border border-[#3B075B]/15 bg-[#3B075B]/[0.06] text-[#563B65]"
                           }`}
                         >
                           {getStatusLabel(offer)}
@@ -608,11 +668,11 @@ function Offers() {
                               updateHeaderVisibility(offer, event.target.checked)
                             }
                             aria-label={`Show ${offer.title} in website header`}
-                            className="h-4 w-4 cursor-pointer rounded border-slate-300 accent-[#004D40] disabled:cursor-wait disabled:opacity-50"
+                            className="h-4 w-4 cursor-pointer rounded accent-[#50066F] disabled:cursor-wait disabled:opacity-50"
                           />
                           {updatingHeaderIds.has(offer.id) && (
                             <Loader2
-                              className="ml-1 h-3.5 w-3.5 animate-spin text-[#004D40]"
+                              className="ml-1.5 h-3.5 w-3.5 animate-spin text-[#50066F]"
                               aria-label="Saving header visibility"
                             />
                           )}
@@ -624,7 +684,7 @@ function Offers() {
                             type="button"
                             onClick={() => setDialog({ mode: "view", offer })}
                             title="View offer"
-                            className="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-[#004D40]"
+                            className="cursor-pointer rounded-lg p-2 text-[#6B5B78] transition hover:bg-[#FAF7FC] hover:text-[#3B075B]"
                           >
                             <Eye className="h-4 w-4" />
                           </button>
@@ -632,7 +692,7 @@ function Offers() {
                             type="button"
                             onClick={() => openForm(offer)}
                             title="Edit offer"
-                            className="rounded-lg p-2 text-slate-500 transition hover:bg-emerald-50 hover:text-[#004D40]"
+                            className="cursor-pointer rounded-lg p-2 text-[#6B5B78] transition hover:bg-[#FFD76A]/22 hover:text-[#26033D]"
                           >
                             <Pencil className="h-4 w-4" />
                           </button>
@@ -641,7 +701,7 @@ function Offers() {
                             onClick={() => deleteOffer(offer)}
                             disabled={deletingId === offer.id}
                             title="Delete offer"
-                            className="rounded-lg p-2 text-slate-500 transition hover:bg-rose-50 hover:text-rose-600 disabled:opacity-50"
+                            className="cursor-pointer rounded-lg p-2 text-[#6B5B78] transition hover:bg-rose-50 hover:text-rose-600 disabled:opacity-50"
                           >
                             {deletingId === offer.id ? (
                               <Loader2 className="h-4 w-4 animate-spin" />
@@ -658,32 +718,34 @@ function Offers() {
             </table>
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-4 p-4 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 p-5 sm:grid-cols-2 xl:grid-cols-3">
             {filteredOffers.map(renderOfferCard)}
           </div>
         )}
       </section>
 
+      {/* ========== MODAL ========== */}
       {dialog &&
         createPortal(
           <div
-            className="fixed inset-0 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-md"
+            className="fixed inset-0 flex items-center justify-center bg-[#180226]/70 p-4 backdrop-blur-sm"
             style={{ zIndex: 9999 }}
             onMouseDown={(event) => {
-              if (event.target === event.currentTarget && !saving) setDialog(null);
+              if (event.target === event.currentTarget && !saving)
+                setDialog(null);
             }}
           >
             <section
-              className="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-[24px] bg-white shadow-2xl animate-in zoom-in-95 duration-200"
+              className="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-[#D4A017]/25 bg-white shadow-[0_30px_90px_rgba(24,2,38,0.45)] animate-in zoom-in-95 duration-200"
               role="dialog"
               aria-modal="true"
               aria-labelledby="offer-dialog-title"
             >
-              <header className="flex shrink-0 items-center justify-between border-b border-gray-100 bg-white p-5 text-slate-800 sm:p-6">
+              <header className="flex shrink-0 items-center justify-between bg-gradient-to-r from-[#26033D] via-[#3B075B] to-[#50066F] px-6 py-4 text-white">
                 <div>
                   <h2
                     id="offer-dialog-title"
-                    className="text-xl font-black uppercase tracking-tight sm:text-2xl"
+                    className="text-lg font-black tracking-tight sm:text-xl"
                   >
                     {dialog.mode === "view"
                       ? dialog.offer.title
@@ -691,17 +753,17 @@ function Offers() {
                         ? "Edit Offer"
                         : "Create New Offer"}
                   </h2>
-                  <p className="mt-1 text-[10px] font-bold uppercase tracking-widest text-slate-500">
+                  <p className="mt-0.5 text-[11px] text-[#F8E7C2]/75">
                     {dialog.mode === "view"
-                      ? "Offer details and visibility"
-                      : "Manage offer details and visibility"}
+                      ? "Offer details and header visibility"
+                      : "Manage offer details, icon, and header visibility"}
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setDialog(null)}
                   disabled={saving}
-                  className="rounded-xl p-2.5 text-gray-400 transition hover:bg-gray-100 hover:text-slate-700 disabled:opacity-50"
+                  className="cursor-pointer rounded-xl border border-white/15 bg-white/10 p-2 text-[#F8E7C2] transition hover:bg-white/20 disabled:opacity-50"
                   aria-label="Close dialog"
                 >
                   <X className="h-5 w-5" />
@@ -709,54 +771,58 @@ function Offers() {
               </header>
 
               {dialog.mode === "view" ? (
-                <div className="min-h-0 flex-1 space-y-5 overflow-y-auto p-5 sm:p-6">
-                  <div className="flex items-center gap-4 rounded-2xl bg-gradient-to-r from-emerald-50 to-amber-50 p-5">
+                <div className="min-h-0 flex-1 space-y-5 overflow-y-auto p-6">
+                  <div className="flex items-center gap-4 rounded-2xl border border-[#D4A017]/30 bg-gradient-to-r from-[#3B075B]/[0.06] to-[#FFD76A]/20 p-5">
                     {(() => {
                       const Icon = OFFER_ICONS[dialog.offer.icon] || Tag;
                       return (
-                        <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-[#004D40] shadow-sm">
+                        <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[#26033D] to-[#50066F] text-[#FFD76A] shadow-sm">
                           <Icon className="h-6 w-6" />
                         </span>
                       );
                     })()}
                     <div>
-                      <p className="text-2xl font-black text-[#002F28]">
+                      <p className="text-2xl font-black text-[#26033D]">
                         {Number(dialog.offer.offer_percentage)}% OFF
                       </p>
-                      <p className="mt-1 text-sm text-slate-500">Offer ID #{dialog.offer.id}</p>
+                      <p className="mt-0.5 text-xs font-semibold text-[#6B5B78]">
+                        Offer ID #{dialog.offer.id}
+                      </p>
                     </div>
                   </div>
                   <div className="grid gap-4 sm:grid-cols-2">
-                    <div className="rounded-xl border border-slate-100 p-4">
-                      <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                    <div className="rounded-xl border border-[#3B075B]/10 bg-[#FAF7FC] p-4">
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-[#7A6889]">
                         Status
                       </p>
-                      <p className="mt-2 font-bold text-slate-800">
+                      <p className="mt-1.5 font-extrabold text-[#26033D]">
                         {getStatusLabel(dialog.offer)}
                       </p>
                     </div>
-                    <div className="rounded-xl border border-slate-100 p-4">
-                      <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                    <div className="rounded-xl border border-[#3B075B]/10 bg-[#FAF7FC] p-4">
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-[#7A6889]">
                         Website header
                       </p>
-                      <p className="mt-2 font-bold text-slate-800">
-                        {dialog.offer.show_in_header ? "Shown when active" : "Hidden"}
+                      <p className="mt-1.5 font-extrabold text-[#26033D]">
+                        {dialog.offer.show_in_header
+                          ? "Shown when active"
+                          : "Hidden"}
                       </p>
                     </div>
                   </div>
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-[#7A6889]">
                       Description
                     </p>
-                    <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-slate-700">
+                    <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-[#3B075B]">
                       {dialog.offer.description || "No description provided."}
                     </p>
                   </div>
-                  <div className="flex justify-end">
+                  <div className="flex justify-end border-t border-[#3B075B]/[0.08] pt-4">
                     <button
                       type="button"
                       onClick={() => openForm(dialog.offer)}
-                      className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#004D40] to-[#002F28] px-4 py-2.5 text-sm font-bold text-white"
+                      className="admin-dash-cta-gold inline-flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-extrabold"
                     >
                       <Pencil className="h-4 w-4" />
                       Edit offer
@@ -764,21 +830,25 @@ function Offers() {
                   </div>
                 </div>
               ) : (
-                <form onSubmit={saveOffer} className="flex min-h-0 flex-1 flex-col overflow-hidden">
-                  <div className="min-h-0 flex-1 space-y-5 overflow-y-auto p-5 sm:p-6">
+                <form
+                  onSubmit={saveOffer}
+                  className="flex min-h-0 flex-1 flex-col overflow-hidden"
+                >
+                  <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-6">
                     <label className="block">
-                      <span className="mb-1.5 block text-sm font-semibold text-slate-700">
-                        Offer ID
-                      </span>
+                      <span className={labelClass}>Offer ID</span>
                       <input
                         readOnly
                         value={
-                          dialog.mode === "edit" ? dialog.offer.id : "Generated automatically"
+                          dialog.mode === "edit"
+                            ? dialog.offer.id
+                            : "Generated automatically"
                         }
-                        className="w-full cursor-not-allowed rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm font-medium text-gray-500 outline-none"
+                        className="w-full cursor-not-allowed rounded-xl border border-[#3B075B]/10 bg-[#3B075B]/[0.04] px-4 py-2.5 text-sm font-semibold text-[#6B5B78] outline-none"
                       />
                     </label>
-                    <label className="inline-flex cursor-pointer items-center gap-2.5 rounded-xl border border-emerald-100 bg-emerald-50/60 px-4 py-3 text-sm font-semibold text-slate-700">
+
+                    <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-[#D4A017]/30 bg-[#FFD76A]/15 px-4 py-3 text-xs font-bold text-[#26033D]">
                       <input
                         type="checkbox"
                         checked={Boolean(form.show_in_header)}
@@ -788,28 +858,31 @@ function Offers() {
                             show_in_header: event.target.checked,
                           }))
                         }
-                        className="h-4 w-4 rounded border-slate-300 accent-[#004D40] focus:ring-2 focus:ring-emerald-500"
+                        className="h-4 w-4 rounded accent-[#50066F]"
                       />
                       Show on Website Header
                     </label>
+
                     <div className="grid gap-4 sm:grid-cols-2">
                       <label className="sm:col-span-2">
-                        <span className="mb-1.5 block text-sm font-semibold text-slate-700">
-                          Offer title *
-                        </span>
+                        <span className={labelClass}>Offer title *</span>
                         <input
                           required
                           maxLength={160}
                           value={form.title}
                           onChange={(event) =>
-                            setForm((current) => ({ ...current, title: event.target.value }))
+                            setForm((current) => ({
+                              ...current,
+                              title: event.target.value,
+                            }))
                           }
-                          placeholder="e.g. Weekend Airport Ride Deal"
-                          className="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm outline-none transition focus:border-[#004D40] focus:ring-2 focus:ring-emerald-500/20"
+                          placeholder="e.g. Weekend Gelato Special"
+                          className={inputClass}
                         />
                       </label>
+
                       <label>
-                        <span className="mb-1.5 block text-sm font-semibold text-slate-700">
+                        <span className={labelClass}>
                           Discount percentage *
                         </span>
                         <div className="relative">
@@ -827,23 +900,25 @@ function Offers() {
                               }))
                             }
                             placeholder="10"
-                            className="w-full rounded-xl border border-gray-200 px-4 py-2.5 pr-10 text-sm outline-none transition focus:border-[#004D40] focus:ring-2 focus:ring-emerald-500/20"
+                            className={`${inputClass} pr-10`}
                           />
-                          <span className="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400">
+                          <span className="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-bold text-[#6A1686]">
                             %
                           </span>
                         </div>
                       </label>
+
                       <label>
-                        <span className="mb-1.5 block text-sm font-semibold text-slate-700">
-                          Offer icon
-                        </span>
+                        <span className={labelClass}>Offer icon</span>
                         <select
                           value={form.icon}
                           onChange={(event) =>
-                            setForm((current) => ({ ...current, icon: event.target.value }))
+                            setForm((current) => ({
+                              ...current,
+                              icon: event.target.value,
+                            }))
                           }
-                          className="w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm outline-none transition focus:border-[#004D40] focus:ring-2 focus:ring-emerald-500/20"
+                          className={inputClass}
                         >
                           {Object.keys(OFFER_ICONS).map((icon) => (
                             <option key={icon} value={icon}>
@@ -851,21 +926,20 @@ function Offers() {
                             </option>
                           ))}
                         </select>
-                        <span className="mt-2 inline-flex items-center gap-2 text-xs text-slate-500">
+                        <span className="mt-2 inline-flex items-center gap-2 text-xs font-semibold text-[#563B65]">
                           {(() => {
                             const Icon = OFFER_ICONS[form.icon] || Tag;
-                            return <Icon className="h-4 w-4 text-[#004D40]" />;
+                            return <Icon className="h-4 w-4 text-[#A66B00]" />;
                           })()}
-                          Preview
+                          Icon preview
                         </span>
                       </label>
+
                       <label className="sm:col-span-2">
-                        <span className="mb-1.5 block text-sm font-semibold text-slate-700">
-                          Description
-                        </span>
+                        <span className={labelClass}>Description</span>
                         <textarea
                           maxLength={5000}
-                          rows={4}
+                          rows={3}
                           value={form.description}
                           onChange={(event) =>
                             setForm((current) => ({
@@ -874,22 +948,24 @@ function Offers() {
                             }))
                           }
                           placeholder="Explain what makes this offer special..."
-                          className="w-full resize-y rounded-xl border border-gray-200 px-4 py-2.5 text-sm leading-6 outline-none transition focus:border-[#004D40] focus:ring-2 focus:ring-emerald-500/20"
+                          className={`${inputClass} resize-y leading-6`}
                         />
-                        <span className="mt-1 block text-right text-xs text-slate-400">
-                          {form.description.length}/5000
+                        <span className="mt-1 block text-right text-[10px] font-semibold text-[#7A6889]">
+                          {form.description.length} / 5000
                         </span>
                       </label>
+
                       <label className="sm:col-span-2">
-                        <span className="mb-1.5 block text-sm font-semibold text-slate-700">
-                          Offer status
-                        </span>
+                        <span className={labelClass}>Offer status</span>
                         <select
                           value={form.status}
                           onChange={(event) =>
-                            setForm((current) => ({ ...current, status: event.target.value }))
+                            setForm((current) => ({
+                              ...current,
+                              status: event.target.value,
+                            }))
                           }
-                          className="w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm outline-none transition focus:border-[#004D40] focus:ring-2 focus:ring-emerald-500/20"
+                          className={inputClass}
                         >
                           <option value="active">Active</option>
                           <option value="inactive">Inactive</option>
@@ -897,23 +973,24 @@ function Offers() {
                       </label>
                     </div>
                   </div>
-                  <div className="flex shrink-0 flex-col-reverse gap-2 border-t border-gray-100 bg-gray-50/80 p-4 sm:flex-row sm:items-center sm:justify-end">
+
+                  <div className="flex shrink-0 flex-col-reverse gap-2 border-t border-[#3B075B]/[0.08] bg-[#FAF7FC] p-4 sm:flex-row sm:items-center sm:justify-end">
                     {dialog.mode === "edit" && (
-                      <div className="mr-auto self-center text-xs font-semibold text-slate-400">
+                      <div className="mr-auto self-center text-xs font-bold text-[#7A6889]">
                         Offer ID #{dialog.offer.id}
                       </div>
                     )}
                     <button
                       type="button"
                       onClick={() => setDialog(null)}
-                      className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50"
+                      className="cursor-pointer rounded-xl border border-[#3B075B]/20 bg-white px-4 py-2.5 text-xs font-bold text-[#563B65] transition hover:bg-[#FAF7FC]"
                     >
                       Cancel
                     </button>
                     <button
                       type="submit"
                       disabled={saving}
-                      className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#004D40] to-[#002F28] px-5 py-2.5 text-sm font-bold text-white transition hover:from-[#0F766E] hover:to-[#004D40] disabled:cursor-not-allowed disabled:opacity-60"
+                      className="admin-dash-cta-gold inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-xs font-extrabold transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60"
                     >
                       {saving ? (
                         <Loader2 className="h-4 w-4 animate-spin" />
@@ -931,7 +1008,7 @@ function Offers() {
               )}
             </section>
           </div>,
-          document.body,
+          document.body
         )}
     </div>
   );

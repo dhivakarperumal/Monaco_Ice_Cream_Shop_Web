@@ -325,7 +325,7 @@ const ChatBot = ({ isOpen, onClose }) => {
     if (!query || query.trim().length < 2) return;
     setLoading(true);
     try {
-      const { data } = await api.get("/products");
+      const { data } = await api.get("/products/store");
       const all = Array.isArray(data) ? data : data?.data || [];
       const q = query.toLowerCase();
       const results = all.filter(

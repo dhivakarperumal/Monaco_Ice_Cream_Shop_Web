@@ -1,43 +1,36 @@
-import CustomSelect from "../../Components/CustomSelect.jsx";
 import { useEffect, useState } from "react";
 import {
   ArrowLeft,
   Building2,
-  CarFront,
   Clock3,
-  CreditCard,
   Download,
   FileText,
   History,
   LoaderCircle,
   MapPin,
   ShieldCheck,
-  Wallet,
-  X
+  Store,
 } from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import api from "../../api.js";
-import { formatCurrency } from "../../utils/currency.js";
 
 const TABS = [
-  { id: "overview", label: "Agency overview", icon: CarFront },
-  { id: "subscription", label: "Subscriptions", icon: CreditCard },
-  { id: "payments", label: "Payments", icon: Wallet },
+  { id: "overview", label: "Branch overview", icon: Store },
   { id: "documents", label: "Documents", icon: FileText },
   { id: "activity", label: "Activity history", icon: History }
 ];
 
 const STATUS_STYLES = {
-  active: "bg-emerald-50 text-emerald-800 ring-emerald-200",
-  approved: "bg-emerald-50 text-emerald-800 ring-emerald-200",
-  paid: "bg-emerald-50 text-emerald-800 ring-emerald-200",
-  pending: "bg-amber-50 text-amber-800 ring-amber-200",
-  inactive: "bg-stone-100 text-stone-700 ring-stone-200",
-  unpaid: "bg-rose-50 text-rose-800 ring-rose-200",
-  rejected: "bg-rose-50 text-rose-800 ring-rose-200",
-  suspended: "bg-rose-50 text-rose-800 ring-rose-200",
-  expired: "bg-orange-50 text-orange-800 ring-orange-200"
+  active: "superadmin-badge-success",
+  approved: "superadmin-badge-success",
+  paid: "superadmin-badge-success",
+  pending: "superadmin-badge-warning",
+  inactive: "superadmin-badge-muted",
+  unpaid: "superadmin-badge-danger",
+  rejected: "superadmin-badge-danger",
+  suspended: "superadmin-badge-danger",
+  expired: "superadmin-badge-orange"
 };
 
 function formatDate(value) {
@@ -50,8 +43,6 @@ function formatDate(value) {
     : date.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
 }
 
-const formatAmount = formatCurrency;
-
 function StatusBadge({ value }) {
   const status = String(value || "pending").toLowerCase();
   return (
@@ -63,22 +54,22 @@ function StatusBadge({ value }) {
 
 function InfoCard({ label, value, wide = false }) {
   return (
-    <div className={`group rounded-2xl border border-stone-200/80 bg-white p-4 transition hover:border-emerald-200 hover:shadow-sm ${wide ? "sm:col-span-2" : ""}`}>
-      <dt className="text-[11px] font-bold uppercase tracking-[0.12em] text-stone-400">{label}</dt>
-      <dd className="mt-2 break-words whitespace-pre-wrap text-sm font-semibold leading-6 text-stone-800">{value || "—"}</dd>
+    <div className={`superadmin-shop-info-card group rounded-2xl border p-4 transition hover:shadow-sm ${wide ? "sm:col-span-2" : ""}`}>
+      <dt className="superadmin-text-subtle text-[11px] font-bold uppercase tracking-[0.12em]">{label}</dt>
+      <dd className="superadmin-heading mt-2 break-words whitespace-pre-wrap text-sm font-semibold leading-6">{value || "—"}</dd>
     </div>
   );
 }
 
-function SectionHeading({ icon: Icon, title, description }) {
+function SectionHeading({ icon: Icon, title, description, tone = "superadmin-metric-forest" }) {
   return (
-    <div className="flex items-start gap-3 border-b border-stone-100 pb-5">
-      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-50 text-[#1AA728] ring-1 ring-emerald-100">
+    <div className="superadmin-divider flex items-start gap-3.5 border-b pb-5">
+      <span className={`${tone} flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl`}>
         <Icon size={20} />
       </span>
       <div>
-        <h2 className="text-lg font-bold tracking-tight text-stone-900 sm:text-xl">{title}</h2>
-        <p className="mt-1 text-sm leading-6 text-stone-500">{description}</p>
+        <h2 className="superadmin-heading text-lg font-extrabold tracking-tight sm:text-xl">{title}</h2>
+        <p className="superadmin-text-muted mt-1 text-sm leading-6">{description}</p>
       </div>
     </div>
   );
@@ -86,9 +77,9 @@ function SectionHeading({ icon: Icon, title, description }) {
 
 function EmptyState({ children }) {
   return (
-    <div className="flex min-h-40 flex-col items-center justify-center rounded-2xl border border-dashed border-stone-300 bg-stone-50/70 px-5 py-8 text-center">
-      <span className="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-white text-stone-400 shadow-sm"><FileText size={18} /></span>
-      <p className="max-w-sm text-sm leading-6 text-stone-500">{children}</p>
+    <div className="superadmin-settings-module-card flex min-h-40 flex-col items-center justify-center rounded-2xl border border-dashed px-5 py-8 text-center">
+      <span className="superadmin-empty-icon mb-3 flex h-10 w-10 items-center justify-center rounded-full shadow-sm"><FileText size={18} /></span>
+      <p className="superadmin-text-muted max-w-sm text-sm leading-6">{children}</p>
     </div>
   );
 }
@@ -99,25 +90,22 @@ export default function GoldShopDetails() {
   const [details, setDetails] = useState({ shopId: null, shop: null, loading: true, error: "" });
   const [activeTab, setActiveTab] = useState("overview");
   const [retryCount, setRetryCount] = useState(0);
-  const [paymentToConfirm, setPaymentToConfirm] = useState(null);
-  const [paymentSubmitting, setPaymentSubmitting] = useState(false);
-  const [paymentForm, setPaymentForm] = useState({ transactionId: "", paymentMethod: "upi" });
 
   useEffect(() => {
     const controller = new AbortController();
     api.get(`/super-admin/gold-shops/${id}`, { signal: controller.signal })
       .then(({ data }) => {
-        if (!data?.shop) throw new TypeError("Fleet agency details response is invalid");
+        if (!data?.shop) throw new TypeError("Branch details response is invalid");
         setDetails({ shopId: id, shop: data.shop, loading: false, error: "" });
       })
       .catch((error) => {
         if (controller.signal.aborted) return;
-        console.error("Failed to load fleet agency details:", error);
+        console.error("Failed to load ice cream shop branch details:", error);
         setDetails({
           shopId: id,
           shop: null,
           loading: false,
-          error: error.response?.data?.message || "Could not load this fleet agency."
+          error: error.response?.data?.message || "Could not load this ice cream shop branch."
         });
       });
     return () => controller.abort();
@@ -144,107 +132,78 @@ export default function GoldShopDetails() {
     }
   };
 
-  const openPaymentConfirmation = (payment) => {
-    setPaymentForm({ transactionId: "", paymentMethod: "upi" });
-    setPaymentToConfirm(payment);
-  };
-
-  const confirmPayment = async (event) => {
-    event.preventDefault();
-    if (!paymentToConfirm || paymentSubmitting) return;
-    setPaymentSubmitting(true);
-    try {
-      const { data } = await api.post(
-        `/super-admin/gold-shops/${id}/payments/${paymentToConfirm.id}/confirm`,
-        paymentForm
-      );
-      if (!data?.shop) throw new TypeError("Payment confirmation response is invalid");
-      setDetails((current) => ({ ...current, shop: data.shop }));
-      setPaymentToConfirm(null);
-      toast.success(data.message || "Subscription payment confirmed.");
-    } catch (error) {
-      console.error("Failed to confirm subscription payment:", error);
-      toast.error(error.response?.data?.message || "Could not confirm this subscription payment.");
-    } finally {
-      setPaymentSubmitting(false);
-    }
-  };
-
   const approvalStatus = shop?.approval_status || (shop?.approved_at ? "approved" : "pending");
-  const currentPayment = shop?.payments?.find(
-    (payment) => Number(payment.subscription_id) === Number(shop.current_subscription_id)
-  );
 
   return (
     <main className="mx-auto w-full max-w-[1480px] space-y-5 pb-8">
       {loading ? (
-        <div role="status" className="flex min-h-80 items-center justify-center rounded-3xl border border-stone-200 bg-white text-sm font-medium text-stone-500 shadow-sm">
-          <LoaderCircle className="mr-2 h-5 w-5 animate-spin text-[#1AA728]" /> Loading agency details…
+        <div role="status" className="superadmin-profile-surface flex min-h-80 items-center justify-center rounded-3xl border text-sm font-semibold superadmin-text-muted">
+          <LoaderCircle className="mr-2 h-5 w-5 animate-spin" /> Loading branch details…
         </div>
       ) : loadError ? (
-        <div role="alert" className="rounded-3xl border border-rose-200 bg-rose-50 p-8 text-center shadow-sm">
-          <p className="font-semibold text-rose-800">{loadError}</p>
+        <div role="alert" className="superadmin-profile-error-card rounded-3xl border p-8 text-center">
+          <p className="superadmin-profile-error-text font-semibold">{loadError}</p>
           <button
             type="button"
             onClick={() => {
               setDetails({ shopId: null, shop: null, loading: true, error: "" });
               setRetryCount((count) => count + 1);
             }}
-            className="mt-3 rounded-lg bg-rose-700 px-4 py-2 text-sm font-bold text-white"
+            className="superadmin-profile-primary-btn mt-4 rounded-xl px-5 py-2.5 text-sm font-bold transition hover:-translate-y-0.5"
           >
             Retry
           </button>
         </div>
       ) : shop ? (
         <>
-          <header className="relative isolate overflow-hidden rounded-[28px] bg-[#071210] px-5 py-6 text-white shadow-[0_18px_50px_-28px_rgba(7,18,16,0.75)] sm:px-8 sm:py-8">
-            <div aria-hidden="true" className="absolute -right-16 -top-32 -z-10 h-80 w-80 rounded-full border-[34px] border-white/[0.035]" />
-            <div aria-hidden="true" className="absolute -bottom-28 right-40 -z-10 h-56 w-56 rounded-full bg-[#2ADB79]/[0.1] blur-3xl" />
+          <header className="superadmin-profile-hero relative isolate overflow-hidden rounded-[28px] border px-5 py-6 sm:px-8 sm:py-8">
+            <div aria-hidden="true" className="superadmin-profile-hero-ring absolute -right-16 -top-32 -z-10 h-80 w-80 rounded-full border-[34px]" />
+            <div aria-hidden="true" className="superadmin-profile-hero-glow-gold absolute -bottom-28 right-40 -z-10 h-56 w-56 rounded-full blur-3xl" />
             <div className="relative flex flex-col justify-between gap-7 lg:flex-row lg:items-start">
               <div className="flex min-w-0 items-start gap-4">
-                <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#1AA728] to-[#2ADB79] text-[#071210] shadow-lg shadow-black/20">
-                  <CarFront size={25} />
+                <span className="superadmin-metric-burgundy flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl">
+                  <Store size={25} />
                 </span>
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <p className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#2ADB79]">{shop.shop_code || "FLEET AGENCY"}</p>
-                    <span className="rounded-full border border-white/15 bg-white/[0.07] px-2.5 py-1 text-[10px] font-semibold text-white/70">AGENCY PROFILE</span>
+                    <p className="superadmin-dashboard-accent text-[11px] font-extrabold uppercase tracking-[0.2em]">{shop.shop_code || "ICE CREAM BRANCH"}</p>
+                    <span className="superadmin-hero-chip rounded-full border px-2.5 py-1 text-[10px] font-semibold">BRANCH PROFILE</span>
                   </div>
-                  <h1 className="mt-2 break-words text-2xl font-extrabold tracking-tight sm:text-3xl">{shop.shop_name}</h1>
-                  <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-white/70">
-                    <span className="inline-flex items-center gap-1.5"><Building2 size={14} className="text-[#2ADB79]" />{shop.owner_name || "Operator not provided"}</span>
-                    {(shop.city || shop.district || shop.state) && <span className="inline-flex items-center gap-1.5"><MapPin size={14} className="text-[#2ADB79]" />{[shop.city, shop.district, shop.state].filter(Boolean).join(", ")}</span>}
+                  <h1 className="superadmin-profile-hero-name mt-2 break-words text-2xl font-black tracking-tight sm:text-3xl">{shop.shop_name}</h1>
+                  <div className="superadmin-profile-hero-email mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm">
+                    <span className="inline-flex items-center gap-1.5"><Building2 size={14} className="superadmin-dashboard-accent" />{shop.owner_name || "Branch manager not provided"}</span>
+                    {(shop.city || shop.district || shop.state) && <span className="inline-flex items-center gap-1.5"><MapPin size={14} className="superadmin-dashboard-accent" />{[shop.city, shop.district, shop.state].filter(Boolean).join(", ")}</span>}
                   </div>
                 </div>
               </div>
 
               <div className="flex flex-wrap gap-3 lg:justify-end">
-                <div className="min-w-36 rounded-2xl border border-white/10 bg-white/[0.07] px-4 py-3 backdrop-blur-sm">
-                  <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.13em] text-white/50"><ShieldCheck size={13} /> Approval</p>
+                <div className="superadmin-hero-stat-card min-w-36 rounded-2xl px-4 py-3 backdrop-blur-sm">
+                  <p className="superadmin-profile-hero-meta flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.13em]"><ShieldCheck size={13} /> Approval</p>
                   <div className="mt-2"><StatusBadge value={approvalStatus} /></div>
                 </div>
-                <div className="min-w-36 rounded-2xl border border-white/10 bg-white/[0.07] px-4 py-3 backdrop-blur-sm">
-                  <p className="text-[10px] font-bold uppercase tracking-[0.13em] text-white/50">Operational status</p>
+                <div className="superadmin-hero-stat-card min-w-36 rounded-2xl px-4 py-3 backdrop-blur-sm">
+                  <p className="superadmin-profile-hero-meta text-[10px] font-bold uppercase tracking-[0.13em]">Operational status</p>
                   <div className="mt-2"><StatusBadge value={shop.status} /></div>
                 </div>
                 <button
                   type="button"
-                  onClick={() => navigate("/superadmin/agencies")}
-                  className="group inline-flex items-center gap-2 self-start rounded-xl border border-white/15 bg-white/[0.07] px-4 py-3 text-sm font-bold text-white/90 transition hover:bg-white/[0.12]"
+                  onClick={() => navigate("/superadmin/branches")}
+                  className="superadmin-hero-secondary-button group inline-flex items-center gap-2 self-start rounded-xl border px-4 py-3 text-sm font-bold backdrop-blur-md transition"
                 >
-                  <ArrowLeft size={16} className="transition group-hover:-translate-x-0.5" /> Back to agencies
+                  <ArrowLeft size={16} className="transition group-hover:-translate-x-0.5" /> Back to branches
                 </button>
               </div>
             </div>
           </header>
 
-          <div className="grid items-start gap-5 lg:grid-cols-[250px_minmax(0,1fr)]">
-            <nav aria-label="Fleet agency details" className="rounded-3xl border border-stone-200/80 bg-white p-3 shadow-[0_12px_35px_-28px_rgba(28,25,23,0.4)] lg:sticky lg:top-4">
-              <div className="px-3 pb-3 pt-2">
-                <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-[#1AA728]">Management</p>
-                <p className="mt-1 text-sm font-bold text-stone-800">Agency information</p>
+          <div className="grid items-start gap-5 lg:grid-cols-[260px_minmax(0,1fr)]">
+            <nav aria-label="Ice cream shop branch details" className="superadmin-profile-surface rounded-3xl border p-3.5 lg:sticky lg:top-4">
+              <div className="px-3 pb-3 pt-1.5">
+                <p className="superadmin-profile-rail-kicker text-[10px] font-extrabold uppercase tracking-[0.18em]">Management</p>
+                <p className="superadmin-heading mt-1 text-sm font-bold">Branch information</p>
               </div>
-              <div role="tablist" aria-label="Fleet agency detail sections" className="flex gap-1.5 overflow-x-auto border-t border-stone-100 pt-2 lg:flex-col">
+              <div role="tablist" aria-label="Branch detail sections" className="superadmin-divider flex gap-1.5 overflow-x-auto border-t pt-2.5 lg:flex-col">
                 {TABS.map(({ id: tabId, label, icon: Icon }) => (
                   <button
                     key={tabId}
@@ -254,11 +213,11 @@ export default function GoldShopDetails() {
                     aria-selected={activeTab === tabId}
                     aria-controls={`gold-shop-detail-panel-${tabId}`}
                     onClick={() => setActiveTab(tabId)}
-                    className={`group inline-flex min-w-max items-center gap-3 rounded-2xl px-3 py-3 text-left text-sm font-semibold transition lg:w-full ${activeTab === tabId ? "bg-[#071210] text-white shadow-md shadow-emerald-950/10" : "text-stone-600 hover:bg-stone-50 hover:text-stone-900"}`}
+                    className={`group inline-flex min-w-max items-center gap-3 rounded-2xl px-3 py-3 text-left text-sm font-semibold transition lg:w-full ${activeTab === tabId ? "superadmin-profile-tab-active" : "superadmin-profile-tab-idle"}`}
                   >
-                    <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${activeTab === tabId ? "bg-white/10 text-[#2ADB79]" : "bg-stone-100 text-stone-500 transition group-hover:bg-emerald-50 group-hover:text-[#1AA728]"}`}><Icon size={16} /></span>
+                    <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl transition ${activeTab === tabId ? "superadmin-profile-tab-icon-active" : "superadmin-profile-tab-icon-idle"}`}><Icon size={16} /></span>
                     <span>{label}</span>
-                    {activeTab === tabId && <span className="ml-auto hidden h-1.5 w-1.5 rounded-full bg-[#2ADB79] lg:block" />}
+                    {activeTab === tabId && <span className="superadmin-profile-tab-dot ml-auto hidden h-2 w-2 rounded-full lg:block" />}
                   </button>
                 ))}
               </div>
@@ -268,23 +227,23 @@ export default function GoldShopDetails() {
               role="tabpanel"
               id={`gold-shop-detail-panel-${activeTab}`}
               aria-labelledby={`gold-shop-detail-tab-${activeTab}`}
-              className="min-w-0 rounded-3xl border border-stone-200/80 bg-white p-5 shadow-[0_12px_35px_-28px_rgba(28,25,23,0.4)] sm:p-7"
+              className="superadmin-profile-surface min-w-0 rounded-3xl border p-5 sm:p-7"
             >
               {activeTab === "overview" && (
                 <div className="space-y-6">
-                  <SectionHeading icon={CarFront} title="Agency overview" description="Operator, contact, location, and audit information." />
+                  <SectionHeading icon={Store} title="Branch overview" description="Manager, contact, location, and audit information for this ice cream shop branch." tone="superadmin-metric-forest" />
                   <dl className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                    <InfoCard label="Agency code" value={shop.shop_code} />
-                    <InfoCard label="Operator name" value={shop.owner_name} />
+                    <InfoCard label="Branch code" value={shop.shop_code} />
+                    <InfoCard label="Branch manager name" value={shop.owner_name} />
                     <InfoCard label="Mobile" value={shop.mobile} />
                     <InfoCard label="Email" value={shop.email} />
-                    <InfoCard label="Operator login username" value={shop.owner_username} />
+                    <InfoCard label="Branch login username" value={shop.owner_username} />
                     <InfoCard label="GST number" value={shop.gst_number} />
                     <InfoCard label="City / District / State" value={[shop.city, shop.district, shop.state].filter(Boolean).join(", ")} />
                     <InfoCard label="Pincode" value={shop.pincode} />
                     <InfoCard label="Address" value={shop.address} wide />
-                    <InfoCard label="Maximum hubs / branches" value={shop.max_branches} />
-                    <InfoCard label="Maximum drivers / staff" value={shop.max_staff} />
+                    <InfoCard label="Maximum outlets / counters" value={shop.max_branches} />
+                    <InfoCard label="Maximum staff" value={shop.max_staff} />
                     <InfoCard label="Approval status" value={<StatusBadge value={approvalStatus} />} />
                     <InfoCard label="Operational status" value={<StatusBadge value={shop.status} />} />
                     <InfoCard label="Created by" value={shop.created_by_name} />
@@ -296,108 +255,47 @@ export default function GoldShopDetails() {
                 </div>
               )}
 
-              {activeTab === "subscription" && (
-                <div className="space-y-6">
-                  <SectionHeading icon={CreditCard} title="Subscription history" description="Current plan details and previous renewals." />
-                  {shop.subscriptions?.length ? (
-                    <div className="overflow-x-auto rounded-2xl border border-stone-200">
-                      <table className="w-full min-w-[700px] text-left text-sm">
-                        <thead className="bg-slate-50 text-[10px] font-bold uppercase tracking-[0.12em] text-stone-500">
-                          <tr><th className="p-3">Plan</th><th className="p-3">Duration</th><th className="p-3">Amount</th><th className="p-3">Period</th><th className="p-3">Payment</th><th className="p-3">Status</th></tr>
-                        </thead>
-                        <tbody className="divide-y divide-stone-100 bg-white">
-                          {shop.subscriptions.map((item) => (
-                            <tr key={item.id} className="transition hover:bg-emerald-50/30">
-                              <td className="p-4 font-bold text-stone-800">{item.plan_name}</td>
-                              <td className="p-4 capitalize text-stone-600">{item.duration === "days" ? `${item.duration_days || "Custom"} days` : item.duration?.replaceAll("_", " ") || "—"}</td>
-                              <td className="p-4 font-semibold text-stone-800">{formatAmount(item.amount)}</td>
-                              <td className="p-4 text-stone-600">{formatDate(item.start_date)} – {Number(item.is_lifetime) === 1 || item.duration === "lifetime" ? "Lifetime / No Expiry" : formatDate(item.end_date)}</td>
-                              <td className="p-4"><StatusBadge value={item.payment_status} /></td>
-                              <td className="p-4"><StatusBadge value={item.subscription_status} /></td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  ) : <EmptyState>No subscription history is recorded for this agency.</EmptyState>}
-                </div>
-              )}
-
-              {activeTab === "payments" && (
-                <div className="space-y-6">
-                  <SectionHeading icon={Wallet} title="Payment history" description="Confirm a payment only after verifying that it was received." />
-                  {shop.payments?.length ? (
-                    <div className="overflow-x-auto rounded-2xl border border-stone-200">
-                      <table className="w-full min-w-[720px] text-left text-sm">
-                        <thead className="bg-slate-50 text-[10px] font-bold uppercase tracking-[0.12em] text-stone-500">
-                          <tr><th className="p-3">Transaction</th><th className="p-3">Amount</th><th className="p-3">Method</th><th className="p-3">Status</th><th className="p-3">Date</th><th className="p-3">Action</th></tr>
-                        </thead>
-                        <tbody className="divide-y divide-stone-100 bg-white">
-                          {shop.payments.map((payment) => (
-                            <tr key={payment.id} className="transition hover:bg-emerald-50/30">
-                              <td className="p-4 font-medium text-stone-700">{payment.transaction_id || "Awaiting confirmation"}</td>
-                              <td className="p-4 font-bold text-stone-800">{formatAmount(payment.amount)}</td>
-                              <td className="p-4 capitalize text-stone-600">{payment.payment_method?.replaceAll("_", " ") || "—"}</td>
-                              <td className="p-4"><StatusBadge value={payment.payment_status} /></td>
-                              <td className="p-4 text-stone-600">{formatDate(payment.payment_date || payment.created_at)}</td>
-                              <td className="p-3">
-                                {Number(payment.subscription_id) === Number(shop.current_subscription_id) && payment.payment_status !== "paid"
-                                  ? <button type="button" onClick={() => openPaymentConfirmation(payment)} className="whitespace-nowrap rounded-xl bg-[#1AA728] px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-[#148820]">Confirm received</button>
-                                  : "—"}
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  ) : <EmptyState>No payments are recorded for this agency.</EmptyState>}
-                  {currentPayment && (
-                    <p className="text-xs text-stone-500">Current subscription payment: {formatAmount(currentPayment.amount)} · <StatusBadge value={currentPayment.payment_status} /></p>
-                  )}
-                </div>
-              )}
-
               {activeTab === "documents" && (
                 <div className="space-y-6">
-                  <SectionHeading icon={FileText} title="Agency documents" description="Private files uploaded for this fleet agency." />
+                  <SectionHeading icon={FileText} title="Branch documents" description="Private files uploaded for this ice cream shop branch." tone="superadmin-metric-indigo" />
                   {shop.documents?.length ? (
                     <ul className="space-y-3">
                       {shop.documents.map((document) => (
-                        <li key={document.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-stone-200 bg-white p-4 transition hover:border-emerald-200 hover:shadow-sm sm:p-5">
+                        <li key={document.id} className="superadmin-shop-info-card flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-4 transition hover:shadow-sm sm:p-5">
                           <div className="flex min-w-0 items-center gap-3">
-                            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-[#1AA728]"><FileText size={19} /></span>
+                            <span className="superadmin-table-icon flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border"><FileText size={19} /></span>
                             <div className="min-w-0">
-                              <p className="truncate text-sm font-semibold text-stone-800">{document.original_name}</p>
-                              <p className="mt-1 text-xs capitalize text-stone-500">{document.document_type?.replaceAll("_", " ")} · {formatDate(document.created_at)}</p>
+                              <p className="superadmin-heading truncate text-sm font-semibold">{document.original_name}</p>
+                              <p className="superadmin-text-muted mt-1 text-xs capitalize">{document.document_type?.replaceAll("_", " ")} · {formatDate(document.created_at)}</p>
                             </div>
                           </div>
-                          <button type="button" onClick={() => downloadDocument(document)} className="inline-flex items-center gap-2 rounded-xl border border-stone-200 px-4 py-2.5 text-xs font-bold text-stone-700 transition hover:border-emerald-300 hover:bg-emerald-50">
+                          <button type="button" onClick={() => downloadDocument(document)} className="superadmin-action-pill inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-xs font-bold transition">
                             <Download size={14} /> Download
                           </button>
                         </li>
                       ))}
                     </ul>
-                  ) : <EmptyState>No documents have been uploaded for this agency.</EmptyState>}
+                  ) : <EmptyState>No documents have been uploaded for this ice cream shop branch.</EmptyState>}
                 </div>
               )}
 
               {activeTab === "activity" && (
                 <div className="space-y-6">
-                  <SectionHeading icon={History} title="Activity history" description="Recent changes and actions for this fleet agency." />
+                  <SectionHeading icon={History} title="Activity history" description="Recent changes and actions for this ice cream shop branch." tone="superadmin-metric-blue" />
                   {shop.activity?.length ? (
-                    <ol className="relative space-y-3 before:absolute before:bottom-5 before:left-[19px] before:top-5 before:w-px before:bg-stone-200">
+                    <ol className="relative space-y-3 before:absolute before:bottom-5 before:left-[19px] before:top-5 before:w-px before:bg-[color-mix(in_srgb,var(--color-primary)_14%,transparent)]">
                       {shop.activity.map((event) => (
-                        <li key={event.id} className="relative flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-stone-200 bg-white p-4 pl-14 transition hover:border-emerald-200 hover:shadow-sm">
-                          <span className="absolute left-2.5 top-4 z-10 flex h-9 w-9 items-center justify-center rounded-full border-4 border-white bg-emerald-100 text-emerald-800"><Clock3 size={15} /></span>
+                        <li key={event.id} className="superadmin-shop-info-card relative flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-4 pl-14 transition hover:shadow-sm">
+                          <span className="superadmin-table-icon absolute left-2.5 top-4 z-10 flex h-9 w-9 items-center justify-center rounded-full border-4 border-white"><Clock3 size={15} /></span>
                           <div>
-                            <span className="font-semibold capitalize text-stone-800">{event.action.replaceAll(".", " ")}</span>
-                            <p className="mt-1 text-xs text-stone-500">{event.actor_name || "System"}</p>
+                            <span className="superadmin-heading font-semibold capitalize">{event.action.replaceAll(".", " ")}</span>
+                            <p className="superadmin-text-muted mt-1 text-xs">{event.actor_name || "System"}</p>
                           </div>
-                          <time className="text-xs font-medium text-stone-500">{formatDate(event.created_at)}</time>
+                          <time className="superadmin-text-muted text-xs font-medium">{formatDate(event.created_at)}</time>
                         </li>
                       ))}
                     </ol>
-                  ) : <EmptyState>No activity has been recorded for this agency.</EmptyState>}
+                  ) : <EmptyState>No activity has been recorded for this ice cream shop branch.</EmptyState>}
                 </div>
               )}
             </section>
@@ -405,60 +303,6 @@ export default function GoldShopDetails() {
         </>
       ) : null}
 
-      {paymentToConfirm && shop && (
-        <div className="fixed inset-0 z-[130] flex h-screen items-center justify-center overflow-hidden bg-slate-950/60 backdrop-blur-sm [height:100dvh]">
-          <section role="dialog" aria-modal="true" aria-labelledby="confirm-shop-payment-title" className="flex h-[90vh] min-h-0 w-full max-w-xl flex-col overflow-hidden rounded-none bg-[#FAFCFE] shadow-2xl sm:rounded-3xl [height:90dvh]">
-            <header className="flex shrink-0 items-center justify-between gap-4 bg-[#071210] px-5 py-4 text-white">
-              <h2 id="confirm-shop-payment-title" className="text-lg font-bold">Confirm subscription payment</h2>
-              <button type="button" disabled={paymentSubmitting} onClick={() => setPaymentToConfirm(null)} aria-label="Close dialog" className="rounded-full p-2 text-white/70 hover:bg-white/10 disabled:opacity-50">
-                <X size={19} />
-              </button>
-            </header>
-            <div className="flex min-h-0 flex-1 flex-col items-center justify-center overflow-y-auto overscroll-contain p-5">
-            <form id="confirm-shop-payment-form" onSubmit={confirmPayment} className="my-auto w-full space-y-4">
-              <p className="text-sm text-stone-600">Confirm only after verifying the payment was received.</p>
-              <div className="rounded-xl border border-stone-200 bg-white p-3">
-                <p className="text-xs font-semibold text-stone-500">Amount received</p>
-                <p className="mt-1 font-bold text-stone-800">{formatAmount(paymentToConfirm.amount)}</p>
-              </div>
-              <label className="block text-xs font-semibold uppercase tracking-wide text-stone-600">
-                Transaction / reference ID
-                <input
-                  autoFocus
-                  required
-                  maxLength={120}
-                  value={paymentForm.transactionId}
-                  onChange={(event) => setPaymentForm((current) => ({ ...current, transactionId: event.target.value }))}
-                  className="mt-1.5 w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-sm normal-case"
-                  placeholder="Bank, UPI, or receipt reference"
-                />
-              </label>
-              <label className="block text-xs font-semibold uppercase tracking-wide text-stone-600">
-                Payment method
-                <CustomSelect
-                  value={paymentForm.paymentMethod}
-                  onChange={(event) => setPaymentForm((current) => ({ ...current, paymentMethod: event.target.value }))}
-                  className="mt-1.5 w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-sm normal-case"
-                >
-                  <option value="upi">UPI</option>
-                  <option value="bank_transfer">Bank transfer</option>
-                  <option value="cash">Cash</option>
-                  <option value="card">Card</option>
-                  <option value="other">Other</option>
-                </CustomSelect>
-              </label>
-            </form>
-            </div>
-            <footer className="flex shrink-0 justify-end gap-2 border-t border-stone-200 bg-[#FAFCFE] px-5 py-4">
-              <button type="button" disabled={paymentSubmitting} onClick={() => setPaymentToConfirm(null)} className="rounded-xl border border-stone-300 px-4 py-2.5 text-sm font-bold text-stone-700 disabled:opacity-50">Cancel</button>
-              <button type="submit" form="confirm-shop-payment-form" disabled={paymentSubmitting} className="inline-flex items-center gap-2 rounded-xl bg-[#1AA728] px-4 py-2.5 text-sm font-bold text-white disabled:cursor-wait disabled:opacity-60">
-                {paymentSubmitting && <LoaderCircle size={16} className="animate-spin" />}
-                {paymentSubmitting ? "Confirming…" : "Confirm payment received"}
-              </button>
-            </footer>
-          </section>
-        </div>
-      )}
     </main>
   );
 }

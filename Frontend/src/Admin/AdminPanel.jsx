@@ -1,23 +1,9 @@
 import { useState, useEffect } from "react";
-import { Outlet, useNavigate } from "react-router-dom";
+import { Outlet } from "react-router-dom";
 import Sidebar from "./Sidebar";
 import Header from "./Header";
-import SubscriptionRenewalModal from "./SubscriptionRenewalModal";
-import { useAdmin } from "../PrivateRouter/AdminContext";
-import { useAuth } from "../PrivateRouter/AuthContext";
 
 const AdminLayout = () => {
-    const navigate = useNavigate();
-    const { logout } = useAuth();
-    const {
-        subscriptionStatus,
-        subscriptionLoading,
-        renewalModalOpen,
-        setRenewalModalOpen,
-        skipRenewalPrompt,
-        refreshSubscriptionStatus,
-        applySubscriptionStatus,
-    } = useAdmin();
     const [sidebarOpen, setSidebarOpen] = useState(false);
     const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
     const [isLargeScreen, setIsLargeScreen] = useState(
@@ -66,24 +52,10 @@ const AdminLayout = () => {
 
                 {/* Footer */}
                 <footer className="glass-footer mt-10 border-t border-slate-200 bg-white/80 px-4 py-4 text-center text-xs font-medium text-slate-500">
-                    © {new Date().getFullYear()} Car &amp; Taxi Booking. All rights reserved.
+                    © {new Date().getFullYear()} MIC Monaco Ice Cream Shop. All rights reserved.
                 </footer>
 
             </div>
-
-            <SubscriptionRenewalModal
-                isOpen={renewalModalOpen}
-                subscriptionInfo={subscriptionStatus}
-                loading={subscriptionLoading && !subscriptionStatus}
-                onClose={() => setRenewalModalOpen(false)}
-                onSkip={skipRenewalPrompt}
-                onSuccess={applySubscriptionStatus}
-                onRetryStatus={refreshSubscriptionStatus}
-                onLogout={() => {
-                    logout();
-                    navigate("/login", { replace: true });
-                }}
-            />
         </div>
     );
 };
